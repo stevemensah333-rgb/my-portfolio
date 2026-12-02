@@ -107,4 +107,57 @@ const chapters = defineCollection({
   }),
 });
 
-export const collections = { evidence, inventory, chapters };
+/**
+ * The pieces a footnote can hold, in the order the note shows them.
+ *
+ *   text      — a reading paragraph
+ *   aside     — a small mono line: caveats, credits, numbers
+ *   steps     — an ordered sequence
+ *   example   — a worked example: rows of text, each optionally struck
+ *               through and/or carrying a verdict chip
+ *   demo      — a slot for an interactive piece (Stage 4), shown as a
+ *               labelled placeholder until it exists
+ *   evidence  — an evidence item; while it is "needed" the note shows
+ *               the item's `need` as a labelled placeholder
+ */
+const noteBlock = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('text'), text: z.string().min(1) }),
+  z.object({ type: z.literal('aside'), text: z.string().min(1) }),
+  z.object({ type: z.literal('steps'), items: z.array(z.string().min(1)).min(1) }),
+  z.object({
+    type: z.literal('example'),
+    /** Accessible name for the example; not shown. */
+    label: z.string().min(1),
+    rows: z
+      .array(
+        z.object({
+          text: z.string().optional(),
+          /** Struck through: the line the system refused. */
+          struck: z.boolean().optional(),
+          chip: z.object({ label: z.string().min(1), tone: z.enum(['ok', 'no']) }).optional(),
+          /** Text after the chip. */
+          after: z.string().optional(),
+        }),
+      )
+      .min(1),
+  }),
+  z.object({ type: z.literal('demo'), demo: z.enum(['rig']) }),
+  z.object({ type: z.literal('evidence'), evidence: reference('evidence') }),
+]);
+
+/**
+ * The Prologue's footnotes (src/content/prologue.json). Each points the
+ * reader to one chapter; the claims it backs are the inventory entries
+ * whose `footnote` is this note's number (tests/prologue.test.mjs).
+ * The words a footnote hangs from are written in the page itself.
+ */
+const prologue = defineCollection({
+  loader: file('src/content/prologue.json'),
+  schema: z.object({
+    n: z.number().int().positive(),
+    chapter: reference('chapters'),
+    blocks: z.array(noteBlock).min(1),
+  }),
+});
+
+export const collections = { evidence, inventory, chapters, prologue };

@@ -1,0 +1,75 @@
+[
+  {
+    "id": "1",
+    "n": 1,
+    "chapter": "apeiron",
+    "blocks": [
+      {
+        "type": "text",
+        "text": "An energy monitor wired to real hardware. When a sensor goes quiet, it says “unavailable”, never a made-up zero. Try it: drag the clamp off the wire."
+      },
+      { "type": "demo", "demo": "rig" },
+      {
+        "type": "aside",
+        "text": "Demo timeout is 4 s so you don’t wait. The real system marks a channel unavailable after 15 s."
+      },
+      { "type": "evidence", "evidence": "apeiron-rig-photos" },
+      { "type": "aside", "text": "Xanix hackathon, 2nd place · team of four · my part: the software" }
+    ]
+  },
+  {
+    "id": "2",
+    "n": 2,
+    "chapter": "sessionbook",
+    "blocks": [
+      {
+        "type": "text",
+        "text": "A FastAPI backend a voice agent calls as tools. The agent only asks. The backend decides what is true."
+      },
+      {
+        "type": "steps",
+        "items": [
+          "Two callers ask for Friday 9:00 at the same moment.",
+          "The booking runs in one transaction with the slot row locked.",
+          "One caller gets 9:00 and a confirmation phrase. The other is offered 9:30."
+        ]
+      },
+      {
+        "type": "example",
+        "label": "Example: two callers ask for the same slot",
+        "rows": [
+          { "text": "Caller A: 9:00", "chip": { "label": "booked · A3F9K2", "tone": "ok" } },
+          { "text": "Caller B: 9:00", "chip": { "label": "taken", "tone": "no" }, "after": "→ offered 9:30" }
+        ]
+      },
+      { "type": "evidence", "evidence": "sessionbook-call" }
+    ]
+  },
+  {
+    "id": "3",
+    "n": 3,
+    "chapter": "syncareer",
+    "blocks": [
+      {
+        "type": "text",
+        "text": "A career platform for students. Its CV assistant has to cite evidence for every bullet it writes. No source, no bullet."
+      },
+      {
+        "type": "example",
+        "label": "Example: the CV assistant keeps a sourced bullet and refuses an unsourced one",
+        "rows": [
+          {
+            "text": "Built an offline-first records app for a working farm",
+            "chip": { "label": "src: koranco", "tone": "ok" }
+          },
+          { "text": "Led a team of 20 engineers at a fintech", "struck": true },
+          { "chip": { "label": "refused · no source", "tone": "no" } }
+        ]
+      },
+      {
+        "type": "aside",
+        "text": "Ashesi seed grant, GH₵5,000 · 80+ sign-ups · it stalled, and Chapter Three says why."
+      }
+    ]
+  }
+]

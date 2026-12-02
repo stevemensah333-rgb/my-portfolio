@@ -1,0 +1,134 @@
+---
+/**
+ * The cover, as a still image: the closed book from the prototype's
+ * WebGL scene, rendered by scripts/cover-still.mjs. It stands in for
+ * the 3D cover until Stage 5, and stays underneath it after that, as
+ * the cover without JavaScript or WebGL (AGENTS.md §6).
+ *
+ * Wide screens place the still where the WebGL book sits: in the
+ * prototype at 1440×900 the trimmed image is 1051×820 px at (370, 66),
+ * so its height is 91.1% of the stage, its top 7.3% down, and its
+ * centre 16.75% of its own width right of the stage's centre. The 3D
+ * camera keeps a fixed vertical field of view, so the book scales with
+ * the stage's height, and so does the still.
+ *
+ * Narrow screens stack the book, the name and the link instead: the
+ * prototype's caption overlaps the book there.
+ */
+import { Picture } from 'astro:assets';
+import closedCover from '../../assets/cover/closed-cover.png';
+---
+
+<section class="cover" id="cover" aria-labelledby="cover-title">
+  <div class="cover__art">
+    <Picture
+      class="cover__book"
+      src={closedCover}
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[480, 800, 1200, 1600, closedCover.width]}
+      sizes="(max-width: 56.25rem) 80vh, 117vh"
+      alt="The book, closed: A Reliable Narrator, by Stephen Mensah. A black cover, the title in white italic, ending in a red full stop."
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <div class="cover__cap">
+    <h1 class="t-cover" id="cover-title">Stephen Mensah</h1>
+    <p>Software engineer moving into embedded systems. A portfolio in three chapters, every claim footnoted.</p>
+  </div>
+  <a class="cover__hint t-ui" href="#prologue">Open the book <span aria-hidden="true">↓</span></a>
+</section>
+
+<style>
+  .cover {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 32rem;
+    overflow: hidden;
+    background: radial-gradient(60% 55% at 50% 45%, var(--desk-glow), var(--desk));
+  }
+
+  .cover__art {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cover__art :global(img) {
+    position: absolute;
+    left: 50%;
+    top: 7.3%;
+    height: 91.1%;
+    width: auto;
+    max-width: none;
+    translate: -33.25% 0;
+  }
+
+  .cover__cap {
+    position: absolute;
+    left: var(--page-inline);
+    bottom: 6vh;
+    max-width: 30ch;
+  }
+
+  .cover__cap h1 {
+    margin-bottom: var(--space-2xs);
+  }
+
+  .cover__cap p {
+    margin: 0;
+    color: var(--soft);
+  }
+
+  .cover__hint {
+    position: absolute;
+    right: var(--page-inline);
+    bottom: 6vh;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--target);
+    text-decoration: none;
+  }
+
+  .cover__hint:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 56.25rem) {
+    .cover {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      padding: var(--space-m) var(--page-inline) var(--space-m);
+    }
+
+    .cover__art {
+      position: relative;
+      inset: auto;
+    }
+
+    /* Centred on the book itself (53.4% across the still), not on its
+       shadow. */
+    .cover__art :global(img) {
+      top: 0;
+      height: 100%;
+      translate: -53.4% 0;
+    }
+
+    .cover__cap,
+    .cover__hint {
+      position: static;
+      max-width: 30ch;
+    }
+
+    .cover__cap {
+      margin-top: var(--space-s);
+    }
+
+    .cover__hint {
+      justify-self: start;
+      margin-top: var(--space-2xs);
+    }
+  }
+</style>

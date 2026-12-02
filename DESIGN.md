@@ -65,6 +65,7 @@ These values are taken from the prototype. `src/styles/tokens.css` is their only
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | desk | `#E8E6E0` | `#0E0E0D` | behind the cover |
+| desk glow | `#F7F6F2` | `#1E1D1B` | lit centre of the cover's surface |
 | soft | `#4A4843` | `#B9B5AB` | secondary text |
 | muted | `#6B6964` (was `#77756F`, 4.11:1) | `#8C887F` | running heads, captions |
 | rule | `#CFCDC6` | `#34322E` | hairlines |
