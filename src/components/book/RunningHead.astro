@@ -1,0 +1,44 @@
+---
+/**
+ * The running head at the top of every reading page (DESIGN.md "Page
+ * anatomy"): book title left, section centre, page number right, in
+ * JetBrains Mono, muted, over a hairline rule. It is page furniture,
+ * not navigation, so the book title is plain text, not a link.
+ */
+interface Props {
+  section: string;
+  /** Printed as "p. N". Omit on pages that have no place in the book. */
+  page?: number | string;
+}
+
+const { section, page } = Astro.props;
+---
+
+<header class="running-head">
+  <span class="running-head__title">A Reliable Narrator</span>
+  <span class="running-head__section">{section}</span>
+  <span class="running-head__page">{page !== undefined ? `p. ${page}` : ''}</span>
+</header>
+
+<style>
+  /* Space-between, as in the prototype: an equal three-column grid
+     would wrap the book title at phone widths. */
+  .running-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono);
+    font-size: var(--step-mono);
+    color: var(--muted);
+    border-bottom: var(--rule-hair) solid var(--rule);
+    padding-bottom: var(--space-xs);
+    margin-bottom: var(--head-gap);
+  }
+
+  .running-head__page {
+    text-align: right;
+    white-space: nowrap;
+  }
+</style>

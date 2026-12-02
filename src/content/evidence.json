@@ -1,0 +1,157 @@
+[
+  {
+    "id": "apeiron-repo",
+    "type": "repo",
+    "label": "stevemensah333-rgb/current: API, SQLite store, simulator, hardware contract, tests",
+    "href": "https://github.com/stevemensah333-rgb/current",
+    "status": "needed",
+    "need": "Check the repository contains the API, SQLite store, simulator, hardware contract and tests, and that unavailable readings are never shown as zero (Stage 3)."
+  },
+  {
+    "id": "apeiron-esp32-sketch",
+    "type": "file",
+    "label": "The ESP32 sketch",
+    "status": "needed",
+    "need": "ESP32 sketch committed to the Apeiron repository."
+  },
+  {
+    "id": "apeiron-rig-photos",
+    "type": "image",
+    "label": "The wired rig",
+    "status": "needed",
+    "need": "Photo needed: the real wired rig."
+  },
+  {
+    "id": "apeiron-clip",
+    "type": "video",
+    "label": "The rig running",
+    "status": "needed",
+    "need": "Recording needed: a 30–60 s clip of the rig."
+  },
+  {
+    "id": "xanix-certificate",
+    "type": "certificate",
+    "label": "Xanix hackathon, 2nd place, team of four",
+    "status": "needed",
+    "need": "Certificate or results page showing 2nd place and the team of four."
+  },
+  {
+    "id": "sessionbook-repo",
+    "type": "repo",
+    "label": "stevemensah333-rgb/sessionbook: row-locked booking transaction, Alembic migrations",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook",
+    "status": "needed",
+    "need": "Check the booking runs in one transaction with the slot row locked, and pin the link to that file (Stage 3)."
+  },
+  {
+    "id": "sessionbook-call",
+    "type": "video",
+    "label": "One recorded call",
+    "status": "needed",
+    "need": "Recording needed: one real call, 60–90 s."
+  },
+  {
+    "id": "syncareer-live",
+    "type": "live",
+    "label": "syncareer.me",
+    "href": "https://syncareer.me",
+    "status": "needed",
+    "need": "Check the live site loads and shows the CV assistant (Stage 3)."
+  },
+  {
+    "id": "syncareer-repo",
+    "type": "repo",
+    "label": "stevemensah333-rgb/syncareer: the citation gate on CV bullets",
+    "href": "https://github.com/stevemensah333-rgb/syncareer",
+    "status": "needed",
+    "need": "Check the CV assistant refuses a bullet without a cited source, and pin the link to that file (Stage 3)."
+  },
+  {
+    "id": "syncareer-screenshots",
+    "type": "image",
+    "label": "Syncareer screenshots: dashboard, opportunities, assistant context",
+    "status": "needed",
+    "need": "Screenshots exist in public/images/syncareer/; check what each one shows before citing it (Stage 3)."
+  },
+  {
+    "id": "syncareer-grant",
+    "type": "certificate",
+    "label": "Ashesi seed grant, GH₵5,000",
+    "status": "needed",
+    "need": "Grant letter or announcement."
+  },
+  {
+    "id": "syncareer-signups",
+    "type": "image",
+    "label": "Sign-up count",
+    "status": "needed",
+    "need": "Screenshot needed: the sign-up count (80+)."
+  },
+  {
+    "id": "resume",
+    "type": "file",
+    "label": "Résumé (PDF)",
+    "href": "/Stephen-Mensah-Resume.pdf",
+    "status": "needed",
+    "need": "Check the résumé states each experience and credential it is cited for (Stage 3)."
+  },
+  {
+    "id": "deans-list",
+    "type": "certificate",
+    "label": "Ashesi Dean's List, GPA 3.56 (redacted)",
+    "href": "/evidence/ashesi-deans-list-redacted.png",
+    "status": "needed",
+    "need": "Check the redacted letter shows the Dean's List and the GPA (Stage 3)."
+  },
+  {
+    "id": "commonwealth-gold",
+    "type": "certificate",
+    "label": "Royal Commonwealth Essay, Gold (redacted)",
+    "href": "/evidence/commonwealth-gold-award-redacted.png",
+    "status": "needed",
+    "need": "Check the redacted certificate shows the Gold award (Stage 3)."
+  },
+  {
+    "id": "sat-preview",
+    "type": "certificate",
+    "label": "SAT score report excerpt, 1520",
+    "href": "/evidence/sat-score-preview.jpg",
+    "status": "needed",
+    "need": "Check the excerpt shows 1520 and nothing private (Stage 3)."
+  },
+  {
+    "id": "ielts-certificate",
+    "type": "certificate",
+    "label": "IELTS, overall 8.0",
+    "status": "needed",
+    "need": "Redacted IELTS test report form."
+  },
+  {
+    "id": "wassce-results",
+    "type": "certificate",
+    "label": "WASSCE, seven A's and a B",
+    "status": "needed",
+    "need": "Redacted WASSCE results slip."
+  },
+  {
+    "id": "arm-engage",
+    "type": "image",
+    "label": "Ashesi Arm Engage club",
+    "status": "needed",
+    "need": "Club page, photo or letter confirming membership."
+  },
+  {
+    "id": "ieee-ambassador",
+    "type": "certificate",
+    "label": "IEEE ambassador",
+    "status": "needed",
+    "need": "Appointment letter or IEEE listing."
+  },
+  {
+    "id": "datacamp-donates",
+    "type": "certificate",
+    "label": "DataCamp Donates coordinator, 35+ learners",
+    "status": "needed",
+    "need": "Confirmation of the coordinator role and the learner count."
+  }
+]

@@ -1,0 +1,57 @@
+---
+/**
+ * A two-column page: text on the left, a margin on the right behind a
+ * 1.5 px red rule (DESIGN.md "Page anatomy"). Below 900 px the margin
+ * moves under the text and the rule turns horizontal.
+ *
+ *   <Spread>
+ *     <p>Text column…</p>
+ *     <Fragment slot="margin">Margin notes…</Fragment>
+ *   </Spread>
+ *
+ * The margin is an <aside> labelled for assistive technology; if it is
+ * empty, it still holds its place so an empty page shows the grid.
+ */
+interface Props {
+  /** Accessible name for the margin. */
+  marginLabel?: string;
+}
+
+const { marginLabel = 'Margin notes' } = Astro.props;
+---
+
+<div class="spread">
+  <div class="spread__text">
+    <slot />
+  </div>
+  <aside class="spread__margin" aria-label={marginLabel}>
+    <slot name="margin" />
+  </aside>
+</div>
+
+<style>
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--gutter);
+  }
+
+  .spread__margin {
+    position: relative;
+    border-left: var(--rule-margin) solid var(--red);
+    padding-left: var(--margin-pad);
+  }
+
+  /* 900 px: DESIGN.md's single-column breakpoint (see tokens.css). */
+  @media (max-width: 56.25rem) {
+    .spread {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .spread__margin {
+      border-left: 0;
+      border-top: var(--rule-margin) solid var(--red);
+      padding: var(--space-m) 0 0;
+    }
+  }
+</style>

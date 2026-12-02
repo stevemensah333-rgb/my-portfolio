@@ -4,7 +4,7 @@ The site is a printed book that you can check. Every design decision has to pass
 
 ## Locked (do not change without Stephen's approval)
 
-- **Palette:** ink `#121212`, paper `#F3F2EE`, editor's red `#E0301E` (`#D42C1A` on paper for contrast). Dark mode: paper `#191816`, ink `#ECE9E1`, red `#FF5A43`. Green `#1F7A3A` / `#4FD27A` only for "supported" and live sensor state.
+- **Palette:** ink `#121212`, paper `#F3F2EE`, editor's red `#E0301E` (`#CC2A18` on paper for contrast; changed from `#D42C1A` on 2026-12-02 because that measured 4.49:1, just under WCAG AA, and `#CC2A18` measures 4.79:1. The difference isn't visible to the eye). Dark mode: paper `#191816`, ink `#ECE9E1`, red `#FF5A43`. Green `#1F7A3A` / `#4FD27A` only for "supported" and live sensor state.
 - **Type:** Bodoni Moda (display, italic 900), Literata (reading text), JetBrains Mono (data, readouts, running heads), Schibsted Grotesk (buttons and UI labels).
 - **Structure:** cover → prologue → chapters → epilogue → ending.
 - **The three core moments:** the book opening, the clamp coming off the wire, the editor refusing a claim.
@@ -15,6 +15,67 @@ The site is a printed book that you can check. Every design decision has to pass
 - **Two columns** on wide screens: text left (about 60 characters a line), margin right behind a 1.5 px red rule. Margin notes open there.
 - Below 900 px the margin moves under the text and the ink line is hidden.
 - Chapter titles in Bodoni italic 900, set large. Body text 17–20 px Literata.
+
+## Type scale, spacing and supporting colours
+
+These values are taken from the prototype. `src/styles/tokens.css` is their only home in code; change both together. Sizes are in rem, so the text follows the reader's font size and zoom. px values are given for reference.
+
+**Fonts (self-hosted).**
+- Bodoni Moda: one variable italic file (weight 400–900, optical size 6–96). Every display use is italic 900, footnote numerals included.
+- Literata: 400, 400 italic, 500.
+- JetBrains Mono: 400, 500.
+- Schibsted Grotesk: 500, 600.
+- Only the Bodoni italic and Literata 400 are preloaded.
+
+| Token | Use | Font | Size | Line height |
+|---|---|---|---|---|
+| `--step-title` | chapter and section titles | Bodoni italic 900 | `clamp(2.75rem, 7vw, 6.5rem)` (44→104 px) | 1 |
+| `--step-cover` | name on the cover | Bodoni italic 900 | `clamp(1.875rem, 4vw, 3rem)` (30→48 px) | 1.05 |
+| `--step-numeral` | margin-note numeral | Bodoni italic 900 | 4rem (64 px) | 0.8 |
+| `--step-lede` | the hero line | Literata 400 | `clamp(1.625rem, 3vw, 2.625rem)` (26→42 px) | 1.32 |
+| `--step-line` | the Epilogue's sentence | Literata 400 italic | `clamp(1.5rem, 3.4vw, 2.75rem)` (24→44 px) | 1.3 |
+| `--step-body-lg` | ending paragraph | Literata 400 italic | 1.25rem (20 px) | 1.6 |
+| `--step-body` | body text | Literata 400 | 1.0625rem (17 px) | 1.6 |
+| `--step-mail` | the email address | Schibsted 600 | `clamp(1.5rem, 4vw, 3rem)` (24→48 px) | — |
+| `--step-ui-lg` / `--step-ui` / `--step-ui-sm` | links, buttons | Schibsted 500/600 | 17 / 15 / 14 px | — |
+| `--step-stamp` | verdict stamps | JetBrains Mono 500 | 1.125rem (18 px) | — |
+| `--step-mono` / `--step-mono-sm` | running head, labels, readouts / chips | JetBrains Mono 400/500 | 13 / 12 px | 1.5 |
+
+**Measures.**
+- Reading column: 60ch.
+- Epilogue explanation: 62ch.
+- Ending paragraph: 52ch.
+
+**Spacing scale:** `--space-3xs` 4, `--space-2xs` 8, `--space-xs` 12, `--space-s` 16, `--space-m` 24, `--space-l` 28, `--space-xl` 36, `--space-2xl` 48 px.
+
+**Page rhythm.**
+- Page block padding: `clamp(2.5rem, 6vw, 6rem)`.
+- Side margins: `max(5vw, 1rem)`.
+- Page max width: 1320 px.
+- Running head to content: `clamp(1.75rem, 5vw, 4rem)`.
+- Text-to-margin gutter: `clamp(2rem, 6vw, 6rem)`.
+- Padding inside the red rule: 28 px.
+- Ending padding: `clamp(3.5rem, 9vw, 8.75rem)`.
+- Columns: 1.35fr text to 1fr margin.
+
+**Lines.** Hairline 1 px, margin rule 1.5 px, stamp border 2.5 px, touch targets at least 44 px.
+
+**Supporting colours** (not locked, light / dark). Two prototype values were darkened to pass WCAG AA (4.5:1) on paper.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| desk | `#E8E6E0` | `#0E0E0D` | behind the cover |
+| soft | `#4A4843` | `#B9B5AB` | secondary text |
+| muted | `#6B6964` (was `#77756F`, 4.11:1) | `#8C887F` | running heads, captions |
+| rule | `#CFCDC6` | `#34322E` | hairlines |
+| card | `#FFFFFF` | `#22211E` | raised surfaces |
+| red wash | `#FBE7E3` (was `#F7D9D4`; red text on it now 4.51:1) | `#3A1D18` | footnote hover, refused chip |
+| ok wash | `#E3F3E7` | `#173322` | supported chip |
+| fix | `#9A5C0D` (was `#C9801A`, 2.85:1) | `#E7A24A` | `[CORRECTED]` stamp |
+
+Always dark, whatever the scheme:
+- **Endpaper:** `#121212`, ink `#F3F2EE`, soft `#B9B5AB`, line `#5A5955`, red `#E0301E`. That red is 4.11:1, so it's used for rules and underlines, never for text.
+- **Instrument readouts:** `#0A0A0A`, with `#4FD27A` for live, `#E7B84A` for waiting and `#FF5A43` for unavailable.
 
 ## Motion: three primitives only
 

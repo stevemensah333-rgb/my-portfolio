@@ -1,0 +1,200 @@
+/* ==================================================================
+   tokens.css — A Reliable Narrator
+   ------------------------------------------------------------------
+   The only place in the new site where a colour, a font family, a
+   type size or a spacing value is written down. DESIGN.md records
+   the same values; change both together.
+
+   Colour works in three layers:
+     1. raw light and dark values (--c-*-l / --c-*-d), written once;
+     2. light defaults, switched to dark by a prefers-color-scheme
+        media query, for browsers without light-dark();
+     3. light-dark(), which resolves per element from `color-scheme`,
+        so a subtree can be forced light or dark (the dev page does).
+   There is no theme toggle: the system setting decides.
+   ================================================================== */
+
+:root {
+  /* ---- 1. Raw palette ------------------------------------------- */
+  /* Locked in DESIGN.md: ink, paper, editor's red, green. */
+  --c-paper-l: #f3f2ee;
+  --c-paper-d: #191816;
+  --c-ink-l: #121212;
+  --c-ink-d: #ece9e1;
+  --c-red-l: #cc2a18; /* editor's red on paper: 4.79:1 (was #d42c1a, 4.49:1) */
+  --c-red-d: #ff5a43;
+  --c-ok-l: #1f7a3a; /* "supported" and live sensor state only */
+  --c-ok-d: #4fd27a;
+
+  /* Supporting values, taken from docs/reference/prototype.html. */
+  --c-desk-l: #e8e6e0; /* the surface behind the cover */
+  --c-desk-d: #0e0e0d;
+  --c-soft-l: #4a4843; /* secondary reading text */
+  --c-soft-d: #b9b5ab;
+  --c-muted-l: #6b6964; /* running heads, captions (prototype #77756F was 4.11:1; this is 4.89:1) */
+  --c-muted-d: #8c887f;
+  --c-rule-l: #cfcdc6;
+  --c-rule-d: #34322e;
+  --c-card-l: #ffffff;
+  --c-card-d: #22211e;
+  --c-red-wash-l: #fbe7e3; /* footnote hover, refused chip: red on it is 4.51:1 */
+  --c-red-wash-d: #3a1d18;
+  --c-ok-wash-l: #e3f3e7; /* supported chip */
+  --c-ok-wash-d: #173322;
+  --c-fix-l: #9a5c0d; /* [CORRECTED] stamp (prototype #C9801A, darkened to 4.79:1 on paper) */
+  --c-fix-d: #e7a24a;
+
+  /* Always-dark surfaces: the ending (endpaper) and instrument readouts.
+     These do not follow the colour scheme. */
+  --endpaper: #121212;
+  --endpaper-ink: #f3f2ee;
+  --endpaper-soft: #b9b5ab;
+  --endpaper-line: #5a5955;
+  --endpaper-red: #e0301e; /* editor's red at full strength: 4.11:1 on endpaper, so rules and underlines only, never text */
+  --readout: #0a0a0a;
+  --readout-ink: #ece9e1;
+  --readout-live: #4fd27a;
+  --readout-wait: #e7b84a;
+  --readout-bad: #ff5a43;
+
+  /* ---- 2. Semantic colours: light defaults ---------------------- */
+  color-scheme: light dark;
+  --paper: var(--c-paper-l);
+  --ink: var(--c-ink-l);
+  --red: var(--c-red-l);
+  --ok: var(--c-ok-l);
+  --desk: var(--c-desk-l);
+  --soft: var(--c-soft-l);
+  --muted: var(--c-muted-l);
+  --rule: var(--c-rule-l);
+  --card: var(--c-card-l);
+  --red-wash: var(--c-red-wash-l);
+  --ok-wash: var(--c-ok-wash-l);
+  --fix: var(--c-fix-l);
+
+  /* ---- Type families -------------------------------------------- */
+  --font-display: 'Bodoni Moda Variable', 'Bodoni 72', Didot, 'Bodoni MT', serif;
+  --font-text: 'Literata', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-ui: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ---- Type scale (rem, so 200% zoom and user font size scale) --
+     Display is always Bodoni italic 900; reading text Literata;
+     data and running heads JetBrains Mono; controls Schibsted. */
+  --step-title: clamp(2.75rem, 7vw, 6.5rem); /* chapter and section titles, 44→104 px */
+  --step-cover: clamp(1.875rem, 4vw, 3rem); /* name on the cover, 30→48 px */
+  --step-lede: clamp(1.625rem, 3vw, 2.625rem); /* the hero line, 26→42 px */
+  --step-line: clamp(1.5rem, 3.4vw, 2.75rem); /* the Epilogue's sentence, 24→44 px */
+  --step-mail: clamp(1.5rem, 4vw, 3rem); /* the email address, 24→48 px */
+  --step-numeral: 4rem; /* margin-note numeral, 64 px */
+  --step-body-lg: 1.25rem; /* 20 px: ending paragraph, long reading */
+  --step-body: 1.0625rem; /* 17 px: body text */
+  --step-ui-lg: 1.0625rem; /* 17 px: ending links */
+  --step-ui: 0.9375rem; /* 15 px: buttons, "Read Chapter →" */
+  --step-ui-sm: 0.875rem; /* 14 px: small buttons */
+  --step-stamp: 1.125rem; /* 18 px: verdict stamps */
+  --step-mono: 0.8125rem; /* 13 px: running head, labels, readouts */
+  --step-mono-sm: 0.75rem; /* 12 px: chips, placeholders */
+
+  --leading-title: 1;
+  --leading-cover: 1.05;
+  --leading-lede: 1.32;
+  --leading-line: 1.3;
+  --leading-body: 1.6;
+  --leading-mono: 1.5;
+  --leading-numeral: 0.8;
+
+  --weight-display: 900;
+  --weight-text: 400;
+  --weight-text-strong: 500;
+  --weight-mono: 400;
+  --weight-mono-strong: 500;
+  --weight-ui: 500;
+  --weight-ui-strong: 600;
+
+  --measure: 60ch; /* reading column */
+  --measure-wide: 62ch;
+  --measure-narrow: 52ch; /* ending paragraph */
+
+  /* ---- Spacing --------------------------------------------------- */
+  --space-3xs: 0.25rem; /* 4 */
+  --space-2xs: 0.5rem; /* 8 */
+  --space-xs: 0.75rem; /* 12 */
+  --space-s: 1rem; /* 16 */
+  --space-m: 1.5rem; /* 24 */
+  --space-l: 1.75rem; /* 28 */
+  --space-xl: 2.25rem; /* 36 */
+  --space-2xl: 3rem; /* 48 */
+
+  /* Fluid page rhythm, from the prototype. */
+  --page-block: clamp(2.5rem, 6vw, 6rem); /* 40→96 px above and below a page */
+  --page-inline: max(5vw, 1rem); /* side margins, never under 16 px */
+  --page-max: 82.5rem; /* 1320 px */
+  --head-gap: clamp(1.75rem, 5vw, 4rem); /* running head to content, 28→64 px */
+  --gutter: clamp(2rem, 6vw, 6rem); /* text column to margin, 32→96 px */
+  --margin-pad: 1.75rem; /* inside the red rule, 28 px */
+  --ending-block: clamp(3.5rem, 9vw, 8.75rem); /* 56→140 px */
+  /* Two columns collapse to one below 900 px (media queries cannot read
+     custom properties; the number is repeated where it is used). */
+
+  /* ---- Lines, shapes, targets ----------------------------------- */
+  --rule-hair: 1px;
+  --rule-margin: 1.5px;
+  --rule-strong: 2.5px;
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-pill: 999px;
+  --target: 2.75rem; /* 44 px minimum touch target */
+
+  /* ---- Motion: the three primitives (DESIGN.md) ----------------- */
+  --ease-turn: cubic-bezier(0.65, 0, 0.35, 1); /* 1. the turn: ease in-out */
+  --dur-ink: 700ms; /* 2. the ink */
+  --ease-ink: cubic-bezier(0.6, 0, 0.2, 1);
+  --dur-stamp: 450ms; /* 3. the stamp */
+  --ease-stamp: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --stamp-tilt: -5deg;
+}
+
+/* Fallback dark values for browsers without light-dark(). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: var(--c-paper-d);
+    --ink: var(--c-ink-d);
+    --red: var(--c-red-d);
+    --ok: var(--c-ok-d);
+    --desk: var(--c-desk-d);
+    --soft: var(--c-soft-d);
+    --muted: var(--c-muted-d);
+    --rule: var(--c-rule-d);
+    --card: var(--c-card-d);
+    --red-wash: var(--c-red-wash-d);
+    --ok-wash: var(--c-ok-wash-d);
+    --fix: var(--c-fix-d);
+  }
+}
+
+/* Where light-dark() exists, it wins: colours then resolve per element,
+   following that element's `color-scheme`. */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --paper: light-dark(var(--c-paper-l), var(--c-paper-d));
+    --ink: light-dark(var(--c-ink-l), var(--c-ink-d));
+    --red: light-dark(var(--c-red-l), var(--c-red-d));
+    --ok: light-dark(var(--c-ok-l), var(--c-ok-d));
+    --desk: light-dark(var(--c-desk-l), var(--c-desk-d));
+    --soft: light-dark(var(--c-soft-l), var(--c-soft-d));
+    --muted: light-dark(var(--c-muted-l), var(--c-muted-d));
+    --rule: light-dark(var(--c-rule-l), var(--c-rule-d));
+    --card: light-dark(var(--c-card-l), var(--c-card-d));
+    --red-wash: light-dark(var(--c-red-wash-l), var(--c-red-wash-d));
+    --ok-wash: light-dark(var(--c-ok-wash-l), var(--c-ok-wash-d));
+    --fix: light-dark(var(--c-fix-l), var(--c-fix-d));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-ink: 0ms;
+    --dur-stamp: 0ms;
+  }
+}

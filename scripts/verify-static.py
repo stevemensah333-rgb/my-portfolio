@@ -41,14 +41,12 @@ for path,page in pages.items():
    errors.append(f'{path}: missing fragment {href}')
 for route in ['/','/work/','/work/syncareer/','/work/sessionbook/','/work/koranco/','/lab/','/profile/','/about/','/contact/','/case-study/']:
  if not resolve(route):errors.append(f'Missing route: {route}')
-# Preserve the supplied résumé byte-for-byte and keep private credential originals out of output.
+# Preserve the supplied résumé byte-for-byte. (The private-file check moved to tests/private-files.test.mjs.)
 assert (root/'Stephen-Mensah-Resume.pdf').read_bytes()==Path('public/Stephen-Mensah-Resume.pdf').read_bytes()
-for source in Path('source-material/credentials').glob('*'):
- if any(source.read_bytes()==f.read_bytes() for f in root.rglob('*') if f.is_file() and f.stat().st_size==source.stat().st_size):errors.append(f'Private credential original leaked into build: {source.name}')
 if errors:
  print('\n'.join(errors));raise SystemExit(1)
 assets=list((root/'_astro').glob('*'))
 for ext in ['.js','.css','.woff2']:
  selected=[f for f in assets if f.suffix==ext]
  print(f'{ext}: {len(selected)} files, {sum(f.stat().st_size for f in selected):,} bytes (uncompressed total across all routes)')
-print(f'Static checks passed: {len(pages)} pages/redirects, local links and fragments, unique IDs, static email, résumé bytes, private originals excluded.')
+print(f'Static checks passed: {len(pages)} pages/redirects, local links and fragments, unique IDs, static email, résumé bytes.')
