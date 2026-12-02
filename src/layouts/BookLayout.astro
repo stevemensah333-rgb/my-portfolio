@@ -1,0 +1,109 @@
+---
+/**
+ * BookLayout — the shell every new page of A Reliable Narrator sits in.
+ *
+ *   skip link → <main> → the ending (#end)
+ *
+ * With `section`, the layout puts the content in one `.page` under a
+ * running head (a chapter, /author/). Without it, the page lays out its
+ * own sections and places a RunningHead in each (the home page: cover,
+ * prologue, epilogue).
+ *
+ * It loads only the new styles (tokens, fonts, book); the old site's
+ * BaseLayout and global.css stay with the old pages until Stage 6.
+ * No view transitions: moving between old and new pages before cut-over
+ * is an ordinary page load.
+ */
+import Analytics from '@vercel/analytics/astro';
+import { default as SpeedInsights } from '@vercel/speed-insights/astro';
+import '../styles/tokens.css';
+import '../styles/fonts.css';
+import '../styles/book.css';
+import RunningHead from '../components/book/RunningHead.astro';
+import Ending from '../components/book/Ending.astro';
+import { SITE, DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE } from '../config/site';
+// Hero weights only: the display italic and the reading roman.
+import displayFontURL from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2?url';
+import textFontURL from '@fontsource/literata/files/literata-latin-400-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Centre of the running head. Omit to render the page without one. */
+  section?: string;
+  page?: number | string;
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'profile' | 'article';
+  /** Development and staging pages: noindex, and no canonical link. */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  section,
+  page,
+  image = DEFAULT_SOCIAL_IMAGE.src,
+  imageAlt = DEFAULT_SOCIAL_IMAGE.alt,
+  ogType = 'website',
+  noindex = false,
+} = Astro.props;
+
+const path = Astro.url.pathname === '/' ? '/' : `${Astro.url.pathname.replace(/\/+$/, '')}/`;
+const canonicalURL = new URL(path, Astro.site);
+const socialImageURL = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <meta name="color-scheme" content="light dark" />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonicalURL} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="preload" href={displayFontURL} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFontURL} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={socialImageURL} />
+    <meta property="og:image:width" content={String(SOCIAL_IMAGE.width)} />
+    <meta property="og:image:height" content={String(SOCIAL_IMAGE.height)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Analytics />
+    <SpeedInsights />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the text</a>
+    <main id="main" tabindex="-1">
+      {
+        section ? (
+          <div class="page">
+            <RunningHead section={section} page={page} />
+            <slot />
+          </div>
+        ) : (
+          <slot />
+        )
+      }
+    </main>
+    <Ending />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

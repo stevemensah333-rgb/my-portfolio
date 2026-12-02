@@ -1,0 +1,149 @@
+---
+/**
+ * The ending: the dark endpaper at the foot of every page, and the
+ * target of /#end. Wording from docs/reference/prototype.html.
+ *
+ * The email is an ordinary mailto: link, so it works without
+ * JavaScript. The Copy button is an enhancement: it is `hidden` in the
+ * HTML and only revealed by the script, and the status line says what
+ * actually happened — copied, or not.
+ *
+ * The address and links come from src/config/site.ts, the one place
+ * they are written down.
+ */
+import { SITE, PUBLIC_LINKS } from '../../config/site';
+
+const links = [
+  { label: 'GitHub', href: PUBLIC_LINKS.github },
+  { label: 'LinkedIn', href: PUBLIC_LINKS.linkedin },
+  { label: 'Résumé', href: PUBLIC_LINKS.resume },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+---
+
+<section class="ending" id="end" aria-labelledby="end-title">
+  <h2 class="ending__title t-title" id="end-title">The next chapter is not written yet.</h2>
+  <p class="ending__lead">
+    Let’s write it together. Remote work, internships, or a hard problem about making software tell
+    the truth.
+  </p>
+
+  <div class="ending__mail">
+    <a class="ending__address" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <button class="ending__copy" type="button" data-copy={SITE.email} hidden>Copy address</button>
+  </div>
+  <p class="ending__status" role="status" aria-live="polite" data-copy-status></p>
+
+  <ul class="ending__links" aria-label="Elsewhere">
+    {
+      links.map((link) => (
+        <li>
+          <a href={link.href}>
+            {link.label}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const status = button.closest('.ending')?.querySelector<HTMLElement>('[data-copy-status]');
+    const address = button.dataset.copy ?? '';
+    if (!navigator.clipboard || !address) continue;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(address);
+        button.textContent = 'Copied';
+        if (status) status.textContent = `${address} copied to your clipboard.`;
+      } catch {
+        button.textContent = 'Copy address';
+        if (status) status.textContent = 'Couldn’t copy. Select the address above instead.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .ending {
+    color-scheme: dark;
+    background: var(--endpaper);
+    color: var(--endpaper-ink);
+    padding: var(--ending-block) var(--page-inline);
+  }
+
+  .ending__title {
+    color: var(--endpaper-ink);
+    max-width: 14ch;
+  }
+
+  .ending__lead {
+    margin: 0;
+    max-width: var(--measure-narrow);
+    color: var(--endpaper-soft);
+    font-style: italic;
+    font-size: var(--step-body-lg);
+  }
+
+  .ending__mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin: var(--space-xl) 0 0;
+  }
+
+  .ending__address {
+    font-family: var(--font-ui);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--step-mail);
+    text-decoration: underline 3px var(--endpaper-red);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  .ending__copy {
+    min-height: var(--target);
+    padding: 0 var(--space-s);
+    border: var(--rule-hair) solid var(--endpaper-line);
+    background: none;
+    color: var(--endpaper-ink);
+    font-family: var(--font-ui);
+    font-weight: var(--weight-ui);
+    font-size: var(--step-ui-sm);
+  }
+
+  .ending__status {
+    min-height: 1.5em;
+    margin: var(--space-3xs) 0 var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--step-mono);
+    color: var(--endpaper-soft);
+  }
+
+  .ending__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-weight: var(--weight-ui);
+    font-size: var(--step-ui-lg);
+  }
+
+  .ending__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--target);
+  }
+
+  .ending :focus-visible {
+    outline-color: var(--endpaper-ink);
+  }
+</style>
