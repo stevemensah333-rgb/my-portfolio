@@ -83,7 +83,7 @@ Always dark, whatever the scheme:
 Every animation on the site is one of these. No others.
 
 1. **The turn.** The cover opening and any page-to-page transition. Scroll-driven on the cover; ease in-out; the camera falls into the page and hands off to HTML.
-2. **The ink.** A red stroke drawn from a claim to its note (about 700 ms, `cubic-bezier(.6,0,.2,1)`), and the editor's strike-through, which shares the same slightly irregular pen character.
+2. **The ink.** A red stroke drawn from a claim to its note (about 700 ms, `cubic-bezier(.6,0,.2,1)`), and the editor's strike-through, which shares the same slightly irregular pen character. The note fades in over the stroke's last 200 ms, as the line reaches it; where there's no line (below 900 px) it fades in over 200 ms at once.
 3. **The stamp.** Verdicts (`[CITATION NEEDED]`, `[CORRECTED]`, `✓ SUPPORTED`) land with a short overshoot (about 450 ms), rotated a few degrees.
 
 All three switch off under `prefers-reduced-motion` and show their end state instantly.

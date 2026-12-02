@@ -114,7 +114,8 @@ const chapters = defineCollection({
  *   aside     — a small mono line: caveats, credits, numbers
  *   steps     — an ordered sequence
  *   example   — a worked example: rows of text, each optionally struck
- *               through and/or carrying a verdict chip
+ *               through and/or carrying a verdict chip; captioned
+ *               "Illustration" when it isn't a real record
  *   demo      — a slot for an interactive piece (Stage 4), shown as a
  *               labelled placeholder until it exists
  *   evidence  — an evidence item; while it is "needed" the note shows
@@ -126,7 +127,12 @@ const noteBlock = z.discriminatedUnion('type', [
   z.object({ type: z.literal('steps'), items: z.array(z.string().min(1)).min(1) }),
   z.object({
     type: z.literal('example'),
-    /** Accessible name for the example; not shown. */
+    /**
+     * Made up to show how something works, not a real record. Shown
+     * captioned "Illustration" (AGENTS.md §5: simulated data says so).
+     */
+    illustration: z.boolean(),
+    /** What the example shows, for assistive technology. */
     label: z.string().min(1),
     rows: z
       .array(

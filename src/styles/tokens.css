@@ -162,6 +162,7 @@
   --ease-turn: cubic-bezier(0.65, 0, 0.35, 1); /* 1. the turn: ease in-out */
   --dur-ink: 700ms; /* 2. the ink */
   --ease-ink: cubic-bezier(0.6, 0, 0.2, 1);
+  --dur-ink-arrive: 200ms; /* the note fades in as the line reaches it */
   --dur-stamp: 450ms; /* 3. the stamp */
   --ease-stamp: cubic-bezier(0.3, 1.6, 0.5, 1);
   --stamp-tilt: -5deg;
@@ -209,6 +210,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-ink: 0ms;
+    --dur-ink-arrive: 0ms;
     --dur-stamp: 0ms;
   }
 }

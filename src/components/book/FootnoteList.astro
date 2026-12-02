@@ -81,9 +81,32 @@ const notes = [...Astro.props.notes].sort((a, b) => a.data.n - b.data.n);
     display: block;
   }
 
+  /* Part of the ink (DESIGN.md motion primitive 2): the note fades in
+     as the line reaches it, over the stroke's last 200 ms. Below 900 px
+     there's no line, so the fade starts at once. */
+  :global(.js) .footnotes__list > :global(.note.is-open) {
+    animation: note-arrives var(--dur-ink-arrive) var(--ease-ink) both;
+  }
+
+  @keyframes note-arrives {
+    from {
+      opacity: 0;
+    }
+  }
+
   @media (min-width: 56.3125rem) {
     :global(.js) .footnotes {
       min-height: var(--margin-min);
+    }
+
+    :global(.js) .footnotes__list > :global(.note.is-open) {
+      animation-delay: calc(var(--dur-ink) - var(--dur-ink-arrive));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .footnotes__list > :global(.note.is-open) {
+      animation: none;
     }
   }
 

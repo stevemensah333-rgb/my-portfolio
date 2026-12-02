@@ -56,16 +56,23 @@ const titleId = `fn-${n}-title`;
           );
         case 'example':
           return (
-            <div class="note__example" role="group" aria-label={block.label}>
-              {block.rows.map((row) => (
-                <div class="note__row">
-                  {row.text && (row.struck ? <del class="note__struck">{row.text}</del> : row.text)}
-                  {row.text && row.chip && ' '}
-                  {row.chip && <span class:list={['chip', `chip--${row.chip.tone}`]}>{row.chip.label}</span>}
-                  {row.after && ` ${row.after}`}
-                </div>
-              ))}
-            </div>
+            <figure class="note__figure" aria-label={block.illustration ? undefined : block.label}>
+              <div class="note__example">
+                {block.rows.map((row) => (
+                  <div class="note__row">
+                    {row.text && (row.struck ? <del class="note__struck">{row.text}</del> : row.text)}
+                    {row.text && row.chip && ' '}
+                    {row.chip && <span class:list={['chip', `chip--${row.chip.tone}`]}>{row.chip.label}</span>}
+                    {row.after && ` ${row.after}`}
+                  </div>
+                ))}
+              </div>
+              {block.illustration && (
+                <figcaption class="note__caption t-small">
+                  Illustration<span class="sr-only">: {block.label}</span>
+                </figcaption>
+              )}
+            </figure>
           );
         case 'demo':
           return (
@@ -139,8 +146,15 @@ const titleId = `fn-${n}-title`;
     padding-left: 1.25rem;
   }
 
+  .note__figure {
+    margin: 0 0 0.875rem;
+  }
+
+  .note__caption {
+    margin-top: var(--space-3xs);
+  }
+
   .note__example {
-    margin-bottom: 0.875rem;
     padding: 0.875rem;
     background: var(--card);
     border: var(--rule-hair) solid var(--rule);

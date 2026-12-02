@@ -8,13 +8,22 @@
         "type": "text",
         "text": "An energy monitor wired to real hardware. When a sensor goes quiet, it says “unavailable”, never a made-up zero. Try it: drag the clamp off the wire."
       },
-      { "type": "demo", "demo": "rig" },
+      {
+        "type": "demo",
+        "demo": "rig"
+      },
       {
         "type": "aside",
         "text": "Demo timeout is 4 s so you don’t wait. The real system marks a channel unavailable after 15 s."
       },
-      { "type": "evidence", "evidence": "apeiron-rig-photos" },
-      { "type": "aside", "text": "Xanix hackathon, 2nd place · team of four · my part: the software" }
+      {
+        "type": "evidence",
+        "evidence": "apeiron-rig-photos"
+      },
+      {
+        "type": "aside",
+        "text": "Xanix hackathon, 2nd place · team of four · my part: the software"
+      }
     ]
   },
   {
@@ -36,13 +45,30 @@
       },
       {
         "type": "example",
-        "label": "Example: two callers ask for the same slot",
+        "illustration": true,
+        "label": "Two callers ask for the same slot",
         "rows": [
-          { "text": "Caller A: 9:00", "chip": { "label": "booked · A3F9K2", "tone": "ok" } },
-          { "text": "Caller B: 9:00", "chip": { "label": "taken", "tone": "no" }, "after": "→ offered 9:30" }
+          {
+            "text": "Caller A: 9:00",
+            "chip": {
+              "label": "booked · A3F9K2",
+              "tone": "ok"
+            }
+          },
+          {
+            "text": "Caller B: 9:00",
+            "chip": {
+              "label": "taken",
+              "tone": "no"
+            },
+            "after": "→ offered 9:30"
+          }
         ]
       },
-      { "type": "evidence", "evidence": "sessionbook-call" }
+      {
+        "type": "evidence",
+        "evidence": "sessionbook-call"
+      }
     ]
   },
   {
@@ -56,14 +82,26 @@
       },
       {
         "type": "example",
-        "label": "Example: the CV assistant keeps a sourced bullet and refuses an unsourced one",
+        "illustration": true,
+        "label": "The CV assistant keeps a bullet it can cite and refuses one it can’t",
         "rows": [
           {
-            "text": "Built an offline-first records app for a working farm",
-            "chip": { "label": "src: koranco", "tone": "ok" }
+            "text": "Built Python and SQL queries to analyse 1,200 sales records.",
+            "chip": {
+              "label": "src: evidence-1",
+              "tone": "ok"
+            }
           },
-          { "text": "Led a team of 20 engineers at a fintech", "struck": true },
-          { "chip": { "label": "refused · no source", "tone": "no" } }
+          {
+            "text": "Built a sales forecasting model used across the company.",
+            "struck": true
+          },
+          {
+            "chip": {
+              "label": "refused · no source",
+              "tone": "no"
+            }
+          }
         ]
       },
       {

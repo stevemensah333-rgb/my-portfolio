@@ -33,6 +33,10 @@ test('footnotes are numbered 1…n, once each, with id matching n', () => {
   for (const note of prologue) assert.equal(note.id, String(note.n));
 });
 
+test('nothing about Koranco appears in the Prologue until permission is confirmed (AGENTS.md §4)', () => {
+  assert.doesNotMatch(JSON.stringify(prologue), /koranco/i);
+});
+
 test('footnotes point at chapters and evidence that exist', () => {
   for (const note of prologue) {
     assert.ok(chapterSlugs.includes(note.chapter), `footnote ${note.n}: unknown chapter ${note.chapter}`);
@@ -107,7 +111,7 @@ test("every note's words are in the HTML", { skip }, () => {
           : block.type === 'steps'
             ? block.items
             : block.type === 'example'
-              ? block.rows.flatMap((row) => [row.text, row.chip?.label, row.after].filter(Boolean))
+              ? [...block.rows.flatMap((row) => [row.text, row.chip?.label, row.after].filter(Boolean)), ...(block.illustration ? ['Illustration'] : [])]
               : block.type === 'evidence' && evidenceById.get(block.evidence).status === 'needed'
                 ? [evidenceById.get(block.evidence).need]
                 : [];
