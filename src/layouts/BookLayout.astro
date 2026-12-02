@@ -22,6 +22,7 @@ import '../styles/book.css';
 import RunningHead from '../components/book/RunningHead.astro';
 import Ending from '../components/book/Ending.astro';
 import { SITE, DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE } from '../config/site';
+import { assertLaunchReady } from '../lib/launch-check';
 // Hero weights only: the display italic and the reading roman.
 import displayFontURL from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2?url';
 import textFontURL from '@fontsource/literata/files/literata-latin-400-normal.woff2?url';
@@ -49,6 +50,10 @@ const {
   ogType = 'website',
   noindex = false,
 } = Astro.props;
+
+// Fails the production build while any claim is pending or any cited
+// evidence is still needed (AGENTS.md §5). A no-op outside launch builds.
+await assertLaunchReady();
 
 const path = Astro.url.pathname === '/' ? '/' : `${Astro.url.pathname.replace(/\/+$/, '')}/`;
 const canonicalURL = new URL(path, Astro.site);

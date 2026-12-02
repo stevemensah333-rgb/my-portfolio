@@ -14,6 +14,9 @@ Source of truth: `AGENTS.md`, `DESIGN.md`, and `docs/reference/prototype.html` a
 - **Three.js:** port the cover to the current release with its current colour APIs, importing only the classes used. If the island is over 220 KB gzipped, report the measured size and its contents. Don't raise the budget without approval.
 - **Private-file check:** moves into `npm test` in Stage 1. The route checks move at cut-over.
 - **Standing rule:** never force-push, mirror-push or delete a remote branch without asking first.
+- **Launch blockers (2026-12-02):** `pending` claims and `needed` evidence are allowed during development, but they block launch. A production build (`VERCEL_ENV=production` or `npm run launch-check`) fails while any remain.
+- **Editor's red:** `#CC2A18` on paper, with chip wash `#FBE7E3`, for contrast.
+- **Pre-commit hook:** `.githooks/pre-commit` runs only the private-file check. `npm install` enables it through `core.hooksPath`.
 
 **Branching.** Each stage gets its own branch from `redesign/reliable-narrator` and a draft PR back into it. Nothing goes to `main` until the whole redesign is approved. `main` keeps the old site live throughout.
 
@@ -114,6 +117,7 @@ Source of truth: `AGENTS.md`, `DESIGN.md`, and `docs/reference/prototype.html` a
 **Delete:** the old pages (`work/*`, `lab.astro`, `profile.astro`), `BaseLayout`, `global.css`, `case.css`, `motion.css`, everything under `src/components/` outside `book/`, `src/data/`, `src/config/workspace.ts`, `src/scripts/labScenario.mjs`, `tests/labScenario.test.mjs`, the hand-made image variants in `public/images/syncareer/`, the old font packages, `/dev/type/` and `/preview/`.
 
 **Done when:**
+- `npm run launch-check` passes: no claim is still pending and no cited evidence is still needed. Vercel production builds run the same check and fail otherwise.
 - Every old URL resolves (checked by script against the built output).
 - `git grep` finds no import of a deleted file, and the sitemap matches the routes.
 - Lighthouse accessibility is 100 on every page.
