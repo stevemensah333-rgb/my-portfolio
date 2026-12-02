@@ -93,6 +93,7 @@
     "verdict": "pending",
     "evidence": [
       "apeiron-repo",
+      "apeiron-staleness",
       "apeiron-esp32-sketch",
       "apeiron-rig-photos",
       "apeiron-clip"
@@ -138,10 +139,11 @@
     "id": "syncareer",
     "claim": "Syncareer is a career platform whose AI must cite evidence for every CV bullet it writes.",
     "source": "AGENTS.md §5",
-    "verdict": "pending",
+    "verdict": "supported",
     "evidence": [
       "syncareer-live",
       "syncareer-repo",
+      "syncareer-citation-gate",
       "syncareer-screenshots"
     ],
     "triggers": [
@@ -155,7 +157,7 @@
     "id": "amalitech",
     "claim": "Stephen was a software engineer intern at AmaliTech, building a FastAPI and JWT backend in a team of five.",
     "source": "AGENTS.md §5",
-    "verdict": "pending",
+    "verdict": "supported",
     "evidence": [
       "resume"
     ],
@@ -172,6 +174,8 @@
     "verdict": "pending",
     "evidence": [
       "sessionbook-repo",
+      "sessionbook-lock",
+      "sessionbook-unique",
       "sessionbook-call"
     ],
     "triggers": [
@@ -187,7 +191,8 @@
     "source": "AGENTS.md §5",
     "verdict": "pending",
     "evidence": [
-      "resume"
+      "resume",
+      "koranco-permission"
     ],
     "triggers": [
       "koranco|\\bfarms?\\b|innovation lab"
@@ -195,12 +200,26 @@
     "reply": "Supported. Koranco Farms, with the Ashesi Innovation Lab. It sits under About the Author until I can show the app."
   },
   {
+    "id": "library-assistant",
+    "claim": "Stephen was a student library assistant at Ashesi University, February to May 2026.",
+    "source": "Stage 3 brief",
+    "verdict": "supported",
+    "evidence": [
+      "resume"
+    ],
+    "triggers": [
+      "librar"
+    ],
+    "reply": "Supported. Student library assistant at Ashesi, February to May 2026."
+  },
+  {
     "id": "deans-list",
     "claim": "Stephen is on the Ashesi Dean’s List, with a GPA of 3.56.",
     "source": "AGENTS.md §5",
     "verdict": "pending",
     "evidence": [
-      "deans-list"
+      "deans-list",
+      "gpa-transcript"
     ],
     "triggers": [
       "dean'?’?s list|\\bgpa\\b"
@@ -224,7 +243,7 @@
     "id": "sat",
     "claim": "Stephen scored 1520 on the SAT.",
     "source": "AGENTS.md §5",
-    "verdict": "pending",
+    "verdict": "supported",
     "evidence": [
       "sat-preview"
     ],
@@ -248,16 +267,16 @@
   },
   {
     "id": "commonwealth-gold",
-    "claim": "Stephen won Gold in the Royal Commonwealth essay competition.",
+    "claim": "Stephen won a Gold Award in the Queen’s Commonwealth Essay Competition 2025.",
     "source": "AGENTS.md §5",
-    "verdict": "pending",
+    "verdict": "supported",
     "evidence": [
       "commonwealth-gold"
     ],
     "triggers": [
       "commonwealth|\\bessay\\b"
     ],
-    "reply": "Supported. Gold in the Royal Commonwealth essay competition."
+    "reply": "Supported. Gold Award, Queen’s Commonwealth Essay Competition 2025."
   },
   {
     "id": "arm-engage",
@@ -302,7 +321,7 @@
     "id": "ashesi-student",
     "claim": "Stephen is a second-year Computer Science student at Ashesi University.",
     "source": "AGENTS.md §3",
-    "verdict": "pending",
+    "verdict": "supported",
     "evidence": [
       "resume"
     ],

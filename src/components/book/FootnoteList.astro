@@ -17,14 +17,14 @@
  * the margin's opening line are hidden without JavaScript, where
  * neither would be true.
  */
-import type { CollectionEntry } from 'astro:content';
 import MarginNote from './MarginNote.astro';
+import type { Note } from '../../lib/chapters';
 
 interface Props {
-  notes: CollectionEntry<'prologue'>[];
+  notes: Note[];
 }
 
-const notes = [...Astro.props.notes].sort((a, b) => a.data.n - b.data.n);
+const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
 ---
 
 <div class="footnotes" data-footnotes>

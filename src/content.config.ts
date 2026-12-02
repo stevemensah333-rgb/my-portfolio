@@ -5,14 +5,14 @@
  *                (src/content/evidence.json)
  *   inventory  — every claim the site or the Epilogue's editor can make,
  *                with the evidence it rests on (src/content/inventory.json)
- *   chapters   — one Markdown file per chapter (src/content/chapters/)
+ *   chapters   — one MDX file per chapter (src/content/chapters/)
  *
  * Chapters and claims refer to evidence by id, so an artifact's status
  * changes in one place. tests/inventory.test.mjs enforces the evidence
  * policy on the JSON directly: a "supported" claim may only cite
  * evidence whose status is "available".
  */
-import { defineCollection, reference } from 'astro:content';
+import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -81,32 +81,6 @@ const inventory = defineCollection({
     }),
 });
 
-const chapters = defineCollection({
-  loader: glob({ pattern: '*.md', base: 'src/content/chapters' }),
-  schema: z.object({
-    number: z.number().int().positive(),
-    slug: z.string().regex(/^[a-z0-9-]+$/),
-    title: z.string().min(1),
-    project: z.string().min(1),
-    oneLine: z.string().min(1),
-    /** The chapter's headline claim in the inventory. */
-    claim: reference('inventory'),
-    /** Typed evidence items, in the order the chapter shows them. */
-    evidence: z.array(reference('evidence')),
-    /** Limits and caveats, stated once (AGENTS.md §5). */
-    authorsNote: z.string().min(1),
-    footnotes: z.array(
-      z.object({
-        n: z.number().int().positive(),
-        /** The words in the text the footnote hangs from. */
-        anchor: z.string().min(1),
-        note: z.string().min(1),
-        evidence: z.array(reference('evidence')),
-      }),
-    ),
-  }),
-});
-
 /**
  * The pieces a footnote can hold, in the order the note shows them.
  *
@@ -150,6 +124,62 @@ const noteBlock = z.discriminatedUnion('type', [
   z.object({ type: z.literal('demo'), demo: z.enum(['rig']) }),
   z.object({ type: z.literal('evidence'), evidence: reference('evidence') }),
 ]);
+
+/**
+ * A piece of a chapter's figure, in the margin above the Author's Note.
+ *
+ *   demo      — a slot for an interactive piece (Stage 4)
+ *   evidence  — an evidence item; a labelled placeholder while "needed"
+ *   image     — a real image, served through astro:assets, with the
+ *               evidence item it belongs to
+ *
+ * Every piece has a caption; the template numbers them "Fig. 1.1" …
+ */
+const figureBlock = (image: SchemaContext['image']) =>
+  z.discriminatedUnion('type', [
+    z.object({ type: z.literal('demo'), demo: z.enum(['rig']), caption: z.string().min(1) }),
+    z.object({ type: z.literal('evidence'), evidence: reference('evidence'), caption: z.string().min(1) }),
+    z.object({
+      type: z.literal('image'),
+      src: image(),
+      alt: z.string().min(1),
+      caption: z.string().min(1),
+      evidence: reference('evidence'),
+    }),
+  ]);
+
+/**
+ * One MDX file per chapter. The body is Stephen's copy (docs/copy/
+ * chapters.md), word for word; each footnote marker is written in the
+ * body as <Fn n={…}>the words it hangs from</Fn>, and its note is
+ * `footnotes[n]` here, built from the same blocks as the Prologue's.
+ */
+const chapters = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: 'src/content/chapters' }),
+  schema: ({ image }) =>
+    z.object({
+      number: z.number().int().positive(),
+      slug: z.string().regex(/^[a-z0-9-]+$/),
+      title: z.string().min(1),
+      project: z.string().min(1),
+      oneLine: z.string().min(1),
+      /** Printed in the running head. */
+      page: z.number().int().positive(),
+      /** The chapter's headline claim in the inventory. */
+      claim: reference('inventory'),
+      /** Every evidence item the chapter cites: its figure and its footnotes. */
+      evidence: z.array(reference('evidence')),
+      /** Limits and caveats, stated once (AGENTS.md §5). */
+      authorsNote: z.string().min(1),
+      figure: z.array(figureBlock(image)).min(1),
+      footnotes: z.array(
+        z.object({
+          n: z.number().int().positive(),
+          blocks: z.array(noteBlock).min(1),
+        }),
+      ),
+    }),
+});
 
 /**
  * The Prologue's footnotes (src/content/prologue.json). Each points the

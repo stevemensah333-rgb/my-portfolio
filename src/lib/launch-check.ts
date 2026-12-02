@@ -32,8 +32,13 @@ export function assertLaunchReady(): Promise<void> {
       })),
       chapters.map((chapter) => ({
         id: chapter.id,
-        evidence: chapter.data.evidence.map((ref) => ref.id),
-        footnotes: chapter.data.footnotes.map((note) => ({ evidence: note.evidence.map((ref) => ref.id) })),
+        evidence: [
+          ...chapter.data.evidence.map((ref) => ref.id),
+          ...chapter.data.figure.flatMap((block) => ('evidence' in block ? [block.evidence.id] : [])),
+        ],
+        footnotes: chapter.data.footnotes.map((note) => ({
+          evidence: note.blocks.flatMap((block) => (block.type === 'evidence' ? [block.evidence.id] : [])),
+        })),
       })),
     );
     if (blockers.length) {

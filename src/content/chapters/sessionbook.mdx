@@ -1,0 +1,38 @@
+---
+number: 2
+slug: sessionbook
+title: 'The agent asks. The backend decides.'
+project: SessionBook
+oneLine: 'A booking backend a voice agent can’t double-book.'
+page: 15
+claim: sessionbook
+evidence: [sessionbook-repo, sessionbook-tools, sessionbook-lock, sessionbook-unique, sessionbook-concurrency-test, sessionbook-spoken]
+authorsNote: 'A personal project, run locally behind a tunnel, not deployed publicly. The double-booking guarantee is shown by a concurrency test rather than a recorded phone call.'
+figure:
+  - type: evidence
+    evidence: sessionbook-concurrency-test
+    caption: 'The concurrency test passing, recorded in a terminal.'
+footnotes:
+  - n: 1
+    blocks:
+      - { type: evidence, evidence: sessionbook-repo }
+      - { type: evidence, evidence: sessionbook-tools }
+  - n: 2
+    blocks:
+      - { type: evidence, evidence: sessionbook-lock }
+      - { type: evidence, evidence: sessionbook-unique }
+  - n: 3
+    blocks:
+      - { type: evidence, evidence: sessionbook-concurrency-test }
+  - n: 4
+    blocks:
+      - { type: evidence, evidence: sessionbook-spoken }
+---
+
+A voice agent is good at conversation and bad at being certain. So in SessionBook the agent knows nothing about schedules. When a caller asks for Friday at nine, the agent calls my backend's endpoints as tools: what's today's date, which slots are open, book this one. <Fn n={1}>The backend owns every fact.</Fn>
+
+The hard case is two callers wanting the same slot at the same moment. The booking runs in one transaction that locks the slot's row, and a unique constraint on the booked slot backs the lock up if it's ever bypassed. <Fn n={2}>One caller gets the slot and a confirmation code. The other is offered the next time.</Fn><span class="fn-sep" aria-hidden="true">,</span><Fn n={3} />
+
+Two smaller decisions matter just as much on a phone line. Every time is stored in UTC and only turned into the provider's local time when it's spoken. <Fn n={4}>And each response carries a sentence written to be read aloud, beside the raw data, because the reader is a voice, not a screen.</Fn>
+
+Input transcribed from speech, like a phone number, is validated loosely on purpose. A strict rejection is invisible to the agent, and it would tell the caller the system is broken when it should just ask again.

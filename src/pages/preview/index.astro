@@ -12,15 +12,29 @@
  * contents are data, in src/content/prologue.json. The Epilogue's
  * editor is Stage 4: its slots are laid out here, labelled.
  */
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
 import RunningHead from '../../components/book/RunningHead.astro';
 import Spread from '../../components/book/Spread.astro';
 import CoverStatic from '../../components/book/CoverStatic.astro';
 import Footnote from '../../components/book/Footnote.astro';
 import FootnoteList from '../../components/book/FootnoteList.astro';
+import { chapterHref, chapterName, type Note } from '../../lib/chapters';
 
-const notes = await getCollection('prologue');
+// Each Prologue note is labelled with its chapter and links to it.
+const notes: Note[] = await Promise.all(
+  (await getCollection('prologue')).map(async ({ data }) => {
+    const chapter = await getEntry(data.chapter);
+    if (!chapter) throw new Error(`Footnote ${data.n}: unknown chapter ${data.chapter.id}`);
+    const name = chapterName(chapter.data.number);
+    return {
+      n: data.n,
+      label: `${chapter.data.project} · ${name}`,
+      blocks: data.blocks,
+      go: { href: chapterHref(chapter.data.slug), text: `Read ${name}` },
+    };
+  }),
+);
 ---
 
 <BookLayout

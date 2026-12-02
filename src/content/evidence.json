@@ -2,17 +2,59 @@
   {
     "id": "apeiron-repo",
     "type": "repo",
-    "label": "stevemensah333-rgb/current: API, SQLite store, simulator, hardware contract, tests",
-    "href": "https://github.com/stevemensah333-rgb/current",
+    "label": "stevemensah333-rgb/current at c491057: the API, SQLite store, simulator, hardware contract and tests",
+    "href": "https://github.com/stevemensah333-rgb/current/tree/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73",
+    "status": "available"
+  },
+  {
+    "id": "apeiron-api",
+    "type": "file",
+    "label": "server/index.mjs, lines 22–31: every reading and owner route needs a bearer token, or the API answers 401",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/server/index.mjs#L22-L31",
+    "status": "available"
+  },
+  {
+    "id": "apeiron-store",
+    "type": "file",
+    "label": "server/database.mjs, lines 1–11: readings kept in SQLite (node:sqlite)",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/server/database.mjs#L1-L11",
+    "status": "available"
+  },
+  {
+    "id": "apeiron-simulator",
+    "type": "file",
+    "label": "scripts/simulator.mjs, lines 9–31: the simulator posts readings to /api/v1/readings with a gateway token, like the hardware",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/scripts/simulator.mjs#L9-L31",
+    "status": "available"
+  },
+  {
+    "id": "apeiron-tests",
+    "type": "file",
+    "label": "tests/base.test.mjs: 66 tests, all passing at c491057, among them “stale or current-only readings are unknown, not zero”",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/tests/base.test.mjs#L32",
+    "status": "available"
+  },
+  {
+    "id": "apeiron-hardware-contract",
+    "type": "file",
+    "label": "docs/HARDWARE-CONTRACT.md, line 10: current alone stays current; no assumed 230 V",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/docs/HARDWARE-CONTRACT.md#L10",
     "status": "needed",
-    "need": "Check the repository contains the API, SQLite store, simulator, hardware contract and tests, and that unavailable readings are never shown as zero (Stage 3)."
+    "need": "Copy and code disagree. The contract and realPower() never turn current into watts, but the NILM gateway sends 230 V × current as apparent power (pipeline/shp/gateway.py line 224) and the dashboard shows it in watts, marked estimated (src/telemetry.ts lines 21–23). Stephen to decide: change the copy or the code."
+  },
+  {
+    "id": "apeiron-staleness",
+    "type": "file",
+    "label": "server/service.mjs, lines 50–55: a channel is fresh for max(15 s, three expected intervals); after that its power is null, shown as “Unavailable”. The 15 s default is stale_after_s in server/database.mjs, line 18.",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/server/service.mjs#L50-L55",
+    "status": "available"
   },
   {
     "id": "apeiron-esp32-sketch",
     "type": "file",
     "label": "The ESP32 sketch",
     "status": "needed",
-    "need": "ESP32 sketch committed to the Apeiron repository."
+    "need": "Sketch needed: the ESP32 and ADS1115 sketch committed to the repository. It is described in pipeline/PROJECT_CONTEXT.md but not in the repo."
   },
   {
     "id": "apeiron-rig-photos",
@@ -33,15 +75,49 @@
     "type": "certificate",
     "label": "Xanix hackathon, 2nd place, team of four",
     "status": "needed",
-    "need": "Certificate or results page showing 2nd place and the team of four."
+    "need": "Certificate needed: Xanix hackathon, 2nd place, team of four."
   },
   {
     "id": "sessionbook-repo",
     "type": "repo",
-    "label": "stevemensah333-rgb/sessionbook: row-locked booking transaction, Alembic migrations",
-    "href": "https://github.com/stevemensah333-rgb/sessionbook",
+    "label": "stevemensah333-rgb/sessionbook at 1264d9e",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/tree/1264d9e12f8dfa10fae999b6aaaf014de74dec37",
+    "status": "available"
+  },
+  {
+    "id": "sessionbook-tools",
+    "type": "file",
+    "label": "app/routers/tools.py, lines 19–56: the agent’s tools: get_today, check_availability, book_slot",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/1264d9e12f8dfa10fae999b6aaaf014de74dec37/app/routers/tools.py#L19-L56",
+    "status": "available"
+  },
+  {
+    "id": "sessionbook-lock",
+    "type": "file",
+    "label": "app/services/booking_service.py, lines 62–85: one transaction, the slot row locked with with_for_update()",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/1264d9e12f8dfa10fae999b6aaaf014de74dec37/app/services/booking_service.py#L62-L85",
+    "status": "available"
+  },
+  {
+    "id": "sessionbook-unique",
+    "type": "file",
+    "label": "app/models.py, line 30: a booking’s slot_id is UNIQUE",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/1264d9e12f8dfa10fae999b6aaaf014de74dec37/app/models.py#L30",
+    "status": "available"
+  },
+  {
+    "id": "sessionbook-concurrency-test",
+    "type": "video",
+    "label": "The concurrency test, and a recording of it passing",
     "status": "needed",
-    "need": "Check the booking runs in one transaction with the slot row locked, and pin the link to that file (Stage 3)."
+    "need": "Test and recording needed: no concurrency test exists yet (tests/test_booking.py is empty at 1264d9e)."
+  },
+  {
+    "id": "sessionbook-spoken",
+    "type": "file",
+    "label": "app/schemas.py, lines 23–25: a booking returns spoken_confirmation beside the code",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/1264d9e12f8dfa10fae999b6aaaf014de74dec37/app/schemas.py#L23-L25",
+    "status": "available"
   },
   {
     "id": "sessionbook-call",
@@ -55,30 +131,41 @@
     "type": "live",
     "label": "syncareer.me",
     "href": "https://syncareer.me",
-    "status": "needed",
-    "need": "Check the live site loads and shows the CV assistant (Stage 3)."
+    "status": "available"
   },
   {
     "id": "syncareer-repo",
     "type": "repo",
-    "label": "stevemensah333-rgb/syncareer: the citation gate on CV bullets",
-    "href": "https://github.com/stevemensah333-rgb/syncareer",
-    "status": "needed",
-    "need": "Check the CV assistant refuses a bullet without a cited source, and pin the link to that file (Stage 3)."
+    "label": "stevemensah333-rgb/syncareer at 17a45e3",
+    "href": "https://github.com/stevemensah333-rgb/syncareer/tree/17a45e3e54c66b6a0949f7c2e308588c27dc9c08",
+    "status": "available"
+  },
+  {
+    "id": "syncareer-source-ids",
+    "type": "file",
+    "label": "supabase/functions/career-guidance/contract.ts, lines 236–244: a proposal must cite at least one context id, and only ids it was given",
+    "href": "https://github.com/stevemensah333-rgb/syncareer/blob/17a45e3e54c66b6a0949f7c2e308588c27dc9c08/supabase/functions/career-guidance/contract.ts#L236-L244",
+    "status": "available"
+  },
+  {
+    "id": "syncareer-citation-gate",
+    "type": "file",
+    "label": "supabase/functions/career-guidance/handler.ts, lines 200–208: a CV-bullet proposal that doesn’t cite a requirement and a piece of evidence is refused",
+    "href": "https://github.com/stevemensah333-rgb/syncareer/blob/17a45e3e54c66b6a0949f7c2e308588c27dc9c08/supabase/functions/career-guidance/handler.ts#L200-L208",
+    "status": "available"
   },
   {
     "id": "syncareer-screenshots",
     "type": "image",
-    "label": "Syncareer screenshots: dashboard, opportunities, assistant context",
-    "status": "needed",
-    "need": "Screenshots exist in public/images/syncareer/; check what each one shows before citing it (Stage 3)."
+    "label": "Syncareer screenshots: dashboard, opportunities, SynAI",
+    "status": "available"
   },
   {
     "id": "syncareer-grant",
     "type": "certificate",
     "label": "Ashesi seed grant, GH₵5,000",
     "status": "needed",
-    "need": "Grant letter or announcement."
+    "need": "Grant evidence needed: the award letter or announcement."
   },
   {
     "id": "syncareer-signups",
@@ -92,66 +179,76 @@
     "type": "file",
     "label": "Résumé (PDF)",
     "href": "/Stephen-Mensah-Resume.pdf",
-    "status": "needed",
-    "need": "Check the résumé states each experience and credential it is cited for (Stage 3)."
+    "status": "available"
   },
   {
     "id": "deans-list",
     "type": "certificate",
-    "label": "Ashesi Dean's List, GPA 3.56 (redacted)",
+    "label": "Dean’s List letter, January term 2025/26 (redacted)",
     "href": "/evidence/ashesi-deans-list-redacted.png",
+    "status": "available"
+  },
+  {
+    "id": "gpa-transcript",
+    "type": "certificate",
+    "label": "Cumulative GPA 3.56",
     "status": "needed",
-    "need": "Check the redacted letter shows the Dean's List and the GPA (Stage 3)."
+    "need": "Transcript needed: a redacted transcript showing the 3.56 GPA. The Dean’s List letter only says 3.5 or higher."
   },
   {
     "id": "commonwealth-gold",
     "type": "certificate",
-    "label": "Royal Commonwealth Essay, Gold (redacted)",
+    "label": "Queen’s Commonwealth Essay Competition 2025, Gold Award (redacted)",
     "href": "/evidence/commonwealth-gold-award-redacted.png",
-    "status": "needed",
-    "need": "Check the redacted certificate shows the Gold award (Stage 3)."
+    "status": "available"
   },
   {
     "id": "sat-preview",
     "type": "certificate",
     "label": "SAT score report excerpt, 1520",
     "href": "/evidence/sat-score-preview.jpg",
-    "status": "needed",
-    "need": "Check the excerpt shows 1520 and nothing private (Stage 3)."
+    "status": "available"
   },
   {
     "id": "ielts-certificate",
     "type": "certificate",
     "label": "IELTS, overall 8.0",
     "status": "needed",
-    "need": "Redacted IELTS test report form."
+    "need": "Certificate needed: a redacted IELTS test report form."
   },
   {
     "id": "wassce-results",
     "type": "certificate",
-    "label": "WASSCE, seven A's and a B",
+    "label": "WASSCE, seven A’s and a B",
     "status": "needed",
-    "need": "Redacted WASSCE results slip."
+    "need": "Certificate needed: a redacted WASSCE results slip."
+  },
+  {
+    "id": "koranco-permission",
+    "type": "file",
+    "label": "Permission to name the client and show the app",
+    "status": "needed",
+    "need": "Permission needed from the client before the work can be named or shown."
   },
   {
     "id": "arm-engage",
     "type": "image",
     "label": "Ashesi Arm Engage club",
     "status": "needed",
-    "need": "Club page, photo or letter confirming membership."
+    "need": "Evidence needed: a club page, photo or letter confirming membership."
   },
   {
     "id": "ieee-ambassador",
     "type": "certificate",
-    "label": "IEEE ambassador",
+    "label": "IEEE Student Branch ambassador",
     "status": "needed",
-    "need": "Appointment letter or IEEE listing."
+    "need": "Evidence needed: an appointment letter or IEEE listing."
   },
   {
     "id": "datacamp-donates",
     "type": "certificate",
     "label": "DataCamp Donates coordinator, 35+ learners",
     "status": "needed",
-    "need": "Confirmation of the coordinator role and the learner count."
+    "need": "Evidence needed: confirmation of the coordinator role and the learner count."
   }
 ]

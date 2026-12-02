@@ -19,7 +19,7 @@ const inventory = read('src/content/inventory.json');
 const evidence = read('src/content/evidence.json');
 const evidenceById = new Map(evidence.map((item) => [item.id, item]));
 const chapterSlugs = ['apeiron', 'sessionbook', 'syncareer'].filter((slug) =>
-  existsSync(`src/content/chapters/${slug}.md`),
+  existsSync(`src/content/chapters/${slug}.mdx`),
 );
 
 const HERO =
