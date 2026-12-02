@@ -60,7 +60,7 @@ Every claim needs evidence a stranger can check in one click: a live product, a 
 | Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, GH₵5,000 Ashesi seed grant, 80+ sign-ups, no sustained use | Citation gate checked (Stage 3). Need: grant evidence, sign-up count |
 | AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Experience only |
 | Koranco Farms (Ashesi Innovation Lab) | Résumé | Pending permission |
-| Credentials | Xanix 2nd place, Dean's List (GPA 3.56), IELTS 8.0, SAT 1520, WASSCE 7 A's and a B, Royal Commonwealth Essay Gold, Ashesi Arm Engage club, IEEE ambassador, DataCamp Donates coordinator (35+ learners) | About the Author only |
+| Credentials | Xanix 2nd place, Dean's List, IELTS 8.0, SAT 1520, WASSCE 7 A's and a B, Royal Commonwealth Essay Gold, Ashesi Arm Engage club, IEEE ambassador, DataCamp Donates coordinator (35+ learners) | About the Author only |
 
 ## 6. Technical decisions
 
