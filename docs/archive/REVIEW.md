@@ -1,3 +1,5 @@
+> Archived. Describes the earlier "bench" design. Not authoritative.
+
 # REVIEW.md — the bench, final acceptance
 
 **Repository:** `stevemensah333-rgb/my-portfolio`

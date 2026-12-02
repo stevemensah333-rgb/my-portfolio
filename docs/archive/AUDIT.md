@@ -1,3 +1,5 @@
+> Archived. Describes the earlier "bench" design. Not authoritative.
+
 # AUDIT.md — Forensic implementation audit (pre-redesign)
 
 **Repository:** `stevemensah333-rgb/my-portfolio`
