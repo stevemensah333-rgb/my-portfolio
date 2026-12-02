@@ -21,7 +21,7 @@
   --c-paper-d: #191816;
   --c-ink-l: #121212;
   --c-ink-d: #ece9e1;
-  --c-red-l: #d42c1a; /* editor's red, darkened for contrast on paper */
+  --c-red-l: #cc2a18; /* editor's red on paper: 4.79:1 (was #d42c1a, 4.49:1) */
   --c-red-d: #ff5a43;
   --c-ok-l: #1f7a3a; /* "supported" and live sensor state only */
   --c-ok-d: #4fd27a;
@@ -37,7 +37,7 @@
   --c-rule-d: #34322e;
   --c-card-l: #ffffff;
   --c-card-d: #22211e;
-  --c-red-wash-l: #f7d9d4; /* footnote hover, refused chip */
+  --c-red-wash-l: #fbe7e3; /* footnote hover, refused chip: red on it is 4.51:1 */
   --c-red-wash-d: #3a1d18;
   --c-ok-wash-l: #e3f3e7; /* supported chip */
   --c-ok-wash-d: #173322;

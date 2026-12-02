@@ -4,7 +4,7 @@ The site is a printed book that you can check. Every design decision has to pass
 
 ## Locked (do not change without Stephen's approval)
 
-- **Palette:** ink `#121212`, paper `#F3F2EE`, editor's red `#E0301E` (`#D42C1A` on paper for contrast). Dark mode: paper `#191816`, ink `#ECE9E1`, red `#FF5A43`. Green `#1F7A3A` / `#4FD27A` only for "supported" and live sensor state.
+- **Palette:** ink `#121212`, paper `#F3F2EE`, editor's red `#E0301E` (`#CC2A18` on paper for contrast; changed from `#D42C1A` on 2026-12-02 because that measured 4.49:1, just under WCAG AA, and `#CC2A18` measures 4.79:1. The difference isn't visible to the eye). Dark mode: paper `#191816`, ink `#ECE9E1`, red `#FF5A43`. Green `#1F7A3A` / `#4FD27A` only for "supported" and live sensor state.
 - **Type:** Bodoni Moda (display, italic 900), Literata (reading text), JetBrains Mono (data, readouts, running heads), Schibsted Grotesk (buttons and UI labels).
 - **Structure:** cover → prologue → chapters → epilogue → ending.
 - **The three core moments:** the book opening, the clamp coming off the wire, the editor refusing a claim.
@@ -69,7 +69,7 @@ These values are taken from the prototype. `src/styles/tokens.css` is their only
 | muted | `#6B6964` (was `#77756F`, 4.11:1) | `#8C887F` | running heads, captions |
 | rule | `#CFCDC6` | `#34322E` | hairlines |
 | card | `#FFFFFF` | `#22211E` | raised surfaces |
-| red wash | `#F7D9D4` | `#3A1D18` | footnote hover, refused chip |
+| red wash | `#FBE7E3` (was `#F7D9D4`; red text on it now 4.51:1) | `#3A1D18` | footnote hover, refused chip |
 | ok wash | `#E3F3E7` | `#173322` | supported chip |
 | fix | `#9A5C0D` (was `#C9801A`, 2.85:1) | `#E7A24A` | `[CORRECTED]` stamp |
 
