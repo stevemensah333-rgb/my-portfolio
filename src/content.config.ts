@@ -1,0 +1,110 @@
+/**
+ * Content collections for A Reliable Narrator (AGENTS.md §5–6).
+ *
+ *   evidence   — every checkable artifact, written down once
+ *                (src/content/evidence.json)
+ *   inventory  — every claim the site or the Epilogue's editor can make,
+ *                with the evidence it rests on (src/content/inventory.json)
+ *   chapters   — one Markdown file per chapter (src/content/chapters/)
+ *
+ * Chapters and claims refer to evidence by id, so an artifact's status
+ * changes in one place. tests/inventory.test.mjs enforces the evidence
+ * policy on the JSON directly: a "supported" claim may only cite
+ * evidence whose status is "available".
+ */
+import { defineCollection, reference } from 'astro:content';
+import { file, glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const evidence = defineCollection({
+  loader: file('src/content/evidence.json'),
+  schema: z.object({
+    type: z.enum(['repo', 'file', 'live', 'image', 'video', 'certificate']),
+    label: z.string().min(1),
+    /** Where a stranger checks it. Absent while the artifact is still needed. */
+    href: z.string().optional(),
+    /**
+     * available — exists and has been checked against the claim it supports.
+     * needed    — missing, or not yet checked (shown as a labelled placeholder).
+     */
+    status: z.enum(['available', 'needed']),
+    /** What is missing or still to check. Required while status is "needed". */
+    need: z.string().optional(),
+  }).refine((item) => item.status === 'available' || Boolean(item.need), {
+    message: 'Evidence with status "needed" must say what is needed.',
+    path: ['need'],
+  }),
+});
+
+const verdict = z.enum([
+  'supported', // the evidence holds it up
+  'corrected', // partly true; the editor replaces it with `correction`
+  'refused', // nothing supports it, or it contradicts the evidence
+  'pending', // should be supported, but its evidence is still needed
+]);
+
+const inventory = defineCollection({
+  loader: file('src/content/inventory.json'),
+  schema: z
+    .object({
+      claim: z.string().min(1),
+      /** Where the claim comes from, e.g. "AGENTS.md §5". */
+      source: z.string().min(1),
+      verdict,
+      /** The corrected statement. Required when verdict is "corrected". */
+      correction: z.string().optional(),
+      evidence: z.array(reference('evidence')),
+      /**
+       * Plain regular-expression strings (matched case-insensitively) that
+       * route a visitor's sentence to this claim. The file's order is the
+       * order the editor checks them: refusals first.
+       */
+      triggers: z.array(
+        z.string().refine((source) => {
+          try {
+            new RegExp(source, 'i');
+            return true;
+          } catch {
+            return false;
+          }
+        }, 'Not a valid regular expression.'),
+      ),
+      /** What the editor says when this claim is matched. */
+      reply: z.string().min(1),
+      chapter: reference('chapters').optional(),
+      /** Prologue footnote this claim points the reader to. */
+      footnote: z.number().int().positive().optional(),
+    })
+    .refine((entry) => entry.verdict !== 'corrected' || Boolean(entry.correction), {
+      message: 'A corrected claim needs its correction.',
+      path: ['correction'],
+    }),
+});
+
+const chapters = defineCollection({
+  loader: glob({ pattern: '*.md', base: 'src/content/chapters' }),
+  schema: z.object({
+    number: z.number().int().positive(),
+    slug: z.string().regex(/^[a-z0-9-]+$/),
+    title: z.string().min(1),
+    project: z.string().min(1),
+    oneLine: z.string().min(1),
+    /** The chapter's headline claim in the inventory. */
+    claim: reference('inventory'),
+    /** Typed evidence items, in the order the chapter shows them. */
+    evidence: z.array(reference('evidence')),
+    /** Limits and caveats, stated once (AGENTS.md §5). */
+    authorsNote: z.string().min(1),
+    footnotes: z.array(
+      z.object({
+        n: z.number().int().positive(),
+        /** The words in the text the footnote hangs from. */
+        anchor: z.string().min(1),
+        note: z.string().min(1),
+        evidence: z.array(reference('evidence')),
+      }),
+    ),
+  }),
+});
+
+export const collections = { evidence, inventory, chapters };
