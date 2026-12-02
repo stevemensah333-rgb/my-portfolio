@@ -1,54 +1,50 @@
-# DESIGN.md — the bench
+# DESIGN.md — the book
 
-The site is a bench: a surface with objects on it. Somebody picks a thing up, looks at it close, puts it back. That is the whole conceit, and it is the test every change has to pass.
+The site is a printed book that you can check. Every design decision has to pass one test: **does this feel like a carefully made book whose claims hold up?** Reference: `docs/reference/prototype.html`.
 
-Three rules follow.
+## Locked (do not change without Stephen's approval)
 
-**1. Objects have weight.** A frame overlaps another frame instead of tiling beside it. It casts a shadow. It sits at a slight angle. It lifts when it is picked up. Flat, evenly spaced boxes are what the bench is not.
+- **Palette:** ink `#121212`, paper `#F3F2EE`, editor's red `#E0301E` (`#D42C1A` on paper for contrast). Dark mode: paper `#191816`, ink `#ECE9E1`, red `#FF5A43`. Green `#1F7A3A` / `#4FD27A` only for "supported" and live sensor state.
+- **Type:** Bodoni Moda (display, italic 900), Literata (reading text), JetBrains Mono (data, readouts, running heads), Schibsted Grotesk (buttons and UI labels).
+- **Structure:** cover → prologue → chapters → epilogue → ending.
+- **The three core moments:** the book opening, the clamp coming off the wire, the editor refusing a claim.
 
-**2. One gesture opens things.** Pick up, then expand. The same lift appears on the hero artifacts, the archive rows and the next-project links, and the same transition carries a frame into its case study. A second gesture is a second idea; there isn't room.
+## Page anatomy
 
-**3. Regions are places, not sections.** Paper is where you read. The dark region is the machine, and only the Lab lives there. A page that is half instrument and half document is a page that doesn't know what it is.
+- **Running head** at the top of every reading page: book title left, section centre, page number right, in JetBrains Mono, muted, over a hairline rule.
+- **Two columns** on wide screens: text left (about 60 characters a line), margin right behind a 1.5 px red rule. Margin notes open there.
+- Below 900 px the margin moves under the text and the ink line is hidden.
+- Chapter titles in Bodoni italic 900, set large. Body text 17–20 px Literata.
+
+## Motion: three primitives only
+
+Every animation on the site is one of these. No others.
+
+1. **The turn.** The cover opening and any page-to-page transition. Scroll-driven on the cover; ease in-out; the camera falls into the page and hands off to HTML.
+2. **The ink.** A red stroke drawn from a claim to its note (about 700 ms, `cubic-bezier(.6,0,.2,1)`), and the editor's strike-through, which shares the same slightly irregular pen character.
+3. **The stamp.** Verdicts (`[CITATION NEEDED]`, `[CORRECTED]`, `✓ SUPPORTED`) land with a short overshoot (about 450 ms), rotated a few degrees.
+
+All three switch off under `prefers-reduced-motion` and show their end state instantly.
 
 ## Voice
 
-Somebody explaining their work to another engineer over coffee. Specific, unhurried, occasionally dry. Confident about what was built, plain about what wasn't.
+Somebody explaining their work to another engineer, plainly. Contractions, first person, specific nouns ("a row-locked booking transaction", not "robust backend services"). Short paragraphs. Confident about what was built; limits stated once, in the Author's Note, without apology.
 
-- Contractions. "I'm", "it's", "don't".
-- "You" for the reader, "I" for the work.
-- One idea per sentence, twenty words at most in body copy. A short sentence after a long one.
-- Semicolons don't appear in body copy. Full stop instead.
-- One em dash per paragraph, maximum.
-- Paragraphs of one to three sentences.
-- Say the concrete thing: "a booking backend for a voice agent", not "backend services with a voice integration".
-- First person for my own work: "I rebuilt the contract", not "the contract was rebuilt".
-- Delete anything that describes the page instead of the work.
-- One hedge per project, at the end, in plain words. "No live calls yet." Honesty stays; vagueness goes.
+Banned: leverage, robust, seamless, elevate, delve, unlock, empower, journey, passionate, "at the intersection of", "end-to-end".
 
-Banned: leverage, robust, seamless, elevate, curate, delve, unlock, empower, journey, showcase, "at the intersection of", "end-to-end", "not just X but Y", rules of three where two will do, and machine nouns for page furniture — "the record", "the artifact", "the surface", "the rail", "labelled representation". Say "the screenshot", "the example", "the page".
+## Never
 
-## Type and surface
+- A loading screen, scroll hijacking that traps the reader, or a custom cursor.
+- Content that can only be reached by playing. Every piece of evidence is also plain HTML.
+- Invented data presented as real. Simulated demos say so on the page.
+- Copyrighted characters, artwork or quotes.
+- Component-library look-alikes (spotlight cards, gradient blobs, particle backgrounds).
 
-- Display: Source Serif 4, tight leading on wide screens (`--leading-display`), looser once it stacks.
-- Prose: Inter, 60–75 characters a line.
-- Instrument: IBM Plex Mono for ids, statuses and numbers only, never for paragraphs.
-- **No text below 10.5px** on the page. Small caps labels sit at 11px and up.
-- Labels mark what a reader can't infer. A label that names what is already visible is deleted.
+## Polish backlog (Phase 4, one item at a time, compared against the prototype)
 
-## What this site never does
+1. **The 3D book:** rounded spine, slight bend of the cover as it opens, paper grain, warmer softer light, real contact shadow.
+2. **The cover background:** a surface for the book to rest on (desk or cloth) with subtle grain, instead of the flat gradient.
+3. **Paper texture** on reading pages, faint enough to stay invisible at a glance.
+4. **One pen:** the footnote ink and the strike-through share one hand-drawn stroke style.
 
-No fake terminals, logs or diagnostics. No particles. No custom cursor over text, selection or controls. No scroll hijacking, no horizontal tunnels, no mandatory loaders. No claim of a measurement that wasn't taken. No invented client, quote, metric, date or deployment. Nothing that only works with a mouse, and nothing that stops working without JavaScript.
-
-## Decisions that are settled, so they stop coming back
-
-Four things were raised as "should we build it" in the audit. Three are answered here and stay answered until something on the page changes enough to reopen them.
-
-- **No scroll-spy on the case-study contents.** The nav at the top of each case study is a set of anchors; it does not highlight where you are. Highlighting means an observer per section and a second reading of the same information the eyebrow already gives you (each section states its own coordinate, "03 / Contribution"). The page is long, but it is not a document you navigate by position — you read it. Dropped for good.
-- **Shared-element transitions degrade to a plain page load** in browsers that don't support them (Firefox, Safari today). That is the accepted outcome. No fallback animation, no polyfill, no second transition to maintain.
-- **The image dialog shows one line, never a spinner.** "Loading the full-size capture…" appears while the full-size image is actually incomplete; if it fails, the line says so and the caption still stands. An indefinite spinner claims progress it doesn't have.
-- **No personal object, no site search, no testimonials** until the content for them exists. Each of those needs something real behind it — a photograph with a story, an index worth searching, a third party willing to be quoted. A placeholder for any of them is worse than their absence.
-
-## Two numbers
-
-- **35+ learners** supported through the DataCamp Donates programme: confirmed, stated with the number.
-- **Library patrons:** no confirmed count, so the page states no number. It describes the work instead.
+Each item ships alone, with before and after screenshots. If it isn't clearly better, it's reverted.
