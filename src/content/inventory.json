@@ -214,17 +214,16 @@
   },
   {
     "id": "deans-list",
-    "claim": "Stephen is on the Ashesi Dean’s List, with a GPA of 3.56.",
+    "claim": "Stephen is on the Ashesi Dean’s List.",
     "source": "AGENTS.md §5",
-    "verdict": "pending",
+    "verdict": "supported",
     "evidence": [
-      "deans-list",
-      "gpa-transcript"
+      "deans-list"
     ],
     "triggers": [
-      "dean'?’?s list|\\bgpa\\b"
+      "dean'?’?s list"
     ],
-    "reply": "Supported. Dean’s List at Ashesi, GPA 3.56."
+    "reply": "Supported. Dean’s List at Ashesi, January term 2025/26."
   },
   {
     "id": "ielts",

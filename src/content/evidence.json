@@ -37,10 +37,30 @@
   {
     "id": "apeiron-hardware-contract",
     "type": "file",
-    "label": "docs/HARDWARE-CONTRACT.md, line 10: current alone stays current; no assumed 230 V",
+    "label": "docs/HARDWARE-CONTRACT.md, line 10: current alone stays current; no assumed 230 V or unity power factor in the core",
     "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/docs/HARDWARE-CONTRACT.md#L10",
-    "status": "needed",
-    "need": "Copy and code disagree. The contract and realPower() never turn current into watts, but the NILM gateway sends 230 V × current as apparent power (pipeline/shp/gateway.py line 224) and the dashboard shows it in watts, marked estimated (src/telemetry.ts lines 21–23). Stephen to decide: change the copy or the code."
+    "status": "available"
+  },
+  {
+    "id": "apeiron-real-power",
+    "type": "file",
+    "label": "shared/calculations.ts, lines 4–11: watts only when reported, or from voltage × current × power factor; otherwise unavailable",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/shared/calculations.ts#L4-L11",
+    "status": "available"
+  },
+  {
+    "id": "apeiron-va-estimate",
+    "type": "file",
+    "label": "pipeline/shp/gateway.py, line 224: from current alone, the appliance pipeline estimates 230 V × current",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/pipeline/shp/gateway.py#L224",
+    "status": "available"
+  },
+  {
+    "id": "apeiron-estimated-label",
+    "type": "file",
+    "label": "src/App.tsx, line 114: the dashboard marks that number “Estimated from one clamp, with no voltage sensor”",
+    "href": "https://github.com/stevemensah333-rgb/current/blob/c491057d5c2fdfc4a23f6943c12628f4fd4f2a73/src/App.tsx#L114",
+    "status": "available"
   },
   {
     "id": "apeiron-staleness",
@@ -118,6 +138,20 @@
     "label": "app/schemas.py, lines 23–25: a booking returns spoken_confirmation beside the code",
     "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/1264d9e12f8dfa10fae999b6aaaf014de74dec37/app/schemas.py#L23-L25",
     "status": "available"
+  },
+  {
+    "id": "sessionbook-alembic",
+    "type": "file",
+    "label": "Alembic migrations",
+    "status": "needed",
+    "need": "Migrations needed: no Alembic migration versions are committed yet (tables come from create_all at 1264d9e)."
+  },
+  {
+    "id": "sessionbook-phone-validation",
+    "type": "file",
+    "label": "Loose phone-number validation",
+    "status": "needed",
+    "need": "Code needed: at 1264d9e a phone number with dashes or brackets is rejected (app/services/booking_service.py, lines 57–60)."
   },
   {
     "id": "sessionbook-call",

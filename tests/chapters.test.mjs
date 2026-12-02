@@ -182,6 +182,7 @@ test('About the Author: the experience, credentials and clubs, and no client nam
     assert.ok(words.includes(name), `/author/ does not mention ${name}`);
   }
   assert.doesNotMatch(words, /koranco/i, 'the Innovation Lab client is named');
+  assert.doesNotMatch(words, /\bGPA\b/, 'shows a GPA before the transcript is available');
   assert.match(page, /id="innovation-lab"/);
 });
 

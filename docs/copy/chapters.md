@@ -14,9 +14,9 @@ The Xanix hackathon ran for seven weeks under one theme: power without certainty
 
 I wrote the base the hardware reports to: an authenticated local API that takes timestamped readings in, a SQLite store that keeps them, and the dashboard that shows them. A simulator sends readings through the same ingestion contract as the hardware, so the software could be built and tested before every wire was in place. [fn 1.2 → `github.com/stevemensah333-rgb/current`: server, simulator, tests]
 
-The contract is strict about meaning. Current is current, not watts. If the device doesn't send voltage and power factor, the code doesn't assume 230 V to manufacture a wattage. A missing field stays missing. [fn 1.3 → `docs/HARDWARE-CONTRACT.md` in the `current` repo]
+The contract is strict about meaning. Current is current, not watts. The core never assumes 230 V to turn current into watts. Where the appliance pipeline needs watts from current alone, it estimates them with 230 V, and the dashboard labels that number estimated. [fn 1.3 → `docs/HARDWARE-CONTRACT.md` in the `current` repo]
 
-The rule I cared about most was small. When a channel goes quiet for 15 seconds, the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. Silence only means we don't know. [fn 1.4 → the staleness check in the `current` source; verify the 15 s value and link the exact lines] Try it in the figure: drag the clamp off the wire.
+The rule I cared about most was small. When a channel goes quiet for at least 15 seconds (longer for sensors that report slowly), the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. Silence only means we don't know. [fn 1.4 → the staleness check in the `current` source; verify the 15 s value and link the exact lines] Try it in the figure: drag the clamp off the wire.
 
 We placed second. [fn 1.5 → Xanix certificate]
 
@@ -34,9 +34,9 @@ We placed second. [fn 1.5 → Xanix certificate]
 
 A voice agent is good at conversation and bad at being certain. So in SessionBook the agent knows nothing about schedules. When a caller asks for Friday at nine, the agent calls my backend's endpoints as tools: what's today's date, which slots are open, book this one. The backend owns every fact. [fn 2.1 → `github.com/stevemensah333-rgb/sessionbook`, `app/routers/tools.py`]
 
-The hard case is two callers wanting the same slot at the same moment. The booking runs in one transaction that locks the slot's row, and a unique constraint on the booked slot backs the lock up if it's ever bypassed. One caller gets the slot and a confirmation code. The other is offered the next time. [fn 2.2 → `app/services/booking_service.py`, the `with_for_update()` line] [fn 2.3 → the concurrency test and its recorded run: evidence `needed` until it exists]
+The hard case is two callers wanting the same slot at the same moment. The booking runs in one transaction that locks the slot's row, and a unique constraint on the booked slot backs the lock up if it's ever bypassed. One caller gets the slot and a confirmation code. The other is told the slot is gone and asked for another time. [fn 2.2 → `app/services/booking_service.py`, the `with_for_update()` line] [fn 2.3 → the concurrency test and its recorded run: evidence `needed` until it exists]
 
-Two smaller decisions matter just as much on a phone line. Every time is stored in UTC and only turned into the provider's local time when it's spoken. And each response carries a sentence written to be read aloud, beside the raw data, because the reader is a voice, not a screen. [fn 2.4 → `app/schemas.py`, `spoken_confirmation`]
+Two smaller decisions matter just as much on a phone line. Every time is stored in UTC and only turned into the provider's local time when it's spoken. And most responses carry a sentence written to be read aloud, beside the raw data, because the reader is a voice, not a screen. [fn 2.4 → `app/schemas.py`, `spoken_confirmation`]
 
 Input transcribed from speech, like a phone number, is validated loosely on purpose. A strict rejection is invisible to the agent, and it would tell the caller the system is broken when it should just ask again.
 
