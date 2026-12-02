@@ -15,6 +15,8 @@ const NEW_CODE = [
   'src/components/book',
   'src/styles/book.css',
   'src/pages/dev',
+  'src/pages/preview',
+  'src/scripts/footnotes.ts',
 ];
 
 const files = NEW_CODE.filter(existsSync).flatMap((path) =>
@@ -28,7 +30,9 @@ const files = NEW_CODE.filter(existsSync).flatMap((path) =>
 const RULES = [
   { name: 'hex colour', pattern: /(?<![\w&"'/=#])#[0-9a-f]{3,8}\b/gi },
   { name: 'colour function', pattern: /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi },
-  { name: 'named colour', pattern: /:\s*[^;{}]*\b(white|black)\b/gi },
+  // Checked in CSS only (.css files, <style> blocks, style="…"): prose and
+  // alt text may say "black".
+  { name: 'named colour', pattern: /:\s*[^;{}]*\b(white|black)\b/gi, cssOnly: true },
   { name: 'font family', pattern: /font-family:(?!\s*var\()/gi },
   { name: 'font shorthand', pattern: /(?<![-\w])font:(?!\s*inherit\b)/gi },
 ];
@@ -42,8 +46,11 @@ test('new code reads colours and fonts only from tokens', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-    for (const { name, pattern } of RULES) {
-      for (const match of code.matchAll(pattern)) problems.push(`${file}: ${name} "${match[0].trim()}"`);
+    const css = file.endsWith('.css')
+      ? code
+      : [...code.matchAll(/<style[^>]*>([\s\S]*?)<\/style>|style="([^"]*)"/g)].map((m) => m[1] ?? m[2]).join('\n');
+    for (const { name, pattern, cssOnly } of RULES) {
+      for (const match of (cssOnly ? css : code).matchAll(pattern)) problems.push(`${file}: ${name} "${match[0].trim()}"`);
     }
   }
   assert.deepEqual(problems, []);

@@ -172,3 +172,27 @@ button {
   margin-inline: auto;
   padding: var(--page-block) var(--page-inline);
 }
+
+/* A labelled placeholder for evidence that is still needed, or a piece
+   that isn't built yet (AGENTS.md §5). Its text says what goes here. */
+.placeholder {
+  display: grid;
+  place-items: center;
+  min-height: var(--placeholder-height);
+  margin: 0 0 0.875rem;
+  padding: var(--space-2xs);
+  border: var(--rule-margin) dashed var(--rule);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-mono);
+  font-size: var(--step-mono-sm);
+  line-height: var(--leading-mono);
+  text-align: center;
+}
+
+/* On an instrument surface: always dark. */
+.placeholder--dark {
+  background: var(--readout);
+  border-color: var(--endpaper-line);
+  color: var(--endpaper-soft);
+}

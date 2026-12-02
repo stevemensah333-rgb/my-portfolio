@@ -29,6 +29,8 @@
   /* Supporting values, taken from docs/reference/prototype.html. */
   --c-desk-l: #e8e6e0; /* the surface behind the cover */
   --c-desk-d: #0e0e0d;
+  --c-desk-glow-l: #f7f6f2; /* the lit centre of the cover's surface */
+  --c-desk-glow-d: #1e1d1b;
   --c-soft-l: #4a4843; /* secondary reading text */
   --c-soft-d: #b9b5ab;
   --c-muted-l: #6b6964; /* running heads, captions (prototype #77756F was 4.11:1; this is 4.89:1) */
@@ -64,6 +66,7 @@
   --red: var(--c-red-l);
   --ok: var(--c-ok-l);
   --desk: var(--c-desk-l);
+  --desk-glow: var(--c-desk-glow-l);
   --soft: var(--c-soft-l);
   --muted: var(--c-muted-l);
   --rule: var(--c-rule-l);
@@ -145,11 +148,21 @@
   --radius-m: 6px;
   --radius-pill: 999px;
   --target: 2.75rem; /* 44 px minimum touch target */
+  --claim-underline: 3px; /* under a claim whose footnote is open */
+  --claim-underline-offset: 7px;
+
+  /* ---- Footnotes and their Stage 4 slots (from the prototype) --- */
+  --margin-min: 35rem; /* 560 px: the margin's height while notes open in it */
+  --placeholder-height: 7.5rem; /* 120 px: "Photo needed: …" */
+  --rig-height: 12.5rem; /* 200 px: the clamp rig */
+  --readout-height: 4.25rem; /* 68 px: two mono lines and their padding */
+  --spark-height: 6.875rem; /* 110 px: readings over time */
 
   /* ---- Motion: the three primitives (DESIGN.md) ----------------- */
   --ease-turn: cubic-bezier(0.65, 0, 0.35, 1); /* 1. the turn: ease in-out */
   --dur-ink: 700ms; /* 2. the ink */
   --ease-ink: cubic-bezier(0.6, 0, 0.2, 1);
+  --dur-ink-arrive: 200ms; /* the note fades in as the line reaches it */
   --dur-stamp: 450ms; /* 3. the stamp */
   --ease-stamp: cubic-bezier(0.3, 1.6, 0.5, 1);
   --stamp-tilt: -5deg;
@@ -163,6 +176,7 @@
     --red: var(--c-red-d);
     --ok: var(--c-ok-d);
     --desk: var(--c-desk-d);
+    --desk-glow: var(--c-desk-glow-d);
     --soft: var(--c-soft-d);
     --muted: var(--c-muted-d);
     --rule: var(--c-rule-d);
@@ -182,6 +196,7 @@
     --red: light-dark(var(--c-red-l), var(--c-red-d));
     --ok: light-dark(var(--c-ok-l), var(--c-ok-d));
     --desk: light-dark(var(--c-desk-l), var(--c-desk-d));
+    --desk-glow: light-dark(var(--c-desk-glow-l), var(--c-desk-glow-d));
     --soft: light-dark(var(--c-soft-l), var(--c-soft-d));
     --muted: light-dark(var(--c-muted-l), var(--c-muted-d));
     --rule: light-dark(var(--c-rule-l), var(--c-rule-d));
@@ -195,6 +210,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-ink: 0ms;
+    --dur-ink-arrive: 0ms;
     --dur-stamp: 0ms;
   }
 }
