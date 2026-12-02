@@ -6,3 +6,6 @@ dist/
 
 # Private documents: never commit
 source-material/
+
+# Playwright screenshots (npm run screens)
+screens/
