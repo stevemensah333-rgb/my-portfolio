@@ -53,3 +53,25 @@ test('the chapters sit on the sheet', { skip }, () => {
     assert.ok(page.indexOf('id="chapter-title"', sheet) > sheet, `${name}: the chapter isn't on the sheet`);
   }
 });
+
+test('each chapter has one evidence print, linked where its figure links; About has none', { skip }, () => {
+  for (const name of ['apeiron', 'sessionbook', 'syncareer']) {
+    const page = readFileSync(PAGES[name], 'utf8');
+    const prints = page.match(/<aside class="print"[\s\S]*?<\/aside>/g) ?? [];
+    assert.equal(prints.length, 1, `${name}: ${prints.length} evidence prints`);
+    const [print] = prints;
+    // Beneath the sheet: before <main> in the source.
+    assert.ok(page.indexOf('class="print"') < page.indexOf('<main'), `${name}: the print isn't before <main>`);
+    const href = print.match(/<a class="print__link"[^>]*href="([^"]+)"/)?.[1];
+    assert.ok(href, `${name}: the print isn't a link`);
+    // The same target as one of the chapter's figure links.
+    const figureLinks = [...page.matchAll(/<a class="chapter-figure__image"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(figureLinks.includes(href), `${name}: the print links to ${href}, which no figure links to`);
+    const img = print.match(/<img[^>]*>/)?.[0] ?? '';
+    assert.match(img, /loading="lazy"/, `${name}: the print's image isn't lazy`);
+    assert.match(img, /\salt(=""|(?=[\s>]))/, `${name}: the print's image should be decoration (the link has the text)`);
+    const text = print.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    assert.ok(text.length > 10, `${name}: the print's link has no descriptive text`);
+  }
+  assert.doesNotMatch(readFileSync(PAGES.author, 'utf8'), /class="print"/, 'About the Author has an evidence print');
+});

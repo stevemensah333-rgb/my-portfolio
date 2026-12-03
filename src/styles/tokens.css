@@ -55,6 +55,12 @@
   --c-sheet-edge-d: #34322e;
   --c-sheet-shadow-l: rgb(0 0 0 / 0.55);
   --c-sheet-shadow-d: rgb(0 0 0 / 0.7);
+  /* The evidence print on the desk: a white border, dimmed in dark mode so it
+     doesn't glare on the dark desk, and a soft shadow away from the lamp. */
+  --c-print-paper-l: #ffffff;
+  --c-print-paper-d: #dedad1;
+  --c-print-shadow-l: rgb(0 0 0 / 0.32);
+  --c-print-shadow-d: rgb(0 0 0 / 0.6);
   --c-overlay-backdrop: rgb(18 18 18 / 0.62); /* behind the contents overlay, both schemes */
   --c-soft-l: #4a4843; /* secondary reading text */
   --c-soft-d: #b9b5ab;
@@ -98,6 +104,8 @@
   --turn-shade: var(--c-turn-shade);
   --sheet-edge: var(--c-sheet-edge-l);
   --sheet-shadow-colour: var(--c-sheet-shadow-l);
+  --print-paper: var(--c-print-paper-l);
+  --print-shadow: var(--c-print-shadow-l);
   --overlay-backdrop: var(--c-overlay-backdrop);
   --soft: var(--c-soft-l);
   --muted: var(--c-muted-l);
@@ -173,6 +181,13 @@
   --sheet-inline: 3.25rem; /* text inset inside the sheet */
   --desk-fade: 3.125rem; /* the desk fades to its edge colour over this, beside the sheet */
   --desk-band: 7.5rem; /* the desk above the sheet on phones (120 px) */
+  /* The evidence print beside a chapter's sheet: identical on every chapter. */
+  --print-width: 11.25rem; /* 180 px, border included */
+  --print-border: 0.5rem; /* 8 px of white around the photo */
+  --print-ratio: 4 / 3; /* the photo's crop */
+  --print-tilt: -4deg;
+  --print-tuck: 0.3; /* share of its width under the sheet's left edge */
+  --print-top: 12.5rem; /* 200 px below the sheet's top edge */
   /* Chapter marks and the contents overlay (Stage 7 item 7). */
   --emblem-size: 1.125rem; /* 18 px: every chapter's mark, everywhere */
   --thumb-ratio: 3 / 2; /* every desk thumbnail in the contents */
@@ -226,6 +241,8 @@
     --desk-weave: var(--c-desk-weave-d);
     --sheet-edge: var(--c-sheet-edge-d);
     --sheet-shadow-colour: var(--c-sheet-shadow-d);
+    --print-paper: var(--c-print-paper-d);
+    --print-shadow: var(--c-print-shadow-d);
     --soft: var(--c-soft-d);
     --muted: var(--c-muted-d);
     --rule: var(--c-rule-d);
@@ -261,6 +278,8 @@ html.grain {
     --desk-edge: light-dark(var(--c-desk-edge-l), var(--c-desk-edge-d));
     --sheet-edge: light-dark(var(--c-sheet-edge-l), var(--c-sheet-edge-d));
     --sheet-shadow-colour: light-dark(var(--c-sheet-shadow-l), var(--c-sheet-shadow-d));
+    --print-paper: light-dark(var(--c-print-paper-l), var(--c-print-paper-d));
+    --print-shadow: light-dark(var(--c-print-shadow-l), var(--c-print-shadow-d));
     --soft: light-dark(var(--c-soft-l), var(--c-soft-d));
     --muted: light-dark(var(--c-muted-l), var(--c-muted-d));
     --rule: light-dark(var(--c-rule-l), var(--c-rule-d));
