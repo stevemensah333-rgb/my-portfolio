@@ -1,0 +1,169 @@
+/**
+ * The cover's motion, without WebGL (Phase 4 Stage 5). Every number here
+ * is the prototype's (docs/reference/prototype.html, `frame()`), so the
+ * scene in src/scripts/cover-scene.ts only applies what this returns.
+ *
+ *   scroll → progress p (0 closed … 1 the page has become the Prologue)
+ *   p → open (the cover swings to the endpaper) and dive (the camera
+ *   moves into the first page), each eased in-out (DESIGN.md "The turn")
+ *
+ * Tested in tests/cover.test.mjs.
+ */
+
+export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** Cubic ease in-out, as the prototype. */
+export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/**
+ * Scroll progress through the cover: 0 while its top is at the top of the
+ * viewport, 1 when the sticky stage reaches the section's end.
+ *
+ * @param top the section's getBoundingClientRect().top
+ * @param sectionHeight the section's height (the scroll runway)
+ * @param stageHeight the sticky stage's height
+ */
+export function scrollProgress(top: number, sectionHeight: number, stageHeight: number): number {
+  const runway = sectionHeight - stageHeight;
+  if (runway <= 0) return 0;
+  return clamp01(-top / runway);
+}
+
+/** The cover is fully open at this progress. */
+export const OPEN_END = 0.62;
+/** The camera starts moving into the page here; it overlaps the open. */
+export const DIVE_START = 0.55;
+
+export function phases(p: number): { open: number; dive: number } {
+  return {
+    open: easeInOut(clamp01(p / OPEN_END)),
+    dive: easeInOut(clamp01((p - DIVE_START) / (1 - DIVE_START))),
+  };
+}
+
+/** The caption, the "Open the book" link and the paper that hands off to the HTML page. */
+export function overlays(p: number): { caption: number; hint: number; paper: number } {
+  return {
+    caption: 1 - clamp01(p / 0.2),
+    hint: 1 - clamp01(p / 0.15),
+    paper: clamp01((p - 0.86) / 0.12),
+  };
+}
+
+/** Book size in scene units: width, height, thickness, board. */
+export const BOOK = { W: 2.6, H: 3.7, T: 0.34, C: 0.035 } as const;
+/** Camera distance when closed and when inside the page. */
+export const CAMERA_FAR = 9;
+export const CAMERA_NEAR = 3.1;
+export const FOV = 30;
+
+/**
+ * Where the still image of the closed book sits relative to the WebGL
+ * book (scripts/cover-still.mjs prints these): the trimmed still is
+ * 91.11% of the stage's height, its centre 2.89% of the stage below the
+ * stage's centre and 16.75% of its own width right of it.
+ */
+export const STILL = { height: 0.9111, dropY: 0.0289, rightX: 0.1675 } as const;
+
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export interface Framing {
+  /** Camera zoom when closed: scales the picture without changing its perspective. */
+  zoom: number;
+  /** Screen shift, in CSS px, that puts the closed book on the still. */
+  shiftX: number;
+  shiftY: number;
+}
+
+/**
+ * The closed book lands exactly on the still image, wherever the layout
+ * puts it (wide: the prototype's place; narrow: stacked above the name).
+ * The camera stays where the still was rendered from, so the perspective
+ * is the same; zoom scales the picture to the still's height and a screen
+ * shift moves it onto the still.
+ *
+ * @param stage the stage's size
+ * @param still the still image's box, relative to the stage
+ */
+export function framing(stage: { width: number; height: number }, still: Box): Framing {
+  if (!(still.height > 0) || !(stage.height > 0)) return { zoom: 1, shiftX: 0, shiftY: 0 };
+  return {
+    zoom: still.height / (STILL.height * stage.height),
+    shiftX: still.left + still.width * (0.5 - STILL.rightX) - stage.width / 2,
+    shiftY: still.top + still.height * (0.5 - STILL.dropY / STILL.height) - stage.height / 2,
+  };
+}
+
+export interface Pose {
+  /** The cover board's rotation about the spine. */
+  coverY: number;
+  bookX: number;
+  bookRotX: number;
+  bookRotY: number;
+  camY: number;
+  camZ: number;
+  zoom: number;
+  lookY: number;
+  /** Screen shift still applied (fades out as the book opens). */
+  shiftX: number;
+  shiftY: number;
+}
+
+/**
+ * The scene at progress p, with the pointer at (mx, my), each −0.5…0.5
+ * from the centre of the window. The pointer tilt fades out in the dive.
+ */
+export function pose(p: number, frame: Framing, mx = 0, my = 0): Pose {
+  const { open, dive } = phases(p);
+  const settle = 1 - open;
+  return {
+    coverY: -Math.PI * 0.985 * open,
+    bookX: lerp(1.2, 0, open),
+    bookRotY: lerp(0.55, 0, open) + mx * 0.12 * (1 - dive),
+    bookRotX: lerp(-0.1, 0, open) + my * 0.08 * (1 - dive),
+    camY: lerp(0.4, 0.9, dive),
+    camZ: lerp(CAMERA_FAR, CAMERA_NEAR, dive),
+    zoom: lerp(frame.zoom, 1, dive),
+    lookY: lerp(0, 0.9, dive),
+    shiftX: frame.shiftX * settle,
+    shiftY: frame.shiftY * settle,
+  };
+}
+
+/** Per-frame share of the way to the scroll target, at 60 fps (the prototype's 0.09). */
+export const SMOOTHING = 0.09;
+/** Closer than this, progress snaps to the target and the loop stops. */
+export const SETTLED = 0.0005;
+
+/**
+ * One step of progress towards the scroll target. Frame-rate independent:
+ * at 30 fps each step covers what two 60 fps steps would.
+ *
+ * @param dt milliseconds since the last frame
+ */
+export function follow(p: number, target: number, dt: number): number {
+  const step = 1 - (1 - SMOOTHING) ** (Math.min(Math.max(dt, 0), 100) / (1000 / 60));
+  const next = p + (target - p) * step;
+  return Math.abs(target - next) < SETTLED ? target : next;
+}
+
+/** Device-pixel-ratio cap: 2 on desktop, 1.5 on phones. */
+export const pixelRatio = (dpr: number, phone: boolean): number => Math.min(dpr || 1, phone ? 1.5 : 2);
+
+/** A small seeded random generator, so the cover's grain is the same in the still and the live book. */
+export function seeded(seed = 1): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
