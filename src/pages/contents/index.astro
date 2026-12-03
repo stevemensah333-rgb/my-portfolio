@@ -67,9 +67,11 @@ const entries: Entry[] = [
           <a class="toc__link" href={entry.href}>
             {entry.kicker && <span class="toc__kicker t-label">{entry.kicker}</span>}
             <span class="toc__line">
-              <span class="toc__title">
-                {entry.title}
-                <span class="toc__leader" aria-hidden="true" />
+              <span class="toc__clip">
+                <span class="toc__title">
+                  {entry.title}
+                  <span class="toc__leader" aria-hidden="true" />
+                </span>
               </span>
               <span class="toc__page">
                 <span class="sr-only">page </span>
@@ -111,13 +113,19 @@ const entries: Entry[] = [
 
   /* The dotted leader runs from the end of the title's last line to the
      page number, as in print, however the title wraps: it's an inline
-     rule on the title, clipped by the line, with the number set over it
-     on the paper. */
+     rule on the title, clipped by a block that stops just short of the
+     number. Nothing is painted over it, so the paper's grain runs
+     unbroken behind the number. */
   .toc__line {
+    --toc-page-w: calc(var(--step-mono) * 1.6); /* two digits of the mono face */
     position: relative;
     display: block;
+  }
+
+  .toc__clip {
+    display: block;
     overflow: hidden;
-    padding-right: 4ch;
+    margin-right: calc(var(--toc-page-w) + var(--space-2xs));
   }
 
   .toc__title {
@@ -141,8 +149,8 @@ const entries: Entry[] = [
     position: absolute;
     right: 0;
     bottom: 0.45em;
-    padding-left: var(--space-2xs);
-    background: var(--paper);
+    min-width: var(--toc-page-w);
+    text-align: right;
     font-family: var(--font-mono);
     font-size: var(--step-mono);
     line-height: 1;
