@@ -41,13 +41,12 @@
      query only (the site follows the system setting). */
   --c-desk-weave-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.16 0 0 0 -0.065'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
   --c-desk-weave-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.09 0 0 0 -0.036'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
-  /* The reading pages' paper (Stage 7 item 3): fine specks and a few long
-     fibres, drawn by an SVG noise filter. It only ever moves the paper
-     away from the text colour (paler on light paper, darker on dark), so
-     it can never lower text contrast. Switches by media query, like the
-     desk's weave. */
-  --c-paper-grain-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.24'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.05' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -0.5 0 0 0 0.06'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23s%29'/%3E%3Crect width='240' height='240' filter='url%28%23f%29'/%3E%3C/svg%3E");
-  --c-paper-grain-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0 0 0 -0.24'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.05' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.06'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23s%29'/%3E%3Crect width='240' height='240' filter='url%28%23f%29'/%3E%3C/svg%3E");
+  /* The reading pages' paper grain (Stage 7 item 3): two small SVGs in
+     public/textures/, used only once BookLayout marks the page `grain`,
+     after the first paint, so they cost that paint nothing. Until then,
+     and without JavaScript, the paper is plain. */
+  --c-paper-grain-l: url("/textures/paper-grain-light.svg");
+  --c-paper-grain-d: url("/textures/paper-grain-dark.svg");
   /* Chapter settings (Stage 7 item 6). The scene is the same in both
      schemes: its darkest tone, the ink, is what it fades to beside the
      sheet. The sheet's edge is a hairline in dark mode only, where dark
@@ -96,7 +95,7 @@
   --desk-glow: var(--c-desk-glow-l);
   --desk-edge: var(--c-desk-edge-l);
   --desk-weave: var(--c-desk-weave-l);
-  --paper-grain: var(--c-paper-grain-l);
+  --paper-grain: none;
   --scene-floor: var(--c-scene-floor);
   --sheet-edge: var(--c-sheet-edge-l);
   --sheet-shadow-colour: var(--c-sheet-shadow-l);
@@ -225,7 +224,6 @@
     --desk-glow: var(--c-desk-glow-d);
     --desk-edge: var(--c-desk-edge-d);
     --desk-weave: var(--c-desk-weave-d);
-    --paper-grain: var(--c-paper-grain-d);
     --sheet-edge: var(--c-sheet-edge-d);
     --sheet-shadow-colour: var(--c-sheet-shadow-d);
     --soft: var(--c-soft-d);
@@ -235,6 +233,18 @@
     --red-wash: var(--c-red-wash-d);
     --ok-wash: var(--c-ok-wash-d);
     --fix: var(--c-fix-d);
+  }
+}
+
+/* The paper's grain, once the page has painted (BookLayout adds .grain).
+   An image can't go through light-dark(), so it follows the scheme here. */
+html.grain {
+  --paper-grain: var(--c-paper-grain-l);
+}
+
+@media (prefers-color-scheme: dark) {
+  html.grain {
+    --paper-grain: var(--c-paper-grain-d);
   }
 }
 

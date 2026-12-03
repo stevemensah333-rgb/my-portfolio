@@ -147,6 +147,8 @@ const socialImageURL = new URL(image, Astro.site);
       }
     </main>
     <Ending />
+    {/* The paper's grain (Stage 7 item 3): after the first paint, so it costs that paint nothing. */}
+    <script is:inline>requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('grain'); }); });</script>
     {path !== '/contents/' && <ContentsOverlay current={path} />}
   </body>
 </html>

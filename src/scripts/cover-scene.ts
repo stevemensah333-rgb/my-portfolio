@@ -15,7 +15,8 @@
  *     book turns and tilts. The title on the spine is foil too.
  *   - The red full stop is debossed: pressed into the board, with a dish
  *     normal map.
- *   - Head and tail bands, page edges stained the editor's red, and a red
+ *   - Page edges stained the editor's red (showing as a fine band at the
+ *     first page's head, tail and fore edge), and a red
  *     ribbon that lies on the surface and swings as the cover lifts off it.
  *   - The cover bends a little while it opens (`bend` in the pose, applied to
  *     the board and everything on it in `bendTo`).
@@ -85,9 +86,25 @@ const linear = (hex: number): Color =>
 
 type Draw = (x: CanvasRenderingContext2D, w: number, h: number) => void;
 
-/** Cover artwork size, in texture pixels (the prototype's). */
+/**
+ * The artwork's design grid (the prototype's 1024 × 1457): every drawing
+ * below is in these units, and drawn into a canvas of whatever size its
+ * texture is (artTexture). Textures are 1024 px at most on their long
+ * side (DESIGN.md), except the cover's front face, which may be 2048 if
+ * 1024 makes the foil title visibly softer on a 2× screen.
+ */
 const ART_W = 1024;
 const ART_H = 1457;
+/** Long side of the page and endpaper textures. */
+const ART_PX = 1024;
+/**
+ * Long side of the cover's front face (its printed artwork and the foil's
+ * mask) on a desktop screen: at 1024 the foil title is visibly softer on a
+ * 2× screen. Phones get 1024 (the book is under 500 device px wide there),
+ * which also keeps the GPU memory down where it's scarcest.
+ */
+export const FRONT_PX = 2048;
+export const FRONT_PX_PHONE = 1024;
 /** Where the title's full stop sits on the cover artwork, and its radius. */
 const DOT = { x: 0, y: 738, r: 26 };
 
@@ -203,6 +220,21 @@ const drawEndpaper: Draw = (x, w, h) => {
 const drawPage: Draw = (x, w, h) => {
   x.fillStyle = '#F3F2EE';
   x.fillRect(0, 0, w, h);
+  // The stained edges (item 1): the red reaches the very edge of the page
+  // at the head, tail and fore edge (not the gutter, which is bound), a
+  // fine band that shows on a close look.
+  const BAND = 5;
+  const stain = (x0: number, y0: number, x1: number, y1: number, rx: number, ry: number, rw: number, rh: number) => {
+    const g = x.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, 'rgba(170,35,22,.62)');
+    g.addColorStop(0.5, 'rgba(170,35,22,.16)');
+    g.addColorStop(1, 'rgba(170,35,22,0)');
+    x.fillStyle = g;
+    x.fillRect(rx, ry, rw, rh);
+  };
+  stain(0, 0, 0, BAND, 0, 0, w, BAND); // head
+  stain(0, h, 0, h - BAND, 0, h - BAND, w, BAND); // tail
+  stain(w, 0, w - BAND, 0, w - BAND, 0, BAND, h); // fore edge
   x.fillStyle = '#6B6964';
   x.font = `400 24px ${MONO}`;
   x.fillText('A RELIABLE NARRATOR', 90, 110);
@@ -236,20 +268,6 @@ const drawEdges: Draw = (x, w, h) => {
     x.fillStyle = i % 4 ? `rgba(60,8,4,${a})` : `rgba(255,210,200,${a * 0.6})`;
     x.fillRect(0, i, w, 1);
   }
-};
-
-/** Head and tail bands: the striped silk at each end of the spine. */
-const drawBand: Draw = (x, w, h) => {
-  for (let i = 0; i < w; i += 8) {
-    x.fillStyle = (i / 8) % 2 ? '#F3F2EE' : '#B5261A';
-    x.fillRect(i, 0, 8, h);
-  }
-  const g = x.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, 'rgba(0,0,0,.25)');
-  g.addColorStop(0.45, 'rgba(255,255,255,.15)');
-  g.addColorStop(1, 'rgba(0,0,0,.35)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, w, h);
 };
 
 /**
@@ -485,7 +503,7 @@ export interface CoverScene {
  * Throws if WebGL can't start (including on a software renderer, unless
  * `allowSoftware`, which only scripts/cover-still.mjs sets).
  */
-export function createScene(canvas: HTMLCanvasElement, allowSoftware = false): CoverScene {
+export function createScene(canvas: HTMLCanvasElement, allowSoftware = false, frontPx = FRONT_PX): CoverScene {
   const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
@@ -525,6 +543,21 @@ export function createScene(canvas: HTMLCanvasElement, allowSoftware = false): C
     c.height = h;
     draw(c.getContext('2d')!, w, h);
     return fromCanvas(c, colour, draw, text);
+  };
+  /** Artwork drawn in the design grid, into a texture `longSide` px tall. */
+  const artTexture = (longSide: number, draw: Draw, colour: boolean, text: boolean): CanvasTexture => {
+    const k = longSide / ART_H;
+    return texture(
+      Math.round(ART_W * k),
+      Math.round(ART_H * k),
+      (x) => {
+        x.setTransform(k, 0, 0, k, 0, 0);
+        draw(x, ART_W, ART_H);
+        x.setTransform(1, 0, 0, 1, 0, 0);
+      },
+      colour,
+      text,
+    );
   };
   const owned: Texture[] = [];
   /** The same image with its own tiling (each surface tiles the weave to its own size). */
@@ -623,14 +656,6 @@ export function createScene(canvas: HTMLCanvasElement, allowSoftware = false): C
     });
   book.add(new Mesh(spineGeometry(0.0006), foil(texture(64, 1024, drawSpineTitle, false, true))));
 
-  // Head and tail bands, across the top and bottom of the page block at the spine.
-  const bandMat = mat({ map: texture(64, 8, drawBand), roughness: 0.5 });
-  for (const sign of [1, -1]) {
-    const band = new Mesh(new CylinderGeometry(0.012, 0.012, PT + 0.002, 12), bandMat);
-    band.rotation.x = Math.PI / 2;
-    band.position.set(-W / 2 + 0.03, sign * (PH / 2 - 0.004), 0);
-    book.add(band);
-  }
 
   const coverPivot = new Group();
   coverPivot.position.set(-W / 2, 0, T / 2 - C / 2);
@@ -674,7 +699,7 @@ export function createScene(canvas: HTMLCanvasElement, allowSoftware = false): C
     em,
     em,
     // A touch brighter and cooler than white, so under the warm light the page lands on the HTML page's paper.
-    mat({ map: texture(ART_W, ART_H, drawPage, true, true), color: new Color(1.06, 1.08, 1.12), roughness: 0.9, envMapIntensity: 0.3 }),
+    mat({ map: artTexture(ART_PX, drawPage, true, true), color: new Color(1.06, 1.08, 1.12), roughness: 0.9, envMapIntensity: 0.3 }),
     em,
   ]);
   pages.position.x = pagesX;
@@ -746,7 +771,7 @@ export function createScene(canvas: HTMLCanvasElement, allowSoftware = false): C
   const SEG = 32;
   const boardGeometry = new BoxGeometry(W, H, C, SEG, 1, 1).translate(W / 2, 0, 0);
   const coverFront = cloth(tile(W), tile(H), {
-    map: texture(ART_W, ART_H, drawCover, true, true),
+    map: artTexture(frontPx, drawCover, true, true),
     color: linear(0xffffff),
   });
   const board = new Mesh(boardGeometry, [
@@ -755,13 +780,13 @@ export function createScene(canvas: HTMLCanvasElement, allowSoftware = false): C
     cloth(tile(W), tile(C)),
     cloth(tile(W), tile(C)),
     coverFront,
-    mat({ map: texture(ART_W, ART_H, drawEndpaper, true, true) }),
+    mat({ map: artTexture(ART_PX, drawEndpaper, true, true) }),
   ]);
   board.castShadow = true;
   coverPivot.add(board);
 
   const titleGeometry = new PlaneGeometry(W, H, SEG, 1).translate(W / 2, 0, C / 2 + 0.0004);
-  const title = new Mesh(titleGeometry, foil(texture(ART_W, ART_H, drawTitle, false, true)));
+  const title = new Mesh(titleGeometry, foil(artTexture(frontPx, drawTitle, false, true)));
   title.renderOrder = 1;
   coverPivot.add(title);
 
