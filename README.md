@@ -17,6 +17,8 @@ npm install
 npm run dev
 ```
 
+`npm run dev` and `npx astro preview` listen on localhost only. To try the site on a phone, `npm run dev:phone` opens the dev server to your local network: use it only on a network you trust.
+
 ## Checks
 
 ```bash

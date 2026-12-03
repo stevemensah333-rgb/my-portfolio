@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "dev:phone": "astro dev --host",
     "build": "astro build",
     "build:test": "COVER_HOOKS=1 astro build",
     "preview": "astro preview",

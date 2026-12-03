@@ -22,21 +22,12 @@ export default defineConfig({
     '/evidence/sat-score-report-full.jpg': '/evidence/sat-score-preview.jpg',
     '/evidence/sat-results.pdf': '/evidence/sat-score-preview.jpg',
   },
-  server: {
-    host: '0.0.0.0',
-  },
+  // Dev and preview listen on localhost only. `npm run dev:phone` opens dev
+  // to the local network, for testing on a phone.
   vite: {
     // Test hooks in src/scripts/cover.ts: compiled in only by `npm run build:test`.
     define: {
       __COVER_HOOKS__: JSON.stringify(process.env.COVER_HOOKS === '1'),
-    },
-    server: {
-      host: '0.0.0.0',
-      allowedHosts: true,
-    },
-    preview: {
-      host: '0.0.0.0',
-      allowedHosts: true,
     },
   },
 });
