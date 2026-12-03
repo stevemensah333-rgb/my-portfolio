@@ -6,7 +6,7 @@ project: SessionBook
 oneLine: 'A booking backend a voice agent can’t double-book.'
 page: 15
 claim: sessionbook
-evidence: [sessionbook-repo, sessionbook-tools, sessionbook-lock, sessionbook-unique, sessionbook-concurrency-test, sessionbook-spoken, sessionbook-alembic, sessionbook-phone-validation]
+evidence: [sessionbook-repo, sessionbook-tools, sessionbook-lock, sessionbook-unique, sessionbook-concurrency-test-code, sessionbook-concurrency-test, sessionbook-spoken, sessionbook-alembic, sessionbook-phone-validation]
 authorsNote: 'A personal project, run locally behind a tunnel, not deployed publicly. The double-booking guarantee is shown by a concurrency test rather than a recorded phone call.'
 figure:
   - type: evidence
@@ -23,6 +23,7 @@ footnotes:
       - { type: evidence, evidence: sessionbook-unique }
   - n: 3
     blocks:
+      - { type: evidence, evidence: sessionbook-concurrency-test-code }
       - { type: evidence, evidence: sessionbook-concurrency-test }
   - n: 4
     blocks:
