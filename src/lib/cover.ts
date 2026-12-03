@@ -61,10 +61,10 @@ export const FOV = 30;
 /**
  * Where the still image of the closed book sits relative to the WebGL
  * book (scripts/cover-still.mjs prints these): the trimmed still is
- * 91.11% of the stage's height, its centre 2.89% of the stage below the
- * stage's centre and 16.75% of its own width right of it.
+ * 85.44% of the stage's height, its centre 0.06% of the stage below the
+ * stage's centre and 18.11% of its own width right of it.
  */
-export const STILL = { height: 0.9111, dropY: 0.0289, rightX: 0.1675 } as const;
+export const STILL = { height: 0.8544, dropY: 0.0006, rightX: 0.1811 } as const;
 
 export interface Box {
   left: number;
@@ -113,7 +113,29 @@ export interface Pose {
   /** Screen shift still applied (fades out as the book opens). */
   shiftX: number;
   shiftY: number;
+  /** How far the cover's fore edge lags behind its spine edge, in radians (the board bends). */
+  bend: number;
+  /** The ribbon's swing on the surface, in radians. */
+  ribbon: number;
 }
+
+/** The most the cover bends while it swings, in radians (Stage 7 item 1). */
+export const BEND = 0.2;
+
+/**
+ * The bend of the cover board: none when shut or fully open, most halfway.
+ * Negative: the fore edge trails the spine edge, as a cloth board does.
+ */
+export const coverBend = (open: number): number => -BEND * Math.sin(Math.PI * clamp01(open));
+
+/**
+ * The ribbon's swing: freed as the board lifts off it, it swings out and
+ * settles a little away from where it lay.
+ */
+export const ribbonSwing = (open: number): number => {
+  const o = clamp01(open);
+  return 0.3 * Math.sin(Math.PI * o) + 0.1 * o;
+};
 
 /**
  * The scene at progress p, with the pointer at (mx, my), each −0.5…0.5
@@ -133,6 +155,8 @@ export function pose(p: number, frame: Framing, mx = 0, my = 0): Pose {
     lookY: lerp(0, 0.9, dive),
     shiftX: frame.shiftX * settle,
     shiftY: frame.shiftY * settle,
+    bend: coverBend(open),
+    ribbon: ribbonSwing(open),
   };
 }
 

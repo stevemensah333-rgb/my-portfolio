@@ -5,7 +5,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  BEND,
   CAMERA_FAR,
+  coverBend,
+  ribbonSwing,
   CAMERA_NEAR,
   DIVE_START,
   OPEN_END,
@@ -90,15 +93,15 @@ test('overlays: caption and link fade first; the paper covers the scene at the e
 });
 
 test('framing: the wide layout is the prototype camera; a smaller still zooms out', () => {
-  // Wide (1440×900): the still is 91.11% of the stage high, 7.33% down, centred 16.75% of its width right.
-  const h = 0.9111 * 900, w = (h * 1051) / 820;
-  const wide = framing({ width: 1440, height: 900 }, { left: 720 - 0.3325 * w, top: 0.0733 * 900, width: w, height: h });
+  // Wide (1440×900): the still is 85.44% of the stage high, 7.33% down, centred 18.11% of its width right.
+  const h = 0.8544 * 900, w = (h * 1433) / 1538;
+  const wide = framing({ width: 1440, height: 900 }, { left: 720 - 0.3189 * w, top: 0.0733 * 900, width: w, height: h });
   close(wide.zoom, 1, 1e-9);
   close(wide.shiftX, 0, 1e-9);
   assert.ok(Math.abs(wide.shiftY) < 0.5, String(wide.shiftY));
 
   // Narrow: a still half as tall is half the zoom, from the same camera position.
-  const narrow = framing({ width: 390, height: 844 }, { left: 0, top: 24, width: 300, height: 0.45555 * 844 });
+  const narrow = framing({ width: 390, height: 844 }, { left: 0, top: 24, width: 300, height: 0.4272 * 844 });
   close(narrow.zoom, 0.5, 1e-9);
 
   // No still measured: the prototype's framing.
@@ -137,4 +140,24 @@ test('the grain is seeded, so the still and the live book match', () => {
   for (let i = 0; i < 5; i++) assert.equal(a(), b());
   const r = seeded(1)();
   assert.ok(r >= 0 && r < 1);
+});
+
+test('the cover bends only while it moves, and its fore edge trails', () => {
+  assert.equal(coverBend(0), -0);
+  close(coverBend(1), 0, 1e-12);
+  close(coverBend(0.5), -BEND, 1e-12);
+  for (const o of [0.1, 0.3, 0.7, 0.9]) assert.ok(coverBend(o) < 0 && coverBend(o) > -BEND);
+  // The lag stays smaller than the opening itself, so the board never folds back into the pages.
+  for (let o = 0.01; o < 1; o += 0.01) assert.ok(Math.abs(coverBend(o)) < Math.PI * 0.985 * o + 1e-9);
+  const frame = { zoom: 1, shiftX: 0, shiftY: 0 };
+  assert.equal(pose(0, frame).bend, -0);
+  assert.equal(pose(0, frame).ribbon, 0);
+});
+
+test('the ribbon swings out as the cover opens and settles near where it lay', () => {
+  assert.equal(ribbonSwing(0), 0);
+  close(ribbonSwing(1), 0.1, 1e-12);
+  assert.ok(ribbonSwing(0.5) > ribbonSwing(1));
+  assert.equal(ribbonSwing(-1), 0);
+  close(ribbonSwing(2), 0.1, 1e-12);
 });

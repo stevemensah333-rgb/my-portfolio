@@ -102,11 +102,26 @@ Banned: leverage, robust, seamless, elevate, delve, unlock, empower, journey, pa
 - Copyrighted characters, artwork or quotes.
 - Component-library look-alikes (spotlight cards, gradient blobs, particle backgrounds).
 
-## Polish backlog (Phase 4, one item at a time, compared against the prototype)
+## Polish backlog (Phase 4 Stage 7, one item at a time, compared against the prototype)
 
-1. **The 3D book:** rounded spine, slight bend of the cover as it opens, paper grain, warmer softer light, real contact shadow.
-2. **The cover background:** a surface for the book to rest on (desk or cloth) with subtle grain, instead of the flat gradient.
-3. **Paper texture** on reading pages, faint enough to stay invisible at a glance.
-4. **One pen:** the footnote ink and the strike-through share one hand-drawn stroke style.
+1. **The book as a made object.** A modern cloth-bound hardback, not a fantasy book: rounded spine; boards slightly thicker than the page block, with a small overhang; a fine woven cloth texture on the cover (normal map plus roughness); the title foil-stamped, catching light as the book tilts, and the red dot debossed into the board; head and tail bands at the spine; page edges stained the editor's red; a ribbon bookmark that swings a little as the cover opens; the cover bends slightly as it opens instead of swinging as a rigid board; warmer, softer light and a real contact shadow. The still cover is regenerated from the new scene afterwards.
+2. **The surface.** A surface for the book to rest on in place of the flat gradient, such as a dark desk or a linen cloth with subtle grain and the book's contact shadow. It must not compete with the book: if anyone's eye goes to the surface first, it's too much.
+3. **Paper.** A faint paper texture on the reading pages: invisible at a glance, noticeable only up close. It must not reduce text contrast, move, or cost anything measurable.
+4. **One pen.** The footnote ink line and the editor's strike-through share one hand-drawn stroke style: a slightly irregular, pen-like line with varying width. Same timing as now.
+5. **The page turn between chapters.** At the end of each chapter the reader can drag the bottom-right corner of the page to turn to the next chapter. Only a deliberate drag turns the page; the corner may lift slightly as the pointer nears it, but hovering never turns a page. The text stays real HTML: the turn snapshots the current page, curls the snapshot over (a page-curl effect, no cloth physics) and reveals the real next page underneath, with no visible swap. Released before halfway, the page falls back; past halfway, it completes. On phones a horizontal swipe from the right edge turns the page without fighting vertical scrolling; if that can't be made reliable, tapping the link gives a quick automatic turn. "Turn the page →" stays a plain link for keyboard, screen readers and reduced motion, and navigates normally. The cover is not part of this.
 
-Each item ships alone, with before and after screenshots. If it isn't clearly better, it's reverted.
+6. **Chapters as pages in a setting.** Each chapter's text sits on a visible sheet of paper (edges, soft shadow, faint texture) placed in that chapter's own scene, built from its real evidence: Apeiron on a dark workbench from the rig photo, SessionBook in a terminal-lit setting from the test recording, Syncareer on a daylight desk with its screens. The scene shows at the edges and fades toward the sheet, and never lowers text contrast. Optional: a slight scroll-speed difference between scene and sheet, off under reduced motion. On phones the sheet fills the screen and the scene becomes a thin band at the top. Scene images are compressed and load after the text. Chapter One first, shown to Stephen before the others.
+7. **Chapter marks and the contents overlay.** A small SVG emblem per chapter in the running head (clamp, lock, citation mark). Clicking the book title opens the contents as an overlay: each entry with its emblem, a thumbnail of its scene, its page number and one line. One level only.
+
+Consistency for items 6 and 7:
+- **Identical on every chapter:** the sheet (size, position, edges, shadow, texture), the type and its sizes, the running head and page number, the margin and its red rule, the footnote system, the Author's Note box, the palette and the three motion primitives. Nothing about the sheet varies by chapter.
+- **Only the scene image and the emblem vary**, each under one shared treatment. Scenes: one colour grade (darkened, pulled toward ink and paper), one blur, one vignette fading toward the sheet, light from the cover lamp's direction, defined once as tokens or one function so no scene is graded by hand. Emblems: one stroke width, one size, ink with red as the only accent, one position in the running head. Contents thumbnails: one crop ratio, the scenes' treatment.
+- **Checks:** one side-by-side image of all three chapters plus About, at both sizes, in the PR (squinting, they look like pages of one book); a test that the sheet's computed styles and the page structure are identical across chapters apart from scene and emblem; any scene that draws the eye more than the others is toned down to match the quietest.
+
+Rules for every item:
+- One item per branch and draft PR into `redesign/reliable-narrator`, approved before the next starts.
+- Screenshots before and after at 1440×900 and 390×844 (the cover also at scroll progress 0, 0.35, 0.7 and 0.95), side by side in the PR.
+- If it isn't clearly better, the PR says so and recommends reverting it.
+- Budgets re-measured after every item: cover island under 220 KB gzipped, LCP under 2.5 s throttled, 60 fps on the cover open, Lighthouse accessibility 100.
+- Palette, type, structure and the three core moments stay locked; every fallback (no WebGL, reduced motion, no JavaScript) still works.
+- Textures and images are generated in code or by a script in the repo, never downloaded: 1024 px at most, compressed.
