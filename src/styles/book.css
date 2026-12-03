@@ -174,6 +174,94 @@ button {
   padding: var(--page-block) var(--page-inline);
 }
 
+/* ---- A chapter's sheet in its setting (Stage 7 item 6) -------------
+   The page is a sheet of paper resting in the chapter's scene: the
+   scene is fixed behind it (it doesn't move as you read) and fades to
+   its floor, the ink, beside the sheet. The sheet is the same on every
+   chapter; only the scene image and its crop differ (src/lib/scenes.ts).
+   The lamp is up and to the right, as on the cover, so the sheet's
+   shadow falls down and to the left. */
+.setting {
+  --sheet-w: min(var(--sheet-max), 100vw - 2 * var(--sheet-margin-min));
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--scene-floor);
+}
+
+.setting__scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--scene-focus);
+}
+
+.setting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent calc(50% - var(--sheet-w) / 2 - var(--scene-fade)),
+    var(--scene-floor) calc(50% - var(--sheet-w) / 2),
+    var(--scene-floor) calc(50% + var(--sheet-w) / 2),
+    transparent calc(50% + var(--sheet-w) / 2 + var(--scene-fade))
+  );
+  /* Only beside the sheet: above it, the scene shows through. */
+  mask-image: linear-gradient(transparent calc(var(--sheet-gap) - var(--scene-fade)), var(--scene-floor) var(--sheet-gap)); /* only its alpha counts */
+}
+
+.sheet {
+  /* Inside the sheet the page is laid out as on a screen as wide as the
+     sheet: the viewport-based sizes in tokens.css are measured against
+     the sheet instead (container units), so the type and spacing are
+     the same on every chapter and nothing outgrows its column. */
+  container-type: inline-size;
+  --step-title: clamp(2.75rem, 7cqi, 6.5rem);
+  --step-lede: clamp(1.625rem, 3cqi, 2.625rem);
+  --head-gap: clamp(1.75rem, 5cqi, 4rem);
+  --gutter: clamp(2rem, 6cqi, 6rem);
+  --page-block: clamp(2.5rem, min(var(--sheet-max), 100vw) * 0.06, 6rem);
+  --page-inline: var(--sheet-inline);
+  max-width: var(--sheet-max);
+  margin: var(--sheet-gap) auto;
+  margin-inline: max(var(--sheet-margin-min), (100% - var(--sheet-max)) / 2);
+  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
+  outline: var(--rule-hair) solid var(--sheet-edge);
+  box-shadow:
+    -0.75rem 1rem 2.25rem var(--sheet-shadow-colour),
+    -0.125rem 0.1875rem 0.375rem var(--sheet-shadow-colour);
+}
+
+/* Phones (DESIGN.md's 900 px breakpoint): the sheet fills the screen and
+   the scene is a band above it, at the top of the chapter only. */
+@media (max-width: 56.25rem) {
+  .setting {
+    position: relative;
+    z-index: auto;
+    height: var(--scene-band);
+  }
+
+  .setting__scene {
+    object-position: var(--scene-band-focus);
+  }
+
+  .setting::after {
+    content: none;
+  }
+
+  .sheet {
+    --page-inline: max(5vw, 1rem);
+    max-width: none;
+    margin: 0;
+    outline: none;
+    box-shadow: 0 -0.25rem 0.75rem var(--sheet-shadow-colour);
+  }
+}
+
 /* A labelled placeholder for evidence that is still needed, or a piece
    that isn't built yet (AGENTS.md §5). Its text says what goes here. */
 .placeholder {

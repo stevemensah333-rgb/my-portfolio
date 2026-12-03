@@ -120,6 +120,7 @@ Decided (Stephen, 2026-12-03):
 - **The rig photo's wide-screen crop** is shown to Stephen before the rest of item 6 is built.
 - **The book title** stays a link to `/contents/`; with JavaScript it opens the overlay instead.
 - **About the Author** uses the same sheet on the plain desk surface from item 2, with no evidence scene: the book's base setting, not a project.
+- **The sheet (item 6, Chapter One, 2026-12-03):** 1040 px wide on wide screens, about 200 px of scene each side; inside it the page is laid out as on a 1040 px screen. On phones the scene is a 120 px band at the top of the chapter, not sticky, so the clamp is identifiable. Dark mode: same scene, and the sheet gets a hairline edge; if the edge still disappears, the dark sheet is lifted one step above the scene's darkest tone.
 
 Consistency for items 6 and 7:
 - **Identical on every chapter:** the sheet (size, position, edges, shadow, texture), the type and its sizes, the running head and page number, the margin and its red rule, the footnote system, the Author's Note box, the palette and the three motion primitives. Nothing about the sheet varies by chapter.
