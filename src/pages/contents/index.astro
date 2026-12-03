@@ -5,52 +5,13 @@
  *
  *   Prologue · Chapters One to Three · Epilogue · About the Author
  *
- * Entries are in page order, as in print. Chapters come from the
- * `chapters` collection (title, one line, page), so adding a chapter
- * adds its line here. The other page numbers are the ones printed in
- * those pages’ running heads; tests/static.test.mjs checks they match.
+ * Entries are in page order, as in print, from src/lib/contents.ts: the
+ * same list the contents overlay (Stage 7 item 7) shows.
  */
-import { getCollection } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
-import { chapterHref, chapterName } from '../../lib/chapters';
+import { contents } from '../../lib/contents';
 
-interface Entry {
-  kicker?: string;
-  title: string;
-  summary: string;
-  href: string;
-  page: number;
-}
-
-const chapters = (await getCollection('chapters')).sort((a, b) => a.data.number - b.data.number);
-
-const entries: Entry[] = [
-  {
-    title: 'Prologue',
-    summary: 'Who I am, in one sentence, with its footnotes open.',
-    href: '/#prologue',
-    page: 1,
-  },
-  ...chapters.map(({ data }) => ({
-    kicker: chapterName(data.number),
-    title: data.title,
-    summary: `${data.project}. ${data.oneLine}`,
-    href: chapterHref(data.slug),
-    page: data.page,
-  })),
-  {
-    title: 'Epilogue',
-    summary: 'Write the next line. The editor refuses anything the evidence doesn’t support.',
-    href: '/#epilogue',
-    page: 31,
-  },
-  {
-    title: 'About the Author',
-    summary: 'Experience, credentials and clubs, each with its evidence.',
-    href: '/author/',
-    page: 33,
-  },
-];
+const entries = await contents();
 ---
 
 <BookLayout

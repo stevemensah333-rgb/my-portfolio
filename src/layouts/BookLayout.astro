@@ -22,6 +22,8 @@ import RunningHead from '../components/book/RunningHead.astro';
 import Ending from '../components/book/Ending.astro';
 import { Image } from 'astro:assets';
 import type { Setting } from '../lib/scenes';
+import type { Mark } from '../lib/marks';
+import ContentsOverlay from '../components/book/ContentsOverlay.astro';
 import { SITE, DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE } from '../config/site';
 import { assertLaunchReady } from '../lib/launch-check';
 // Hero weights only: the display italic and the reading roman.
@@ -47,6 +49,8 @@ interface Props {
    * is as before.
    */
   setting?: Setting;
+  /** A chapter's mark, in its running head (Stage 7 item 7). */
+  mark?: Mark;
 }
 
 const {
@@ -60,6 +64,7 @@ const {
   noindex = false,
   structuredData,
   setting,
+  mark,
 } = Astro.props;
 
 // Fails the production build while any claim is pending or any cited
@@ -127,7 +132,7 @@ const socialImageURL = new URL(image, Astro.site);
       {
         section ? (
           <div class:list={['page', { sheet: setting }]}>
-            <RunningHead section={section} page={page} />
+            <RunningHead section={section} page={page} mark={mark} />
             <slot />
           </div>
         ) : (
@@ -136,6 +141,7 @@ const socialImageURL = new URL(image, Astro.site);
       }
     </main>
     <Ending />
+    {path !== '/contents/' && <ContentsOverlay current={path} />}
   </body>
 </html>
 
