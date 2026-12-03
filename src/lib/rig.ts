@@ -49,7 +49,7 @@ export function createRig(): RigState {
 }
 
 /** A plausible kitchen-circuit load around 1.24 kW. `noise` is in [0, 1). */
-export function simulatedWatts(now: number, noise: number): number {
+function simulatedWatts(now: number, noise: number): number {
   return Math.round(1240 + 60 * Math.sin(now / 900) + noise * 40);
 }
 
