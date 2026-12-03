@@ -10,17 +10,17 @@ Footnote markers are written as `[fn X.Y → target]`. Each becomes a numbered f
 - **title:** Unavailable, not zero.
 - **oneLine:** An energy monitor whose software never shows a reading it didn't take.
 
-The Xanix hackathon ran for seven weeks under one theme: power without certainty. Four of us took one idea to it: clamp a current sensor around a home's live wire and show where the electricity goes. The team wired an SCT-013 clamp through an ADS1115 converter into an ESP32. My part was everything after a reading leaves the board. [fn 1.1 → team of four: team record `needed`]
+The Xanix hackathon ran for seven weeks under one theme: power without certainty. Our team took one idea to it: clamp a current sensor around a home's live wire and show where the electricity goes. The team wired an SCT-013 clamp through an ADS1115 converter into an ESP32. My part was everything after a reading leaves the board.
 
-I wrote the base the hardware reports to: an authenticated local API that takes timestamped readings in, a SQLite store that keeps them, and the dashboard that shows them. A simulator sends readings through the same ingestion contract as the hardware, so the software could be built and tested before every wire was in place. [fn 1.2 → `github.com/stevemensah333-rgb/current`: server, simulator, tests]
+I wrote the base the hardware reports to: an authenticated local API that takes timestamped readings in, a SQLite store that keeps them, and the dashboard that shows them. A simulator sends readings through the same ingestion contract as the hardware, so the software could be built and tested before every wire was in place. [fn 1.1 → `github.com/stevemensah333-rgb/current`: server, simulator, tests]
 
-The contract is strict about meaning. Current is current, not watts. The core never assumes 230 V to turn current into watts. Where the appliance pipeline needs watts from current alone, it estimates them with 230 V, and the dashboard labels that number estimated. [fn 1.3 → `docs/HARDWARE-CONTRACT.md` in the `current` repo]
+The contract is strict about meaning. Current is current, not watts. The core never assumes 230 V to turn current into watts. Where the appliance pipeline needs watts from current alone, it estimates them with 230 V, and the dashboard labels that number estimated. [fn 1.2 → `docs/HARDWARE-CONTRACT.md` in the `current` repo]
 
-The rule I cared about most was small. When a channel goes quiet for at least 15 seconds (longer for sensors that report slowly), the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. Silence only means we don't know. [fn 1.4 → the staleness check in the `current` source; verify the 15 s value and link the exact lines] Try it in the figure: drag the clamp off the wire.
+The rule I cared about most was small. When a channel goes quiet for at least 15 seconds (longer for sensors that report slowly), the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. Silence only means we don't know. [fn 1.3 → the staleness check in the `current` source; verify the 15 s value and link the exact lines] Try it in the figure: drag the clamp off the wire.
 
-We placed second of 16 teams, with a GH₵10,000 team award. [fn 1.5 → Xanix certificate]
+We placed second of 16 teams, with a GH₵10,000 team award. [fn 1.4 → Xanix certificate]
 
-**Author's note:** The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. Appliance recognition is designed in the project notes but not implemented. The figure on this page uses simulated readings.
+**Author's note:** The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. Appliance recognition is designed in the project notes but not implemented. The clamp rig in Fig. 1.1 uses simulated readings. Fig. 1.2 is a photo of the real rig.
 
 **Figure slot:** the interactive clamp rig (built in Stage 4). Until then, a labelled placeholder. Photo slot: "Photo needed: the real wired rig".
 

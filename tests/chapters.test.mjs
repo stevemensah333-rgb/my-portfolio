@@ -157,9 +157,9 @@ test('each chapter turns the page to the next, and the last to the Epilogue', { 
   }
 });
 
-test('Apeiron says it was a team of four and that my part was the software (AGENTS.md §3)', { skip }, () => {
+test('Apeiron says it was a team project and that my part was the software (AGENTS.md §3)', { skip }, () => {
   const page = text(html('dist/chapters/apeiron/index.html'));
-  assert.match(page, /Four of us/);
+  assert.match(page, /Our team took one idea to it/);
   assert.match(page, /my part was the software/i);
 });
 

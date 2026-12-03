@@ -21,7 +21,7 @@ Hero line: **"Software engineer moving into embedded systems. I build systems th
 Rules:
 - Stephen is a second-year Computer Science student at Ashesi University. Never call him senior, lead, expert, an ML engineer, an AI researcher, or imply years of professional experience.
 - "Moving into embedded systems" is the honest framing. Never claim he designs hardware.
-- **Apeiron was a team of four. Stephen's part was the software.** Every place Apeiron appears must keep this true; the 3D or canvas rig is "the system my software runs on".
+- **Apeiron was a team project. Stephen's part was the software.** Every place Apeiron appears must keep this true; the 3D or canvas rig is "the system my software runs on". Don't state the team's size: the certificate names the team, not how many were in it.
 - Do not mention the Utilyze internship until Stephen confirms it is signed.
 
 ## 4. Information architecture
@@ -56,7 +56,7 @@ Every claim needs evidence a stranger can check in one click: a live product, a 
 
 | Claim | Evidence | Status |
 |---|---|---|
-| Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix Challenge 2026: second of 16 teams, GH₵10,000 team award (certificate) · rig photo · team of 4 · Stephen: software | Repo checked (Stage 3). Certificate and rig photo in (Stage 4). Need: a record of the team of four (the certificate names the team, not its size), 30–60 s clip, ESP32 sketch in repo; copy vs code on 230 V to resolve |
+| Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix Challenge 2026: second of 16 teams, GH₵10,000 team award (certificate) · rig photo · Stephen: software | Repo checked (Stage 3). Certificate and rig photo in (Stage 4). Need: 30–60 s clip, ESP32 sketch in repo; copy vs code on 230 V to resolve |
 | SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) | Lock and UNIQUE checked (Stage 3). Concurrency test, migrations and phone reprompt merged (`550c8bd`). Need: the test's recording, one recorded call |
 | Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship (confirmation letter, signature covered), more than 80 sign-ups (user list cropped to its count: 89 accounts, one mine), no sustained use | Citation gate checked (Stage 3). Grant letter and sign-up count in (Stage 4) |
 | AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Experience only. Completion letter and reference listed as needed (`amalitech-completion`, `amalitech-reference`); they don't block launch, since experience lines need no footnote |

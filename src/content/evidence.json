@@ -98,13 +98,6 @@
     "href": "/evidence/xanix-certificate.png"
   },
   {
-    "id": "apeiron-team-record",
-    "type": "file",
-    "label": "A record of Apeiron’s team of four",
-    "status": "needed",
-    "need": "Team record needed: something a stranger can check that shows Apeiron’s four members. The certificate names the team, not its size."
-  },
-  {
     "id": "sessionbook-repo",
     "type": "repo",
     "label": "stevemensah333-rgb/sessionbook at 1264d9e",

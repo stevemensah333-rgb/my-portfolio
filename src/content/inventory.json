@@ -30,7 +30,7 @@
     "claim": "Stephen built the Apeiron hardware himself.",
     "source": "AGENTS.md §3",
     "verdict": "corrected",
-    "correction": "Apeiron was a team of four. The hardware was a team build; my part was the software that reads it.",
+    "correction": "The hardware was a team build; my part was the software that reads it.",
     "evidence": [
       "xanix-certificate"
     ],
@@ -55,6 +55,22 @@
     "reply": "Moving into it, not there yet. I write the software; I don’t design hardware."
   },
   {
+    "id": "correct-seed-grant",
+    "claim": "Stephen won a seed grant, or Syncareer was seed-funded.",
+    "source": "Grant confirmation letter, 12 May 2026",
+    "verdict": "corrected",
+    "correction": "Syncareer won a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship.",
+    "evidence": [
+      "syncareer-grant"
+    ],
+    "triggers": [
+      "\\bseed\\b"
+    ],
+    "reply": "Close, but not quite. It was a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship, not seed funding.",
+    "chapter": "syncareer",
+    "footnote": 3
+  },
+  {
     "id": "xanix",
     "claim": "Stephen placed second of 16 teams in the Xanix Challenge 2026, with team Apeiron.",
     "source": "AGENTS.md §5",
@@ -69,18 +85,18 @@
   },
   {
     "id": "apeiron-team",
-    "claim": "Apeiron was a team of four. Stephen’s part was the software.",
+    "claim": "Apeiron was a team project. Stephen’s part was the software.",
     "source": "AGENTS.md §3",
-    "verdict": "pending",
+    "verdict": "supported",
     "evidence": [
-      "apeiron-team-record",
+      "xanix-certificate",
       "apeiron-repo"
     ],
     "triggers": [
-      "team of (four|4)",
-      "apeiron.*\\bteam\\b"
+      "apeiron.*\\bteam\\b",
+      "\\bteam\\b.*apeiron"
     ],
-    "reply": "Supported. Four of us built Apeiron. My part was the software.",
+    "reply": "Supported. Apeiron was a team project. My part was the software.",
     "chapter": "apeiron",
     "footnote": 1
   },
@@ -112,7 +128,7 @@
       "syncareer-grant"
     ],
     "triggers": [
-      "grant|seed|fund|demand validation"
+      "grant|fund|demand validation"
     ],
     "reply": "Supported. Syncareer won a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship.",
     "chapter": "syncareer",

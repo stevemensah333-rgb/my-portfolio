@@ -5,9 +5,9 @@
  *   - the grant is "a US$500 Demand Validation Grant from the Ashesi
  *     Center for Entrepreneurship": the old "GH₵5,000 seed grant" is gone
  *     from the content, the pages and AGENTS.md;
- *   - the Xanix certificate names the team, not its size, so nothing that
- *     cites it says "team of four" (the team of four rests on its own
- *     evidence item, still needed).
+ *   - Apeiron's team size: only a size the Xanix certificate states may
+ *     appear. The certificate names team Apeiron but not how many were
+ *     in it, so no size appears at all (AGENTS.md §3).
  */
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -35,8 +35,12 @@ test('the grant is the US$500 Demand Validation Grant everywhere', () => {
   for (const path of [...files('src/content'), ...files('src/pages/chapters'), ...files('src/pages/author'), 'AGENTS.md', 'docs/copy/chapters.md']) {
     const text = readFileSync(path, 'utf8');
     assert.doesNotMatch(text, /GH₵\s?5,000/, `${path} still states GH₵5,000`);
-    // "seed grant" survives only as a visitor's sentence to the editor.
-    const stated = text.replace(/"sentence": "Stephen won a seed grant\."/g, '').replace(/"grant\|seed\|fund\|demand validation"/g, '');
+    // "seed grant" survives only where it's what the editor corrects: a
+    // visitor's example sentence, and the corrected claim itself.
+    let stated = text.replace(/"sentence": "Stephen won a seed grant\."/g, '');
+    if (path.endsWith('inventory.json')) {
+      stated = JSON.stringify(JSON.parse(text).filter((claim) => claim.verdict !== 'corrected' && claim.verdict !== 'refused'));
+    }
     assert.doesNotMatch(stated, /seed grant/i, `${path} still calls it a seed grant`);
   }
   const grant = inventory.find((claim) => claim.id === 'syncareer-grant');
@@ -44,20 +48,50 @@ test('the grant is the US$500 Demand Validation Grant everywhere', () => {
   assert.match(grant.reply, /a US\$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship/);
 });
 
-test('nothing that cites the Xanix certificate says "team of four"', () => {
-  const four = /team of (four|4)|four of us/i;
-  assert.doesNotMatch(byId.get('xanix-certificate').label, four);
-  for (const claim of inventory.filter((c) => c.verdict !== 'corrected' && c.evidence.includes('xanix-certificate'))) {
-    assert.doesNotMatch(`${claim.claim} ${claim.reply}`, four, claim.id);
-  }
-  for (const name of readdirSync('src/content/chapters')) {
-    const front = readFileSync(`src/content/chapters/${name}`, 'utf8').split(/^---$/m)[1];
-    for (const note of front.split(/^  - n: /m).slice(1)) {
-      if (note.includes('xanix-certificate')) assert.doesNotMatch(note, four, `${name}: footnote ${note.split('\n')[0]}`);
+/** Team sizes the Xanix certificate states for team Apeiron: none ("a member of team Apeiron"). */
+const CERTIFICATE_TEAM_SIZES = [];
+
+const NUMBER = '(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+const TEAM_SIZE = new RegExp(
+  [`team of ${NUMBER}\\b`, `\\b${NUMBER} of us\\b`, `\\b${NUMBER}[- ](?:person|member|strong)\\b`, `\\bteam (?:was|is) ${NUMBER}\\b`].join('|'),
+  'gi',
+);
+
+/** Every team size stated in this text, as numbers or words, lower case. */
+function teamSizes(text) {
+  return [...text.matchAll(TEAM_SIZE)].map((match) => match.slice(1).find(Boolean).toLowerCase());
+}
+
+test('the team-size check finds what it should', () => {
+  assert.deepEqual(teamSizes('Four of us took it. A team of 4. A five-person team. The team was six.'), ['four', '4', 'five', 'six']);
+  assert.deepEqual(teamSizes('Our team took one idea to it. Second of 16 teams.'), []);
+});
+
+test('no Apeiron team size appears that the certificate doesn\'t state', () => {
+  const apeiron = /apeiron|xanix|esp32|hardware|clamp|\brig\b/i;
+  const texts = [];
+  for (const path of [...files('src/content'), ...files('src/pages/chapters'), ...files('src/pages/author'), ...files('src/pages/preview'), ...files('src/components/book'), 'src/pages/dev/type.astro']) {
+    const text = readFileSync(path, 'utf8');
+    if (path.endsWith('.json')) {
+      const data = JSON.parse(text);
+      for (const entry of Array.isArray(data) ? data : [data]) {
+        const flat = JSON.stringify(entry);
+        if (apeiron.test(flat)) texts.push([path, flat]);
+      }
+    } else if (path.endsWith('apeiron.mdx')) {
+      texts.push([path, text]);
+    } else {
+      for (const line of text.split('\n')) if (apeiron.test(line)) texts.push([path, line]);
     }
   }
-  for (const note of prologue.filter((n) => JSON.stringify(n).includes('xanix-certificate'))) {
-    assert.doesNotMatch(JSON.stringify(note), four, `Prologue footnote ${note.n}`);
+  for (const path of ['AGENTS.md', 'docs/copy/chapters.md']) {
+    const text = readFileSync(path, 'utf8');
+    const chapterOne = path.endsWith('chapters.md') ? text.slice(text.indexOf('## Chapter One'), text.indexOf('## Chapter Two')) : '';
+    if (chapterOne) texts.push([path, chapterOne]);
+    for (const line of text.split('\n')) if (/apeiron|xanix/i.test(line)) texts.push([path, line]);
   }
-  assert.ok(inventory.find((c) => c.id === 'apeiron-team').evidence.includes('apeiron-team-record'));
+  for (const [path, text] of texts) {
+    const unstated = teamSizes(text).filter((size) => !CERTIFICATE_TEAM_SIZES.includes(size));
+    assert.deepEqual(unstated, [], `${path} states a team size the certificate doesn't: ${text.slice(0, 120)}`);
+  }
 });
