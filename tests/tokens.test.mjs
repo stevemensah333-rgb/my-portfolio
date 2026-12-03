@@ -16,6 +16,10 @@ const NEW_CODE = [
   'src/styles/book.css',
   'src/pages/dev',
   'src/pages/preview',
+  'src/pages/chapters',
+  'src/pages/author',
+  'src/content/chapters',
+  'src/lib/chapters.ts',
   'src/scripts/footnotes.ts',
 ];
 
@@ -23,7 +27,7 @@ const files = NEW_CODE.filter(existsSync).flatMap((path) =>
   statSync(path).isDirectory()
     ? readdirSync(path, { recursive: true })
         .map((name) => join(path, name))
-        .filter((name) => /\.(astro|css|ts|mjs)$/.test(name))
+        .filter((name) => /\.(astro|css|ts|mjs|mdx)$/.test(name))
     : [path],
 );
 

@@ -20,7 +20,7 @@ const inventory = JSON.parse(readFileSync(join(CONTENT, 'inventory.json'), 'utf8
 
 /** Minimal frontmatter reader for the fields these tests need. */
 const chapters = readdirSync(join(CONTENT, 'chapters'))
-  .filter((name) => name.endsWith('.md'))
+  .filter((name) => name.endsWith('.mdx'))
   .map((name) => {
     const text = readFileSync(join(CONTENT, 'chapters', name), 'utf8');
     const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
@@ -105,7 +105,7 @@ test('chapters point at claims and evidence that exist', () => {
 });
 
 test('content does not mention the unconfirmed internship (AGENTS.md §3)', () => {
-  const files = readdirSync(CONTENT, { recursive: true }).filter((name) => /\.(json|md)$/.test(name));
+  const files = readdirSync(CONTENT, { recursive: true }).filter((name) => /\.(json|mdx?)$/.test(name));
   for (const name of files) {
     assert.doesNotMatch(readFileSync(join(CONTENT, name), 'utf8'), /utilyze/i, `${name} mentions Utilyze`);
   }

@@ -1,7 +1,10 @@
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 
 export default defineConfig({
   site: 'https://stephen-mensah-portfolio.vercel.app',
+  // Chapters are MDX so footnote markers can sit inside the text (AGENTS.md §6).
+  integrations: [mdx()],
   redirects: {
     '/about': '/profile/#about',
     '/contact': '/#contact',

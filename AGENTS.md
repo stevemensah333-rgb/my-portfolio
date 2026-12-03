@@ -36,7 +36,7 @@ Rules:
 | Epilogue | `/#epilogue` | "Write the next line." The editor refuses unsupported claims |
 | Ending | every page footer + `/#end` | "The next chapter is not written yet." Email, GitHub, LinkedIn, résumé |
 
-Koranco Farms becomes a chapter only if Stephen gets permission to show the app. Until then it appears under About the Author as experience.
+Koranco Farms can be named (approved 2026-12-03). It appears under About the Author as experience. Screenshots of the app are pending the client's written permission to show them. A Chapter Four on it is possible after launch.
 
 **URL commitments:** keep `/work/syncareer/`, `/work/sessionbook/`, `/work/koranco/`, `/work/`, `/lab/`, `/profile/`, `/about`, `/contact`, `/case-study` resolving, as redirects to their nearest new page.
 
@@ -55,12 +55,12 @@ Every claim needs evidence a stranger can check in one click: a live product, a 
 
 | Claim | Evidence | Status |
 |---|---|---|
-| Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix hackathon 2nd place, team of 4 · Stephen: software | Need: rig photos, 30–60 s clip, ESP32 sketch in repo, certificate |
-| SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) | Need: one recorded call |
-| Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, GH₵5,000 Ashesi seed grant, 80+ sign-ups, no sustained use | Need: grant evidence, short post-mortem |
+| Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix hackathon 2nd place, team of 4 · Stephen: software | Repo checked (Stage 3). Need: rig photos, 30–60 s clip, ESP32 sketch in repo, certificate; copy vs code on 230 V to resolve |
+| SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) | Lock and UNIQUE checked (Stage 3). Need: a concurrency test and its recording, one recorded call |
+| Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, GH₵5,000 Ashesi seed grant, 80+ sign-ups, no sustained use | Citation gate checked (Stage 3). Need: grant evidence, sign-up count |
 | AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Experience only |
-| Koranco Farms (Ashesi Innovation Lab) | Résumé | Pending permission |
-| Credentials | Xanix 2nd place, Dean's List (GPA 3.56), IELTS 8.0, SAT 1520, WASSCE 7 A's and a B, Royal Commonwealth Essay Gold, Ashesi Arm Engage club, IEEE ambassador, DataCamp Donates coordinator (35+ learners) | About the Author only |
+| Koranco Farms (Ashesi Innovation Lab) | Résumé · named with permission | Screenshots pending the client's written OK; possible Chapter Four after launch |
+| Credentials | Xanix 2nd place, Dean's List, IELTS 8.0, SAT 1520, WASSCE 7 A's and a B, Royal Commonwealth Essay Gold, Ashesi Arm Engage club, IEEE ambassador, DataCamp Donates coordinator (35+ learners) | About the Author only |
 
 ## 6. Technical decisions
 

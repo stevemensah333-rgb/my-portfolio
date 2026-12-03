@@ -1,0 +1,38 @@
+---
+/**
+ * The Author's Note: a chapter's limits and caveats, stated once and
+ * plainly (AGENTS.md §5), in a red-ruled box in the margin (frame 03 of
+ * the Figma storyboard). Nowhere else on the page repeats them.
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<section class="authors-note" aria-labelledby="authors-note-title">
+  <h2 class="authors-note__title t-label" id="authors-note-title">Author’s note</h2>
+  <p class="authors-note__text">{text}</p>
+</section>
+
+<style>
+  .authors-note {
+    margin: 0 0 var(--space-xl);
+    padding: var(--space-s) var(--space-m) var(--space-m);
+    border: var(--rule-margin) solid var(--red);
+  }
+
+  .authors-note__title {
+    margin: 0 0 var(--space-2xs);
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .authors-note__text {
+    margin: 0;
+    font-style: italic;
+    color: var(--ink);
+  }
+</style>

@@ -107,7 +107,7 @@ Source of truth: `AGENTS.md`, `DESIGN.md`, and `docs/reference/prototype.html` a
 |---|---|
 | `/work/syncareer/`, `/case-study` | `/chapters/syncareer/` |
 | `/work/sessionbook/` | `/chapters/sessionbook/` |
-| `/work/koranco/` | `/author/#koranco` |
+| `/work/koranco/` | `/author/#innovation-lab` (the client isn't named on the page) |
 | `/work/` | `/#prologue` (the three chapters are listed there) |
 | `/lab/` | `/#epilogue` (the editor is the new place where claims get checked) |
 | `/profile/`, `/about` | `/author/` |
