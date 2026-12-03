@@ -1,6 +1,6 @@
 # AGENTS.md — A Reliable Narrator
 
-This file is the source of truth for Stephen Mensah's portfolio. Read it and `DESIGN.md` before changing anything. Archived documents in `docs/archive/` describe an older design ("the bench") and carry no authority.
+This file is the source of truth for Stephen Mensah's portfolio. Read it and `DESIGN.md` before changing anything. Completed plans in `docs/history/` are a record and carry no authority.
 
 ## 1. The concept
 

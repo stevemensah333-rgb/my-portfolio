@@ -1,5 +1,7 @@
 # Phase 4 plan — rebuilding the site as *A Reliable Narrator*
 
+> **Completed.** The redesign launched on 2026-12-03; this plan is kept as a record and carries no authority.
+
 Source of truth: `AGENTS.md`, `DESIGN.md`, and `docs/reference/prototype.html` as the visual baseline.
 
 **Status.** Approved on 2026-12-02 with the adjustments below. Where a stage's text and an adjustment disagree, the adjustment wins.
