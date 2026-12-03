@@ -10,8 +10,8 @@
  * Tested in tests/cover.test.mjs.
  */
 
-export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
-export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** Cubic ease in-out, as the prototype. */
 export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -77,7 +77,7 @@ export const FOV = 30;
  * 85.44% of the stage's height, its centre 0.06% of the stage below the
  * stage's centre and 18.11% of its own width right of it.
  */
-export const STILL = { height: 0.8544, dropY: 0.0006, rightX: 0.1811 } as const;
+const STILL = { height: 0.8544, dropY: 0.0006, rightX: 0.1811 } as const;
 
 export interface Box {
   left: number;
@@ -174,8 +174,13 @@ export function pose(p: number, frame: Framing, mx = 0, my = 0): Pose {
 }
 
 /** Per-frame share of the way to the scroll target, at 60 fps (the prototype's 0.09). */
-export const SMOOTHING = 0.09;
-/** Closer than this, progress snaps to the target and the loop stops. */
+const SMOOTHING = 0.09;
+/**
+ * Closer than this, progress snaps to the target and the loop stops.
+ * Exported only because dropping the export changes the minified cover
+ * bundle (the constant stops being inlined).
+ * @public
+ */
 export const SETTLED = 0.0005;
 
 /**
