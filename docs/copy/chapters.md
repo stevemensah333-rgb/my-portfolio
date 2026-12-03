@@ -20,7 +20,7 @@ The rule I cared about most was small. When a channel goes quiet for at least 15
 
 We placed second of 16 teams, with a GH₵10,000 team award. [fn 1.4 → Xanix certificate]
 
-**Author's note:** The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. Appliance recognition is designed in the project notes but not implemented. The clamp rig in Fig. 1.1 uses simulated readings. Fig. 1.2 is a photo of the real rig.
+**Author's note:** The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. An appliance-recognition pipeline was added after the hackathon; its accuracy on real homes hasn’t been measured. The clamp rig in Fig. 1.1 uses simulated readings. Fig. 1.2 is a photo of the real rig.
 
 **Figure slot:** the interactive clamp rig (built in Stage 4). Until then, a labelled placeholder. Photo slot: "Photo needed: the real wired rig".
 

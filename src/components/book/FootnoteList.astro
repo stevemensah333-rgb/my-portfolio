@@ -17,7 +17,8 @@
  * the margin's opening line are hidden without JavaScript, where
  * neither would be true.
  *
- * The count floats at the bottom right of the window; below 400 px,
+ * The count floats at the bottom right of the window, once its section
+ * is in view (on the home page, not over the cover); below 400 px,
  * where it would cover the text, it sits inline after the last note,
  * at the end of the section. A page with a second FootnoteList passes
  * `count={false}` to it, so only one count shows; it counts the notes
@@ -151,6 +152,12 @@ const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
 
   .footnotes__count b {
     color: var(--red);
+  }
+
+  /* Until its section is in view (src/scripts/footnotes.ts). Hidden, not
+     removed, so nothing around it moves when it appears. */
+  .footnotes__count.is-away {
+    visibility: hidden;
   }
 
   /* The ink line: added by the script to the section's .page. */

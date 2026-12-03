@@ -15,6 +15,7 @@ import {
   easeInOut,
   follow,
   framing,
+  handoff,
   overlays,
   phases,
   pixelRatio,
@@ -90,6 +91,17 @@ test('overlays: caption and link fade first; the paper covers the scene at the e
   assert.equal(overlays(0.15).hint, 0);
   assert.equal(overlays(0.86).paper, 0);
   assert.equal(overlays(0.98).paper, 1);
+});
+
+test('handoff: the paper follows the scroll, not the eased camera', () => {
+  // A fast fling: the scroll is at the end of the runway, the camera still mid-dive.
+  assert.equal(handoff(0.6, 1), 1);
+  assert.equal(handoff(0.9, 0.98), 1);
+  // Scrolling back up, the camera leads: the paper lifts as the camera comes back.
+  assert.equal(handoff(1, 0.5), 1);
+  assert.equal(handoff(0.5, 0.5), 0);
+  // At rest it's the same as overlays.
+  for (const p of [0, 0.86, 0.9, 0.95, 0.98, 1]) assert.equal(handoff(p, p), overlays(p).paper);
 });
 
 test('framing: the wide layout is the prototype camera; a smaller still zooms out', () => {

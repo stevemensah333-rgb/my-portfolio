@@ -78,7 +78,20 @@ export function initFootnotes(list: HTMLElement): void {
 
   let active = 0;
 
-  if (counter) counter.hidden = false;
+  if (counter) {
+    counter.hidden = false;
+    // The count belongs to its section: on the home page that's the
+    // Prologue, so it stays out of sight over the cover. It shows once
+    // the section's top passes the middle of the window, and stays while
+    // the reader is in it or past it. The observed area runs from the
+    // middle of the window far up above it, so "intersecting" means
+    // exactly that, and a jump in either direction (the contents, Home,
+    // a link back to the cover) changes it.
+    counter.classList.add('is-away');
+    new IntersectionObserver(([entry]) => counter.classList.toggle('is-away', !entry.isIntersecting), {
+      rootMargin: '100000px 0px -50% 0px',
+    }).observe(page);
+  }
   updateCounts();
 
   function open(n: number, { focus }: { focus: boolean }): void {

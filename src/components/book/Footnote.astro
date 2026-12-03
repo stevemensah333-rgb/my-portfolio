@@ -40,20 +40,22 @@ const { n } = Astro.props;
     text-decoration-color: var(--red);
   }
 
+  /* The marker sits right against its claim, at one size everywhere
+     (--step-fn), whatever the size of the text around it. It has no
+     minimum width or height of its own: a wider box would centre the
+     digit and leave a gap, and a taller one would open up the line. */
   .fn {
     position: relative;
     display: inline-block;
-    min-width: 1.5rem;
-    min-height: 1.75rem;
-    margin-right: -0.25rem;
-    padding: var(--space-3xs) 0.125rem;
+    margin: 0;
+    padding: 0 0.0625rem;
     border: 0;
     border-radius: var(--radius-m);
     background: none;
     color: var(--red);
     font-family: var(--font-text);
     font-weight: var(--weight-text-strong);
-    font-size: 0.55em;
+    font-size: var(--step-fn);
     line-height: 1;
     text-align: center;
     text-decoration: none;

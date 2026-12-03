@@ -129,6 +129,7 @@
   --step-ui: 0.9375rem; /* 15 px: buttons, "Read Chapter →" */
   --step-ui-sm: 0.875rem; /* 14 px: small buttons */
   --step-stamp: 1.125rem; /* 18 px: verdict stamps */
+  --step-fn: 0.875rem; /* 14 px: footnote markers, the same size in every paragraph */
   --step-mono: 0.8125rem; /* 13 px: running head, labels, readouts */
   --step-mono-sm: 0.75rem; /* 12 px: chips, placeholders */
 
