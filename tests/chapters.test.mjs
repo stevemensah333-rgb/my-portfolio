@@ -174,7 +174,7 @@ test('About the Author: the experience, credentials and clubs, with Koranco name
   const words = text(page);
   assert.ok(
     words.includes(
-      "I'm a second-year Computer Science student at Ashesi University in Ghana, moving from software into embedded systems. Outside engineering, I read novels.",
+      "I'm a Computer Science student at Ashesi University in Ghana, moving from software into embedded systems. Outside engineering, I read novels.",
     ),
   );
   for (const heading of ['Experience', 'Credentials', 'Clubs']) assert.match(page, new RegExp(`>${heading}</h2>`));

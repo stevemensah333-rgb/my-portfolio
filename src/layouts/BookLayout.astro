@@ -111,6 +111,8 @@ const socialImageURL = new URL(image, Astro.site);
     <a class="skip-link" href="#main">Skip to the text</a>
     {/* Phones: a band of the desk above the sheet (book.css). Wide screens paint the desk as the page's background. */}
     {desk && <div class="setting" aria-hidden="true" />}
+    {/* Beneath the sheet: before <main>, so it paints under it (EvidencePrint.astro). */}
+    <slot name="beneath" />
     <main id="main" tabindex="-1">
       {
         section ? (

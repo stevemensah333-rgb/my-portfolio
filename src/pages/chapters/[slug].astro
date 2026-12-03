@@ -19,6 +19,7 @@ import Footnote from '../../components/book/Footnote.astro';
 import FootnoteList from '../../components/book/FootnoteList.astro';
 import AuthorsNote from '../../components/book/AuthorsNote.astro';
 import ChapterFigure from '../../components/book/ChapterFigure.astro';
+import EvidencePrint from '../../components/book/EvidencePrint.astro';
 import { chapterHref, chapterName, EPILOGUE_HREF, type Note } from '../../lib/chapters';
 import { MARKS } from '../../lib/marks';
 import PageTurn from '../../components/book/PageTurn.astro';
@@ -59,6 +60,7 @@ const notes: Note[] = footnotes.map(({ n, blocks }) => ({ n, label: `${name} · 
   desk
   mark={MARKS[chapter.data.slug]}
 >
+  <EvidencePrint chapter={chapter} slot="beneath" />
   <article class="chapter" aria-labelledby="chapter-title">
     <Spread footnotes marginLabel="Figure, Author’s note and footnotes">
       <p class="chapter__kicker t-label">{name}</p>

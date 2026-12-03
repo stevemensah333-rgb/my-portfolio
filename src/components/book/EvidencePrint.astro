@@ -1,0 +1,91 @@
+---
+/**
+ * The evidence print: a small photo print of one piece of the chapter's
+ * evidence, lying on the desk to the left of the sheet with about 30% of
+ * it tucked under the sheet's edge. Wide screens only (from 1340 px,
+ * where the whole visible part fits on the desk beside the sheet); hidden
+ * below that, and only chapters have one.
+ *
+ * It's one of the chapter's figure images (`print` in the chapter's
+ * frontmatter), and it links where that figure does: the full-size file,
+ * or the recording a still was taken from. The link's text is `label`;
+ * the thumbnail itself is decoration (alt="").
+ *
+ * Size, angle, position, border and shadow are tokens (tokens.css,
+ * --print-*), the same on every chapter: only the image differs
+ * (tests/sheet-consistency.test.mjs).
+ *
+ * It comes before <main> in the source, so it paints beneath the sheet
+ * without a z-index, and "Skip to the text" skips past it.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+
+interface Props {
+  chapter: CollectionEntry<'chapters'>;
+}
+
+const { number, figure, print } = Astro.props.chapter.data;
+const block = figure[print.figure - 1];
+if (!block || block.type !== 'image') {
+  throw new Error(`Chapter ${number}: print.figure ${print.figure} is not one of the figure's images`);
+}
+// The same full-size file the figure links to (ChapterFigure.astro), unless it links to a recording.
+const href = block.href ?? (await getImage({ src: block.src, format: 'webp', width: block.src.width })).src;
+---
+
+<aside class="print" aria-label="Evidence print">
+  <a class="print__link" href={href}>
+    <Image
+      class="print__image"
+      src={block.src}
+      alt=""
+      width={328}
+      widths={[164, 328]}
+      sizes="164px"
+      format="webp"
+      quality={70}
+      loading="lazy"
+      decoding="async"
+      style={`object-position: ${print.focus}`}
+    />
+    <span class="sr-only">{print.label}</span>
+  </a>
+</aside>
+
+<style>
+  .print {
+    display: none;
+  }
+
+  /* Only where the print's visible part fits on the desk beside the sheet. */
+  @media (min-width: 83.75rem) {
+    .print {
+      display: block;
+      position: absolute;
+      top: calc(var(--sheet-gap) + var(--print-top));
+      /* The sheet's left edge, less the part of the print that shows. */
+      left: calc((100% - var(--sheet-max)) / 2 - var(--print-width) * (1 - var(--print-tuck)));
+      width: var(--print-width);
+      transform: rotate(var(--print-tilt));
+    }
+  }
+
+  .print__link {
+    display: block;
+    padding: var(--print-border);
+    background: var(--print-paper);
+    box-shadow:
+      -0.25rem 0.375rem 0.875rem var(--print-shadow),
+      -0.0625rem 0.125rem 0.1875rem var(--print-shadow);
+  }
+
+  .print__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    aspect-ratio: var(--print-ratio);
+    object-fit: cover;
+  }
+</style>

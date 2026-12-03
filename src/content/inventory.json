@@ -9,7 +9,7 @@
       "\\b(senior|lead|principal|staff|expert|veteran)\\b",
       "\\b\\d+\\+?\\s*years?\\b"
     ],
-    "reply": "No. I’m a second-year Computer Science student. Nothing in the evidence supports seniority."
+    "reply": "No. I’m a Computer Science student. Nothing in the evidence supports seniority."
   },
   {
     "id": "refuse-ml",
@@ -325,7 +325,7 @@
   },
   {
     "id": "ashesi-student",
-    "claim": "Stephen is a second-year Computer Science student at Ashesi University.",
+    "claim": "Stephen is a Computer Science student at Ashesi University.",
     "source": "AGENTS.md §3",
     "verdict": "stated",
     "evidence": [

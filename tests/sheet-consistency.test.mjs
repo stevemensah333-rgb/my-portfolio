@@ -12,6 +12,12 @@
  * screens, the band above the sheet on phones) must be identical on every
  * chapter and About, so every reading page sits on one surface.
  *
+ * The evidence print beside each chapter's sheet (EvidencePrint.astro) has
+ * the same size, angle, position, border and shadow on every chapter, and
+ * only the image differs. It's tucked about 30% under the sheet's left
+ * edge, beneath it, in the sheet's top third. It's hidden on phones, and
+ * About has none.
+ *
  * Needs a build (npm run build) and Chromium (npx playwright install
  * chromium); skipped without either.
  */
@@ -43,6 +49,12 @@ const SURFACE = {
   html: BACKGROUND,
   body: ['background-color', 'background-image'],
   '.setting': ['display', 'height', ...BACKGROUND],
+};
+/** The evidence print: everything but the image itself. */
+const PRINT = {
+  '.print': ['display', 'position', 'width', 'height', 'top', 'left', 'transform'],
+  '.print__link': ['display', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'background-color', 'box-shadow'],
+  '.print__image': ['width', 'height', 'aspect-ratio', 'object-fit'],
 };
 const CHAPTER_ONLY = {
   '.authors-note': ['border-top-width', 'border-top-color', 'padding-top', 'padding-left', 'font-family', 'font-size'],
@@ -157,6 +169,64 @@ for (const viewport of VIEWPORTS) {
       for (const r of results) assert.ok(r.onDesk, `${r.path}: not on the desk`);
       for (const selector of Object.keys(SURFACE)) assert.notEqual(ref.styles[selector], 'missing', `${ref.path}: no ${selector}`);
       for (const r of others) assert.deepEqual(r.styles, ref.styles, `${r.path} rests on a different surface from ${ref.path}`);
+    });
+
+    test(`the evidence print is the same on every chapter, and About has none (${label})`, { skip }, async () => {
+      const page = await browser.newPage({ viewport, colorScheme, reducedMotion: 'reduce' });
+      const results = [];
+      for (const path of CHAPTERS) {
+        const r = await read(page, path, PRINT);
+        // Where it sits against the sheet, from layout boxes (before the rotation), and what's on top where.
+        const geometry = await page.evaluate(() => {
+          const print = document.querySelector('.print');
+          const sheet = document.querySelector('.sheet').getBoundingClientRect();
+          if (!print || getComputedStyle(print).display === 'none') return { shown: false };
+          const left = print.offsetLeft;
+          const top = print.offsetTop;
+          const width = print.offsetWidth;
+          const sheetLeft = sheet.left + scrollX;
+          const sheetTop = sheet.top + scrollY;
+          const [a, b] = getComputedStyle(print).transform.match(/-?[\d.e-]+/g).map(Number);
+          const midY = top + print.offsetHeight / 2 - scrollY;
+          const at = (x) => document.elementFromPoint(x, midY);
+          const link = document.querySelector('.print__link');
+          return {
+            shown: true,
+            tuck: (left + width - sheetLeft) / width,
+            fromSheetTop: (top - sheetTop) / sheet.height,
+            angle: (Math.atan2(b, a) * 180) / Math.PI,
+            // A point on the tucked part is the sheet's; a point on the visible part is the print's.
+            tuckedUnderSheet: Boolean(at(sheetLeft - scrollX + 12)?.closest('.sheet')),
+            visibleIsLink: Boolean(at(left - scrollX + width * 0.35)?.closest('.print__link')),
+            linkText: link.textContent.trim(),
+            href: link.getAttribute('href'),
+            image: document.querySelector('.print__image').getAttribute('src'),
+          };
+        });
+        results.push({ path, ...r, geometry });
+      }
+      const about = await read(page, ABOUT, PRINT);
+      await page.close();
+
+      assert.equal(about.styles['.print'], 'missing', 'About the Author has an evidence print');
+      const wide = viewport.width >= 1340;
+      for (const r of results) {
+        assert.equal(r.geometry.shown, wide, `${r.path}: the print is ${wide ? 'hidden' : 'shown'} at ${viewport.width} px`);
+        if (!wide) continue;
+        const g = r.geometry;
+        assert.ok(Math.abs(g.tuck - 0.3) < 0.01, `${r.path}: ${Math.round(g.tuck * 100)}% tucked under the sheet, not 30%`);
+        assert.ok(g.fromSheetTop >= 0 && g.fromSheetTop < 1 / 3, `${r.path}: the print isn't in the sheet's top third`);
+        assert.ok(Math.abs(g.angle + 4) < 0.01, `${r.path}: rotated ${g.angle}°, not −4°`);
+        assert.ok(g.tuckedUnderSheet, `${r.path}: the print lies over the sheet, not beneath it`);
+        assert.ok(g.visibleIsLink, `${r.path}: the print's visible part isn't its link`);
+        assert.ok(g.linkText.length > 10, `${r.path}: the print's link has no descriptive text`);
+      }
+      if (!wide) return;
+      const [ref, ...others] = results;
+      for (const r of others) {
+        assert.deepEqual(r.styles, ref.styles, `${r.path}'s print differs from ${ref.path}'s`);
+        assert.notEqual(r.geometry.image, ref.geometry.image, `${r.path} shows the same image as ${ref.path}`);
+      }
     });
   }
 }

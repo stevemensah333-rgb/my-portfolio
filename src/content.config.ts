@@ -194,6 +194,17 @@ const chapters = defineCollection({
       /** Limits and caveats, stated once (AGENTS.md §5). */
       authorsNote: z.string().min(1),
       figure: z.array(figureBlock(image)).min(1),
+      /**
+       * The evidence print on the desk beside the sheet (wide screens only):
+       * one of the figure's images, by its number (Fig. 1.2 is 2), linked
+       * where that figure links. `label` is the link's text; `focus` places
+       * the print's fixed 4:3 crop (object-position).
+       */
+      print: z.object({
+        figure: z.number().int().positive(),
+        label: z.string().min(1),
+        focus: z.string().default('50% 50%'),
+      }),
       footnotes: z.array(
         z.object({
           n: z.number().int().positive(),
