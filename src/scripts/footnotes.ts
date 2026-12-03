@@ -9,8 +9,10 @@
  *   - opens one note at a time in the margin, turns its claim's
  *     underline red, and moves focus to the note (Escape, or the note's
  *     "Back to the text" link, returns it to the marker);
- *   - draws the ink line from the claim to the note (DESIGN.md motion
- *     primitive 2: about 700 ms, cubic-bezier(.6,0,.2,1)); drawn at once
+ *   - draws the ink line from the claim to the note with the editor's
+ *     pen (src/lib/pen.ts, the same stroke as the Epilogue's strike-
+ *     through; DESIGN.md motion primitive 2: about 700 ms,
+ *     cubic-bezier(.6,0,.2,1)); drawn at once
  *     under reduced motion, and not at all below 900 px, where the note
  *     opens under the text;
  *   - counts the notes the reader has opened ("Footnotes checked"),
@@ -21,6 +23,8 @@
  * to the gutter, turns before the margin rule, and enters the note at
  * its numeral, with rounded corners.
  */
+
+import { easeInk, penStroke, quad, type Point } from '../lib/pen';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** DESIGN.md's single-column breakpoint, 900 px. */
@@ -103,48 +107,64 @@ export function initFootnotes(list: HTMLElement): void {
     marker.scrollIntoView({ block: 'nearest', behavior: REDUCED_MOTION.matches ? 'auto' : 'smooth' });
   }
 
-  /** True while the line is being drawn. */
+  /** True while the pen is drawing; the frame loop picks up any change of shape. */
   let drawing = false;
-  path.addEventListener('transitionend', () => (drawing = false));
-  path.addEventListener('transitioncancel', () => (drawing = false));
+  let frame = 0;
+  /** The line the pen follows, for the open note. */
+  let line: Point[] = [];
+
+  /** The ink's duration (DESIGN.md: about 700 ms; 0 under reduced motion), from tokens.css. */
+  const duration = (): number => parseFloat(getComputedStyle(page).getPropertyValue('--dur-ink')) || 0;
+  /** The nib: the margin rule's width, so the line matches the rule it turns beside. */
+  const nibWidth = (): number => parseFloat(getComputedStyle(path).getPropertyValue('--ink-nib')) || 1.5;
+
+  const render = (progress: number) =>
+    path.setAttribute('d', active ? penStroke(line, { width: nibWidth(), seed: `fn-${active}`, progress }) : '');
 
   /**
-   * Draw the line to the open note. `animate` draws it with the pen;
-   * otherwise it's redrawn in place (resize, font load). A redraw while
-   * the pen is still moving only reshapes the path: opening a note
-   * resizes the page, and that redraw must not cut the stroke short.
+   * Draw the line to the open note with the pen (src/lib/pen.ts).
+   * `animate` draws it over the ink's duration; otherwise it's redrawn in
+   * place (resize, font load). A redraw while the pen is still moving only
+   * reshapes the line: opening a note resizes the page, and that redraw
+   * must not cut the stroke short.
    */
   function draw(animate: boolean): void {
-    const d = active && WIDE.matches ? inkPath(active) : '';
-    path.setAttribute('d', d);
-    if (!d) {
+    line = active && WIDE.matches ? inkLine(active) : [];
+    if (!line.length) {
+      cancelAnimationFrame(frame);
       drawing = false;
+      path.setAttribute('d', '');
       return;
     }
-
-    const length = path.getTotalLength();
-    path.style.strokeDasharray = String(length);
     if (!animate && drawing) return;
 
-    path.style.transition = 'none';
-    const motion = animate && !REDUCED_MOTION.matches;
-    path.style.strokeDashoffset = motion ? String(length) : '0';
-    drawing = motion;
-    if (motion) {
-      // Commit the start state, then let the transition draw the line.
-      path.getBoundingClientRect();
-      path.style.transition = 'stroke-dashoffset var(--dur-ink) var(--ease-ink)';
-      path.style.strokeDashoffset = '0';
+    cancelAnimationFrame(frame);
+    const ms = duration();
+    if (!animate || REDUCED_MOTION.matches || ms <= 0) {
+      drawing = false;
+      render(1);
+      return;
     }
+    drawing = true;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      render(easeInk(t));
+      if (t < 1) frame = requestAnimationFrame(step);
+      else drawing = false;
+    };
+    render(0);
+    frame = requestAnimationFrame(step);
   }
 
-  function inkPath(n: number): string {
+  /** The line from the claim to its note: along the line gap, down beside the rule, into the numeral, with rounded corners. */
+  function inkLine(n: number): Point[] {
     const claim = claims.get(n);
     const numeral = notes.get(n)?.querySelector('.note__num');
-    if (!claim || !numeral) return '';
+    if (!claim || !numeral) return [];
     const rects = claim.getClientRects();
     const end = rects[rects.length - 1];
-    if (!end) return '';
+    if (!end) return [];
 
     const origin = ink.getBoundingClientRect();
     const target = numeral.getBoundingClientRect();
@@ -158,16 +178,14 @@ export function initFootnotes(list: HTMLElement): void {
 
     const rise = y2 - y1;
     const r = Math.min(RADIUS, Math.abs(rise) / 2, Math.max(0, turn - x1));
-    if (r < 1) return `M${x1},${y1} H${turn} V${y2} H${x2}`;
+    if (r < 1) return [[x1, y1], [turn, y1], [turn, y2], [x2, y2]];
     const dir = Math.sign(rise);
     return [
-      `M${x1},${y1}`,
-      `H${turn - r}`,
-      `Q${turn},${y1} ${turn},${y1 + dir * r}`,
-      `V${y2 - dir * r}`,
-      `Q${turn},${y2} ${turn + r},${y2}`,
-      `H${x2}`,
-    ].join(' ');
+      [x1, y1],
+      ...quad([turn - r, y1], [turn, y1], [turn, y1 + dir * r]),
+      ...quad([turn, y2 - dir * r], [turn, y2], [turn + r, y2]),
+      [x2, y2],
+    ];
   }
 
   for (const [n, marker] of markers) marker.addEventListener('click', () => open(n, { focus: true }));
