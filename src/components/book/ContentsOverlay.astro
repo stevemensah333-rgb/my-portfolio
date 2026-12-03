@@ -1,9 +1,9 @@
 ---
 /**
  * The contents as an overlay (Stage 7 item 7): the book title in any
- * running head opens it. One level only: each part of the book, with its
- * scene as a thumbnail, its mark (chapters), its title, one line and its
- * page number. The list is the same one /contents/ shows (src/lib/contents.ts).
+ * running head opens it. One level only: each part of the book, with a
+ * swatch of the desk it rests on as its thumbnail, its mark (chapters),
+ * its title, one line and its page number. The list is the same one /contents/ shows (src/lib/contents.ts).
  *
  * Progressive enhancement: without JavaScript (or without <dialog>), the
  * book title is an ordinary link to /contents/ and this stays closed. A
@@ -14,12 +14,9 @@
  * title that opened it. It opens and closes at once; it isn't one of the
  * three motion primitives, so it doesn't move.
  *
- * Thumbnails share one crop ratio (--thumb-ratio) and are cut from the
- * graded scenes themselves, so they carry the scenes' treatment; parts
- * with no scene show the plain desk. They load only when the overlay first
- * opens (lazy images in a closed dialog aren't fetched).
+ * Every page rests on the same desk, so every thumbnail is the same
+ * swatch of it, at one ratio (--thumb-ratio). It's CSS: nothing to load.
  */
-import { Image } from 'astro:assets';
 import Emblem from './Emblem.astro';
 import { contents } from '../../lib/contents';
 
@@ -49,20 +46,7 @@ const entries = await contents();
               href={entry.href}
               aria-current={entry.href === current ? 'page' : undefined}
             >
-              {'image' in entry.setting ? (
-                <Image
-                  class="contents-overlay__thumb"
-                  src={entry.setting.image}
-                  alt=""
-                  widths={[176]}
-                  sizes="88px"
-                  loading="lazy"
-                  decoding="async"
-                  style={`object-position: ${entry.setting.focus}`}
-                />
-              ) : (
-                <span class="contents-overlay__thumb contents-overlay__thumb--desk" aria-hidden="true" />
-              )}
+              <span class="contents-overlay__thumb" aria-hidden="true" />
               <span class="contents-overlay__text">
                 <span class="contents-overlay__kicker t-label">
                   {entry.mark && <Emblem mark={entry.mark} />}
@@ -198,11 +182,6 @@ const entries = await contents();
     width: var(--thumb-width);
     height: auto;
     aspect-ratio: var(--thumb-ratio);
-    object-fit: cover;
-    background: var(--scene-floor);
-  }
-
-  .contents-overlay__thumb--desk {
     background:
       var(--desk-weave) 0 0 / 180px 180px,
       radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge));

@@ -5,13 +5,11 @@
  * Chapters come from the `chapters` collection (title, one line, page), so
  * adding a chapter adds its entry. The other page numbers are the ones
  * printed in those pages' running heads; tests/static.test.mjs checks
- * they match. Each entry carries its setting (for the overlay's
- * thumbnail) and, for chapters, its mark.
+ * they match. Chapters also carry their mark.
  */
 import { getCollection } from 'astro:content';
 import { chapterHref, chapterName } from './chapters';
 import { MARKS, type Mark } from './marks';
-import { DESK, SETTINGS, type Setting } from './scenes';
 
 export interface Entry {
   kicker?: string;
@@ -23,8 +21,6 @@ export interface Entry {
   project?: string;
   href: string;
   page: number;
-  /** The scene the page rests in; the plain desk where it has none. */
-  setting: Setting;
   mark?: Mark;
 }
 
@@ -37,7 +33,6 @@ export async function contents(): Promise<Entry[]> {
       line: 'Who I am, in one sentence, with its footnotes open.',
       href: '/#prologue',
       page: 1,
-      setting: DESK,
     },
     ...chapters.map(({ data }) => ({
       kicker: chapterName(data.number),
@@ -47,7 +42,6 @@ export async function contents(): Promise<Entry[]> {
       project: data.project,
       href: chapterHref(data.slug),
       page: data.page,
-      setting: SETTINGS[data.slug] ?? DESK,
       mark: MARKS[data.slug],
     })),
     {
@@ -56,7 +50,6 @@ export async function contents(): Promise<Entry[]> {
       line: 'Write the next line. The editor refuses what the evidence doesn’t support.',
       href: '/#epilogue',
       page: 31,
-      setting: DESK,
     },
     {
       title: 'About the Author',
@@ -64,7 +57,6 @@ export async function contents(): Promise<Entry[]> {
       line: 'Experience, credentials and clubs.',
       href: '/author/',
       page: 33,
-      setting: DESK,
     },
   ];
 }

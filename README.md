@@ -33,7 +33,6 @@ npm run launch-check   # fails while any claim is pending or any cited evidence 
 ```bash
 npm run og                        # redraw the Open Graph cards in public/og/
 npm run screens -- <url> [name]   # full-page screenshots at 1440×900 and 390×844
-npm run scenes                    # regrade the chapter scenes into src/assets/scenes/
 ```
 
 The cover scripts need a server running (`npx astro preview`, default `http://localhost:4321/`; pass another URL as the first argument). `cover:still` and `cover:shots` need a test build (`npm run build:test`); the other two want a production build.

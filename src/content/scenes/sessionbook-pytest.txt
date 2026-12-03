@@ -1,6 +1,0 @@
-collected 2 items                                                                                                      
-
-tests/test_concurrent_booking.py::test_ten_callers_racing_for_one_slot_get_exactly_one_booking PASSED            [ 50%]
-tests/test_concurrent_booking.py::test_unique_constraint_rejects_a_second_booking_that_skips_the_lock PASSED     [100%]
-
-================================================== 2 passed in 0.43s ===================================================

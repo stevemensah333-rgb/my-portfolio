@@ -20,8 +20,6 @@ import '../styles/fonts.css';
 import '../styles/book.css';
 import RunningHead from '../components/book/RunningHead.astro';
 import Ending from '../components/book/Ending.astro';
-import { Image, getImage } from 'astro:assets';
-import type { Setting } from '../lib/scenes';
 import type { Mark } from '../lib/marks';
 import ContentsOverlay from '../components/book/ContentsOverlay.astro';
 import { SITE, DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE } from '../config/site';
@@ -44,11 +42,12 @@ interface Props {
   /** JSON-LD, written into the head as is. */
   structuredData?: Record<string, unknown>;
   /**
-   * The scene a chapter's sheet rests in (Stage 7 item 6, src/lib/scenes.ts).
-   * With one, the page is a sheet of paper in that scene; without, the page
-   * is as before.
+   * The page is a sheet of paper resting on the desk, the cloth surface the
+   * cover lies on (Stage 7 item 6). Every chapter and About the Author set
+   * it, so every reading page sits on one surface. Without it, the page is
+   * as before.
    */
-  setting?: Setting;
+  desk?: boolean;
   /** A chapter's mark, in its running head (Stage 7 item 7). */
   mark?: Mark;
 }
@@ -63,7 +62,7 @@ const {
   ogType = 'website',
   noindex = false,
   structuredData,
-  setting,
+  desk = false,
   mark,
 } = Astro.props;
 
@@ -71,17 +70,13 @@ const {
 // evidence is still needed (AGENTS.md §5). A no-op outside launch builds.
 await assertLaunchReady();
 
-// On wide screens the scene is the page's root background (book.css), painted with the
-// first frame; this is the same file the phone band uses, so it downloads once.
-const sceneImage = setting && 'image' in setting ? await getImage({ src: setting.image, width: setting.image.width, format: 'webp' }) : undefined;
-const htmlStyle = setting && 'image' in setting && sceneImage ? `--scene-url: url(${sceneImage.src}); --scene-focus: ${setting.focus}` : undefined;
 const path = Astro.url.pathname === '/' ? '/' : `${Astro.url.pathname.replace(/\/+$/, '')}/`;
 const canonicalURL = new URL(path, Astro.site);
 const socialImageURL = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" class:list={[{ 'has-scene': Boolean(htmlStyle), 'has-desk': Boolean(setting && 'desk' in setting) }]} style={htmlStyle}>
+<html lang="en" class:list={[{ 'has-desk': desk }]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -114,30 +109,12 @@ const socialImageURL = new URL(image, Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the text</a>
-    {
-      setting && (
-        <div class:list={['setting', { 'setting--desk': 'desk' in setting }]} aria-hidden="true">
-          {'image' in setting && (
-            /* Decoration only: the same evidence is in the chapter itself, with its alt text. */
-            <Image
-              class="setting__scene"
-              src={setting.image}
-              alt=""
-              widths={[480, 768, setting.image.width]}
-              sizes="100vw"
-              loading="eager"
-              fetchpriority="low"
-              decoding="async"
-              style={`--scene-focus: ${setting.focus}; --scene-band-focus: ${setting.band}`}
-            />
-          )}
-        </div>
-      )
-    }
+    {/* Phones: a band of the desk above the sheet (book.css). Wide screens paint the desk as the page's background. */}
+    {desk && <div class="setting" aria-hidden="true" />}
     <main id="main" tabindex="-1">
       {
         section ? (
-          <div class:list={['page', { sheet: setting }]}>
+          <div class:list={['page', { sheet: desk }]}>
             <RunningHead section={section} page={page} mark={mark} />
             <slot />
           </div>

@@ -47,11 +47,10 @@
      and without JavaScript, the paper is plain. */
   --c-paper-grain-l: url("/textures/paper-grain-light.svg");
   --c-paper-grain-d: url("/textures/paper-grain-dark.svg");
-  /* Chapter settings (Stage 7 item 6). The scene is the same in both
-     schemes: its darkest tone, the ink, is what it fades to beside the
-     sheet. The sheet's edge is a hairline in dark mode only, where dark
-     paper (one step above that ink) would otherwise melt into the scene. */
-  --c-scene-floor: #121212;
+  /* The sheet on the desk (Stage 7 item 6). The sheet's edge is a hairline
+     in dark mode only, where dark paper would otherwise melt into the dark
+     desk. The turn's shade is the ink the page turn darkens toward. */
+  --c-turn-shade: #121212;
   --c-sheet-edge-l: transparent;
   --c-sheet-edge-d: #34322e;
   --c-sheet-shadow-l: rgb(0 0 0 / 0.55);
@@ -96,7 +95,7 @@
   --desk-edge: var(--c-desk-edge-l);
   --desk-weave: var(--c-desk-weave-l);
   --paper-grain: none;
-  --scene-floor: var(--c-scene-floor);
+  --turn-shade: var(--c-turn-shade);
   --sheet-edge: var(--c-sheet-edge-l);
   --sheet-shadow-colour: var(--c-sheet-shadow-l);
   --overlay-backdrop: var(--c-overlay-backdrop);
@@ -167,16 +166,16 @@
   --page-block: clamp(2.5rem, 6vw, 6rem); /* 40→96 px above and below a page */
   --page-inline: max(5vw, 1rem); /* side margins, never under 16 px */
   --page-max: 82.5rem; /* 1320 px */
-  /* A chapter's sheet in its setting (Stage 7 item 6). */
-  --sheet-max: 65rem; /* 1040 px: about 200 px of scene each side at 1440 */
-  --sheet-margin-min: 2.5rem; /* scene shown each side, at least, on wide screens */
-  --sheet-gap: 3.5rem; /* scene above and below the sheet */
+  /* The sheet on the desk (Stage 7 item 6). */
+  --sheet-max: 65rem; /* 1040 px: about 200 px of desk each side at 1440 */
+  --sheet-margin-min: 2.5rem; /* desk shown each side, at least, on wide screens */
+  --sheet-gap: 3.5rem; /* desk above and below the sheet */
   --sheet-inline: 3.25rem; /* text inset inside the sheet */
-  --scene-fade: 3.125rem; /* the scene fades to its floor over this, beside the sheet */
-  --scene-band: 7.5rem; /* the scene above the sheet on phones (120 px) */
+  --desk-fade: 3.125rem; /* the desk fades to its edge colour over this, beside the sheet */
+  --desk-band: 7.5rem; /* the desk above the sheet on phones (120 px) */
   /* Chapter marks and the contents overlay (Stage 7 item 7). */
   --emblem-size: 1.125rem; /* 18 px: every chapter's mark, everywhere */
-  --thumb-ratio: 3 / 2; /* every scene thumbnail in the contents */
+  --thumb-ratio: 3 / 2; /* every desk thumbnail in the contents */
   --thumb-width: 5.5rem; /* 88 px */
   /* The page turn (Stage 7 item 5). */
   --turn-grip: 6rem; /* the page's bottom-right corner the pointer can take hold of (96 px) */
