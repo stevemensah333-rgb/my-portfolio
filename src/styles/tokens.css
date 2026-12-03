@@ -178,6 +178,8 @@
   --emblem-size: 1.125rem; /* 18 px: every chapter's mark, everywhere */
   --thumb-ratio: 3 / 2; /* every scene thumbnail in the contents */
   --thumb-width: 5.5rem; /* 88 px */
+  /* The page turn (Stage 7 item 5). */
+  --turn-grip: 6rem; /* the page's bottom-right corner the pointer can take hold of (96 px) */
   --head-gap: clamp(1.75rem, 5vw, 4rem); /* running head to content, 28→64 px */
   --gutter: clamp(2rem, 6vw, 6rem); /* text column to margin, 32→96 px */
   --margin-pad: 1.75rem; /* inside the red rule, 28 px */
