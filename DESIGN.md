@@ -115,12 +115,13 @@ Banned: leverage, robust, seamless, elevate, delve, unlock, empower, journey, pa
 
 Decided (Stephen, 2026-12-03):
 - **Order:** 1 → 2 → 3 → 6 → 7 → 4 → 5. Paper (3) comes right before the sheet (6) so it's built once; the page turn (5) comes last because it curls the item 6 sheet.
-- **SessionBook's scene** is the real `pytest -v` output of the concurrency test (two passed, 0.47 s), typeset exactly as a real run printed it, as a dark terminal-lit backdrop. The recording can replace or join it once it exists.
+- **SessionBook's scene** is the real `pytest -v` output of the concurrency test, as a dark terminal-lit backdrop: a contiguous, unedited excerpt of one run (2026-12-03), from `collected 2 items` to its summary line, kept in `src/content/scenes/sessionbook-pytest.txt`. The header lines with local paths are left out. Under the shared blur it reads as a terminal, not as text; the readable evidence is the linked test file (and the recording, once it exists, which can replace or join it).
 - **Light direction:** a scene photo may be flipped horizontally to match the cover's lamp. If its light still disagrees, say so; don't fake it.
 - **The rig photo's wide-screen crop** is shown to Stephen before the rest of item 6 is built.
 - **The book title** stays a link to `/contents/`; with JavaScript it opens the overlay instead.
 - **About the Author** uses the same sheet on the plain desk surface from item 2, with no evidence scene: the book's base setting, not a project.
 - **The sheet (item 6, Chapter One, 2026-12-03):** 1040 px wide on wide screens, about 200 px of scene each side; inside it the page is laid out as on a 1040 px screen. On phones the scene is a 120 px band at the top of the chapter, not sticky, so the clamp is identifiable. Dark mode: same scene, and the sheet gets a hairline edge; if the edge still disappears, the dark sheet is lifted one step above the scene's darkest tone.
+- **Scene loudness (item 6):** the shared treatment caps every scene's mean brightness at 45 of 255 (`TREATMENT.loudness` in `scripts/make-scenes.mjs`), so no scene draws the eye more than another while Apeiron's clamp stays identifiable. The quietest scene, SessionBook's terminal (about 26), is never raised. Matching everything to the quietest scene would mean a cap of about 30.
 
 Consistency for items 6 and 7:
 - **Identical on every chapter:** the sheet (size, position, edges, shadow, texture), the type and its sizes, the running head and page number, the margin and its red rule, the footnote system, the Author's Note box, the palette and the three motion primitives. Nothing about the sheet varies by chapter.

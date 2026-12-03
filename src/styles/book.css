@@ -214,6 +214,18 @@ button {
   mask-image: linear-gradient(transparent calc(var(--sheet-gap) - var(--scene-fade)), var(--scene-floor) var(--sheet-gap)); /* only its alpha counts */
 }
 
+/* About the Author: no evidence scene; the sheet rests on the cover's
+   plain desk (item 2), with the same fade beside the sheet. */
+.setting--desk {
+  background:
+    var(--desk-weave) 0 0 / 180px 180px,
+    radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge));
+}
+
+.setting--desk::after {
+  --scene-floor: var(--desk-edge);
+}
+
 .sheet {
   /* Inside the sheet the page is laid out as on a screen as wide as the
      sheet: the viewport-based sizes in tokens.css are measured against
