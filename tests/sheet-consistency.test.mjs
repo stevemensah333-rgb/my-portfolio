@@ -78,6 +78,8 @@ after(async () => {
 async function read(page, path, pieces) {
   await page.goto(base + path, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
+  // The paper's grain lands after the first paint: compare pages once it has.
+  await page.waitForFunction(() => document.documentElement.classList.contains('grain'));
   return page.evaluate((pieces) => {
     const styles = {};
     for (const [selector, props] of Object.entries(pieces)) {
