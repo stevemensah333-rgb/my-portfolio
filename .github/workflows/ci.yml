@@ -25,4 +25,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      # A browser for tests/sheet-consistency.test.mjs (computed styles); it skips without one.
+      - run: npx playwright install --with-deps chromium
       - run: npm test

@@ -18,6 +18,7 @@
  */
 import { getEntries, getEntry } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
+import { DESK } from '../../lib/scenes';
 import Spread from '../../components/book/Spread.astro';
 import Evidence from '../../components/book/Evidence.astro';
 import { experience } from '../../lib/experience';
@@ -85,6 +86,7 @@ if (!resume) throw new Error('/author/: no résumé in the evidence inventory');
   image="/og/author.png"
   imageAlt="About the Author, from A Reliable Narrator by Stephen Mensah."
   ogType="profile"
+  setting={DESK}
 >
   <Spread marginLabel="Résumé">
     <h1 class="t-title">About the Author</h1>
