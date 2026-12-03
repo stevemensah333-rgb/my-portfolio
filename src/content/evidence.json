@@ -137,9 +137,9 @@
   {
     "id": "sessionbook-concurrency-test",
     "type": "video",
-    "label": "A recording of the concurrency test passing",
-    "status": "needed",
-    "need": "Recording needed: the test exists (merged at 550c8bd); a 20–30 s terminal clip of it passing."
+    "label": "A terminal recording (GIF) of the concurrency test passing at 550c8bd against PostgreSQL: 2 passed in 0.43 s",
+    "status": "available",
+    "href": "/evidence/sessionbook-concurrency-test.gif"
   },
   {
     "id": "sessionbook-spoken",

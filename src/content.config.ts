@@ -147,7 +147,8 @@ const noteBlock = z.discriminatedUnion('type', [
  *   demo      — an interactive piece: the clamp rig (ClampRig.astro)
  *   evidence  — an evidence item; a labelled placeholder while "needed"
  *   image     — a real image, served through astro:assets, with the
- *               evidence item it belongs to
+ *               evidence item it belongs to; `href` makes it link
+ *               somewhere other than its full-size file (a recording)
  *
  * Every piece has a caption; the template numbers them "Fig. 1.1" …
  */
@@ -161,6 +162,11 @@ const figureBlock = (image: SchemaContext['image']) =>
       alt: z.string().min(1),
       caption: z.string().min(1),
       evidence: reference('evidence'),
+      /**
+       * Where the image links. Defaults to its own full-size file; a still
+       * from a recording links to the recording instead.
+       */
+      href: z.string().optional(),
     }),
   ]);
 
