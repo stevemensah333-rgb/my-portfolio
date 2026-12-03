@@ -89,6 +89,11 @@ test('a supported claim links to its footnote, chapter or evidence', () => {
   }
 });
 
+test('the hackathon verdict links straight to the certificate, not a footnote that says "team of four"', () => {
+  const result = verdictOf('Stephen placed 2nd at a hackathon.');
+  if (result.verdict === 'supported') assert.deepEqual(result.link, { href: evidenceById.get('xanix-certificate').href, text: 'See the evidence' });
+});
+
 test('a corrected verdict carries its correction', () => {
   const result = verdictOf('Stephen built the ESP32 hardware himself.');
   assert.equal(result.correction, claimById.get('correct-hardware').correction);

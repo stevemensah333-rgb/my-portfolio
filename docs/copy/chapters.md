@@ -10,7 +10,7 @@ Footnote markers are written as `[fn X.Y → target]`. Each becomes a numbered f
 - **title:** Unavailable, not zero.
 - **oneLine:** An energy monitor whose software never shows a reading it didn't take.
 
-The Xanix hackathon ran for seven weeks under one theme: power without certainty. Four of us took one idea to it: clamp a current sensor around a home's live wire and show where the electricity goes. The team wired an SCT-013 clamp through an ADS1115 converter into an ESP32. My part was everything after a reading leaves the board. [fn 1.1 → Xanix certificate; team of four]
+The Xanix hackathon ran for seven weeks under one theme: power without certainty. Four of us took one idea to it: clamp a current sensor around a home's live wire and show where the electricity goes. The team wired an SCT-013 clamp through an ADS1115 converter into an ESP32. My part was everything after a reading leaves the board. [fn 1.1 → team of four: team record `needed`]
 
 I wrote the base the hardware reports to: an authenticated local API that takes timestamped readings in, a SQLite store that keeps them, and the dashboard that shows them. A simulator sends readings through the same ingestion contract as the hardware, so the software could be built and tested before every wire was in place. [fn 1.2 → `github.com/stevemensah333-rgb/current`: server, simulator, tests]
 
@@ -18,7 +18,7 @@ The contract is strict about meaning. Current is current, not watts. The core ne
 
 The rule I cared about most was small. When a channel goes quiet for at least 15 seconds (longer for sensors that report slowly), the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. Silence only means we don't know. [fn 1.4 → the staleness check in the `current` source; verify the 15 s value and link the exact lines] Try it in the figure: drag the clamp off the wire.
 
-We placed second. [fn 1.5 → Xanix certificate]
+We placed second of 16 teams, with a GH₵10,000 team award. [fn 1.5 → Xanix certificate]
 
 **Author's note:** The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. Appliance recognition is designed in the project notes but not implemented. The figure on this page uses simulated readings.
 
@@ -52,13 +52,13 @@ Input transcribed from speech, like a phone number, is validated loosely on purp
 - **title:** No source, no bullet.
 - **oneLine:** A career platform whose AI assistant has to cite evidence for every CV bullet, and an honest account of why it didn't last.
 
-Syncareer was a career platform for African students: a saved opportunity, the tailored CV and the interview prep in one application. I built the product and its application layer with AI-assisted development tools, and pitched it to Ashesi for a GH₵5,000 seed grant, which it won. [fn 3.1 → syncareer.me and `github.com/stevemensah333-rgb/syncareer`] [fn 3.2 → seed grant evidence: `needed`]
+Syncareer was a career platform for African students: a saved opportunity, the tailored CV and the interview prep in one application. I built the product and its application layer with AI-assisted development tools, and pitched it for a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship, which it won. [fn 3.1 → syncareer.me and `github.com/stevemensah333-rgb/syncareer`] [fn 3.2 → the grant's confirmation letter, signature covered]
 
 Its CV assistant had a problem I didn't see at first. It was given a bullet and nothing else, so it wrote fluent, confident lines that read like evidence and traced back to nothing. The model wasn't the bug. The contract was.
 
 So I rebuilt the request and the response. The assistant now receives an allowlisted set of context items, each with an id and its source: the job's requirements and the student's real evidence. Its answer is a proposal, not an edit. The server parses it, checks that it cites at least one requirement and one piece of evidence it was actually given, and refuses anything that doesn't. Nothing is applied automatically. The student decides. [fn 3.3 → the validation code in the `syncareer` repo; verify and link the exact lines]
 
-It didn't last. More than 80 students signed up, and almost none came back. Looking back, the product wasn't the main problem. I never marketed it, so students arrived once and had no reason to return. And the career space is crowded with startups chasing the same students. The site is still up, but I've paused the project.
+It didn't last. More than 80 people signed up [fn 3.4 → the user list, cropped to its count], and almost none came back. Looking back, the product wasn't the main problem. I never marketed it, so students arrived once and had no reason to return. And the career space is crowded with startups chasing the same students. The site is still up, but I've paused the project.
 
 **Author's note:** The citation contract is in the source but was never redeployed to the live site, and the live assistant's accuracy was never measured.
 

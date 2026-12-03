@@ -102,7 +102,15 @@
       },
       {
         "type": "aside",
-        "text": "Ashesi seed grant, GH₵5,000 · 80+ sign-ups · it stalled, and Chapter Three says why."
+        "text": "A US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship · more than 80 sign-ups · it stalled, and Chapter Three says why."
+      },
+      {
+        "type": "evidence",
+        "evidence": "syncareer-grant"
+      },
+      {
+        "type": "evidence",
+        "evidence": "syncareer-signups"
       }
     ]
   }

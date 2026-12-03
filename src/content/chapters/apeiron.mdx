@@ -6,22 +6,24 @@ project: Apeiron
 oneLine: 'An energy monitor whose software never shows a reading it didn’t take.'
 page: 7
 claim: apeiron
-evidence: [xanix-certificate, apeiron-repo, apeiron-api, apeiron-store, apeiron-simulator, apeiron-tests, apeiron-hardware-contract, apeiron-real-power, apeiron-va-estimate, apeiron-estimated-label, apeiron-staleness, apeiron-rig-photos]
+evidence: [xanix-certificate, apeiron-team-record, apeiron-repo, apeiron-api, apeiron-store, apeiron-simulator, apeiron-tests, apeiron-hardware-contract, apeiron-real-power, apeiron-va-estimate, apeiron-estimated-label, apeiron-staleness, apeiron-rig-photos]
 authorsNote: 'The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. Appliance recognition is designed in the project notes but not implemented. The figure on this page uses simulated readings.'
 figure:
   - type: demo
     demo: rig
     caption: 'The clamp rig, with simulated readings.'
-  - type: evidence
-    evidence: apeiron-rig-photos
+  - type: image
+    src: ../../assets/apeiron/rig.jpg
+    alt: 'The Apeiron rig on a breadboard: an ESP32 board and an ADS1115 converter joined by jumper leads, with the blue split-core current clamp beside them.'
     caption: 'The real wired rig.'
+    evidence: apeiron-rig-photos
 footnotes:
   - n: 1
     blocks:
-      - type: evidence
-        evidence: xanix-certificate
       - type: aside
         text: 'Team of four · my part: the software'
+      - type: evidence
+        evidence: apeiron-team-record
   - n: 2
     blocks:
       - { type: evidence, evidence: apeiron-repo }
@@ -51,4 +53,4 @@ The contract is strict about meaning. Current is current, not watts. The core ne
 
 The rule I cared about most was small. When a channel goes quiet for at least 15 seconds (longer for sensors that report slowly), the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. <Fn n={4}>Silence only means we don't know.</Fn> Try it in the figure: drag the clamp off the wire.
 
-<Fn n={5}>We placed second.</Fn>
+<Fn n={5}>We placed second of 16 teams, with a GH₵10,000 team award.</Fn>
