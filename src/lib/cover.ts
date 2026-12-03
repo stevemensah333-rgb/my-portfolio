@@ -51,6 +51,19 @@ export function overlays(p: number): { caption: number; hint: number; paper: num
   };
 }
 
+/**
+ * The paper's opacity, from the eased camera progress `p` and the scroll's
+ * own progress `target`. The camera eases behind the scroll; the paper
+ * must not. If it followed `p` alone, a fast fling would carry the stage
+ * off screen with the paper half faded, and the half-finished dive (a
+ * blurred strip of page text) would show when the reader scrolled back.
+ * Following whichever is further along, the paper is opaque by the time
+ * the scroll reaches the end of the runway, however fast the reader went.
+ */
+export function handoff(p: number, target: number): number {
+  return overlays(Math.max(p, target)).paper;
+}
+
 /** Book size in scene units: width, height, thickness, board. */
 export const BOOK = { W: 2.6, H: 3.7, T: 0.34, C: 0.035 } as const;
 /** Camera distance when closed and when inside the page. */

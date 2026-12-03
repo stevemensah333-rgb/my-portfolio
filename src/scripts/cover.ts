@@ -24,7 +24,7 @@
  * changed (scroll, pointer, size); the loop stops when progress settles.
  * Everything WebGL is disposed on fallback and when the page is unloaded.
  */
-import { follow, framing, overlays, pixelRatio, pose, scrollProgress, type Framing } from '../lib/cover';
+import { follow, framing, handoff, overlays, pixelRatio, pose, scrollProgress, type Framing } from '../lib/cover';
 import type { CoverScene } from './cover-scene';
 
 declare global {
@@ -158,13 +158,18 @@ async function start(root: HTMLElement): Promise<void> {
     last = now;
     p = follow(p, target, dt);
     scene.render(pose(p, frame, mx, my));
-    const o = overlays(p);
-    if (caption) caption.style.opacity = String(o.caption);
-    if (hint) hint.style.opacity = String(o.hint);
-    paper.style.opacity = String(o.paper);
+    paint();
     if (p !== target && visible) raf = requestAnimationFrame(draw);
     else last = 0;
   };
+
+  /** The HTML over the scene: caption and link follow the camera; the paper follows the scroll (see handoff). */
+  function paint() {
+    const o = overlays(p);
+    if (caption) caption.style.opacity = String(o.caption);
+    if (hint) hint.style.opacity = String(o.hint);
+    paper.style.opacity = String(handoff(p, target));
+  }
 
   function wake() {
     if (alive && visible && !raf) raf = requestAnimationFrame(draw);
@@ -211,6 +216,13 @@ async function start(root: HTMLElement): Promise<void> {
   const seen = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) wake();
+    else {
+      // Off screen, the loop stops. Finish the move now, so the stage
+      // comes back where the scroll left it, not part-way through the dive.
+      readScroll();
+      p = target;
+      paint();
+    }
   });
 
   const teardown = () => {

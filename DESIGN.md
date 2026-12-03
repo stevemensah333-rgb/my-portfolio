@@ -39,6 +39,7 @@ These values are taken from the prototype. `src/styles/tokens.css` is their only
 | `--step-mail` | the email address | Schibsted 600 | `clamp(1.5rem, 4vw, 3rem)` (24→48 px) | — |
 | `--step-ui-lg` / `--step-ui` / `--step-ui-sm` | links, buttons | Schibsted 500/600 | 17 / 15 / 14 px | — |
 | `--step-stamp` | verdict stamps | JetBrains Mono 500 | 1.125rem (18 px) | — |
+| `--step-fn` | footnote markers, one size in every paragraph, set right against the claim | Literata 500 | 0.875rem (14 px) | 1 |
 | `--step-mono` / `--step-mono-sm` | running head, labels, readouts / chips | JetBrains Mono 400/500 | 13 / 12 px | 1.5 |
 
 **Measures.**
