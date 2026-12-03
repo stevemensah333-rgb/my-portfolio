@@ -126,11 +126,18 @@
     "status": "available"
   },
   {
+    "id": "sessionbook-concurrency-test-code",
+    "type": "file",
+    "label": "tests/test_concurrent_booking.py: ten callers race for one slot against PostgreSQL; exactly one is booked, nine get “slot taken”",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/550c8bd209e55e4929b207257c1f43a13e8c0b20/tests/test_concurrent_booking.py#L25-L91",
+    "status": "available"
+  },
+  {
     "id": "sessionbook-concurrency-test",
     "type": "video",
-    "label": "The concurrency test, and a recording of it passing",
+    "label": "A recording of the concurrency test passing",
     "status": "needed",
-    "need": "Test and recording needed: no concurrency test exists yet (tests/test_booking.py is empty at 1264d9e)."
+    "need": "Recording needed: the test exists (merged at 550c8bd); a 20–30 s terminal clip of it passing."
   },
   {
     "id": "sessionbook-spoken",
@@ -142,16 +149,16 @@
   {
     "id": "sessionbook-alembic",
     "type": "file",
-    "label": "Alembic migrations",
-    "status": "needed",
-    "need": "Migrations needed: no Alembic migration versions are committed yet (tables come from create_all at 1264d9e)."
+    "label": "alembic/versions/4536a8269130_initial_schema.py: the initial migration; the app no longer creates tables at startup",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/550c8bd209e55e4929b207257c1f43a13e8c0b20/alembic/versions/4536a8269130_initial_schema.py",
+    "status": "available"
   },
   {
     "id": "sessionbook-phone-validation",
     "type": "file",
-    "label": "Loose phone-number validation",
-    "status": "needed",
-    "need": "Code needed: at 1264d9e a phone number with dashes or brackets is rejected (app/services/booking_service.py, lines 57–60)."
+    "label": "app/routers/tools.py, lines 52–58: a phone number that doesn’t parse gets a spoken reprompt, not an error",
+    "href": "https://github.com/stevemensah333-rgb/sessionbook/blob/550c8bd209e55e4929b207257c1f43a13e8c0b20/app/routers/tools.py#L52-L58",
+    "status": "available"
   },
   {
     "id": "sessionbook-call",

@@ -56,7 +56,7 @@ Every claim needs evidence a stranger can check in one click: a live product, a 
 | Claim | Evidence | Status |
 |---|---|---|
 | Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix hackathon 2nd place, team of 4 · Stephen: software | Repo checked (Stage 3). Need: rig photos, 30–60 s clip, ESP32 sketch in repo, certificate; copy vs code on 230 V to resolve |
-| SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) | Lock and UNIQUE checked (Stage 3). Need: a concurrency test and its recording, one recorded call |
+| SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) | Lock and UNIQUE checked (Stage 3). Concurrency test, migrations and phone reprompt merged (`550c8bd`). Need: the test's recording, one recorded call |
 | Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, GH₵5,000 Ashesi seed grant, 80+ sign-ups, no sustained use | Citation gate checked (Stage 3). Need: grant evidence, sign-up count |
 | AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Experience only |
 | Koranco Farms (Ashesi Innovation Lab) | Résumé · named with permission | Screenshots pending the client's written OK; possible Chapter Four after launch |
