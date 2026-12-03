@@ -1,0 +1,132 @@
+---
+/**
+ * /contents/ — the book's table of contents, linked from the book title
+ * in every running head.
+ *
+ *   Prologue · Chapters One to Three · Epilogue · About the Author
+ *
+ * Entries are in page order, as in print, from src/lib/contents.ts: the
+ * same list the contents overlay (Stage 7 item 7) shows.
+ */
+import BookLayout from '../../layouts/BookLayout.astro';
+import { contents } from '../../lib/contents';
+
+const entries = await contents();
+---
+
+<BookLayout
+  title="Contents — A Reliable Narrator, by Stephen Mensah"
+  description="The contents of A Reliable Narrator: a prologue, three chapters on three projects, an epilogue and About the Author."
+  section="Contents"
+  page="v"
+>
+  <h1 class="t-title">Contents</h1>
+  <ol class="toc">
+    {
+      entries.map((entry) => (
+        <li class="toc__entry">
+          <a class="toc__link" href={entry.href}>
+            {entry.kicker && <span class="toc__kicker t-label">{entry.kicker}</span>}
+            <span class="toc__line">
+              <span class="toc__clip">
+                <span class="toc__title">
+                  {entry.title}
+                  <span class="toc__leader" aria-hidden="true" />
+                </span>
+              </span>
+              <span class="toc__page">
+                <span class="sr-only">page </span>
+                {entry.page}
+              </span>
+            </span>
+          </a>
+          <p class="toc__summary t-small">{entry.summary}</p>
+        </li>
+      ))
+    }
+  </ol>
+</BookLayout>
+
+<style>
+  .toc {
+    max-width: var(--measure);
+    margin: var(--space-xl) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc__entry + .toc__entry {
+    margin-top: var(--space-l);
+  }
+
+  .toc__link {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--target);
+    justify-content: flex-end;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .toc__kicker {
+    color: var(--red);
+  }
+
+  /* The dotted leader runs from the end of the title's last line to the
+     page number, as in print, however the title wraps: it's an inline
+     rule on the title, clipped by a block that stops just short of the
+     number. Nothing is painted over it, so the paper's grain runs
+     unbroken behind the number. */
+  .toc__line {
+    --toc-page-w: calc(var(--step-mono) * 1.6); /* two digits of the mono face */
+    position: relative;
+    display: block;
+  }
+
+  .toc__clip {
+    display: block;
+    overflow: hidden;
+    margin-right: calc(var(--toc-page-w) + var(--space-2xs));
+  }
+
+  .toc__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: var(--weight-display);
+    font-size: var(--step-lede);
+    line-height: 1.15;
+  }
+
+  .toc__leader {
+    display: inline-block;
+    width: 100vw;
+    margin-right: -100vw;
+    margin-left: var(--space-2xs);
+    border-bottom: var(--rule-hair) dotted var(--muted);
+    vertical-align: 0.2em;
+  }
+
+  .toc__page {
+    position: absolute;
+    right: 0;
+    bottom: 0.45em;
+    min-width: var(--toc-page-w);
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: var(--step-mono);
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .toc__link:hover .toc__title,
+  .toc__link:focus-visible .toc__title {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+
+  .toc__summary {
+    margin: var(--space-3xs) 0 0;
+  }
+</style>

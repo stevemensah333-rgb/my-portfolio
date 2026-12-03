@@ -1,54 +1,142 @@
-# DESIGN.md — the bench
+# DESIGN.md — the book
 
-The site is a bench: a surface with objects on it. Somebody picks a thing up, looks at it close, puts it back. That is the whole conceit, and it is the test every change has to pass.
+The site is a printed book that you can check. Every design decision has to pass one test: **does this feel like a carefully made book whose claims hold up?** Reference: `docs/reference/prototype.html`.
 
-Three rules follow.
+## Locked (do not change without Stephen's approval)
 
-**1. Objects have weight.** A frame overlaps another frame instead of tiling beside it. It casts a shadow. It sits at a slight angle. It lifts when it is picked up. Flat, evenly spaced boxes are what the bench is not.
+- **Palette:** ink `#121212`, paper `#F3F2EE`, editor's red `#E0301E` (`#CC2A18` on paper for contrast; changed from `#D42C1A` on 2026-12-02 because that measured 4.49:1, just under WCAG AA, and `#CC2A18` measures 4.79:1. The difference isn't visible to the eye). Dark mode: paper `#191816`, ink `#ECE9E1`, red `#FF5A43`. Green `#1F7A3A` / `#4FD27A` only for "supported" and live sensor state.
+- **Type:** Bodoni Moda (display, italic 900), Literata (reading text), JetBrains Mono (data, readouts, running heads), Schibsted Grotesk (buttons and UI labels).
+- **Structure:** cover → prologue → chapters → epilogue → ending.
+- **The three core moments:** the book opening, the clamp coming off the wire, the editor refusing a claim.
 
-**2. One gesture opens things.** Pick up, then expand. The same lift appears on the hero artifacts, the archive rows and the next-project links, and the same transition carries a frame into its case study. A second gesture is a second idea; there isn't room.
+## Page anatomy
 
-**3. Regions are places, not sections.** Paper is where you read. The dark region is the machine, and only the Lab lives there. A page that is half instrument and half document is a page that doesn't know what it is.
+- **Running head** at the top of every reading page: book title left, section centre, page number right, in JetBrains Mono, muted, over a hairline rule.
+- **Two columns** on wide screens: text left (about 60 characters a line), margin right behind a 1.5 px red rule. Margin notes open there.
+- Below 900 px the margin moves under the text and the ink line is hidden.
+- Chapter titles in Bodoni italic 900, set large. Body text 17–20 px Literata.
+
+## Type scale, spacing and supporting colours
+
+These values are taken from the prototype. `src/styles/tokens.css` is their only home in code; change both together. Sizes are in rem, so the text follows the reader's font size and zoom. px values are given for reference.
+
+**Fonts (self-hosted).**
+- Bodoni Moda: one variable italic file (weight 400–900, optical size 6–96). Every display use is italic 900, footnote numerals included.
+- Literata: 400, 400 italic, 500.
+- JetBrains Mono: 400, 500.
+- Schibsted Grotesk: 500, 600.
+- Only the Bodoni italic and Literata 400 are preloaded.
+
+| Token | Use | Font | Size | Line height |
+|---|---|---|---|---|
+| `--step-title` | chapter and section titles | Bodoni italic 900 | `clamp(2.75rem, 7vw, 6.5rem)` (44→104 px) | 1 |
+| `--step-cover` | name on the cover | Bodoni italic 900 | `clamp(1.875rem, 4vw, 3rem)` (30→48 px) | 1.05 |
+| `--step-numeral` | margin-note numeral | Bodoni italic 900 | 4rem (64 px) | 0.8 |
+| `--step-lede` | the hero line | Literata 400 | `clamp(1.625rem, 3vw, 2.625rem)` (26→42 px) | 1.32 |
+| `--step-line` | the Epilogue's sentence | Literata 400 italic | `clamp(1.5rem, 3.4vw, 2.75rem)` (24→44 px) | 1.3 |
+| `--step-body-lg` | ending paragraph | Literata 400 italic | 1.25rem (20 px) | 1.6 |
+| `--step-body` | body text | Literata 400 | 1.0625rem (17 px) | 1.6 |
+| `--step-mail` | the email address | Schibsted 600 | `clamp(1.5rem, 4vw, 3rem)` (24→48 px) | — |
+| `--step-ui-lg` / `--step-ui` / `--step-ui-sm` | links, buttons | Schibsted 500/600 | 17 / 15 / 14 px | — |
+| `--step-stamp` | verdict stamps | JetBrains Mono 500 | 1.125rem (18 px) | — |
+| `--step-mono` / `--step-mono-sm` | running head, labels, readouts / chips | JetBrains Mono 400/500 | 13 / 12 px | 1.5 |
+
+**Measures.**
+- Reading column: 60ch.
+- Epilogue explanation: 62ch.
+- Ending paragraph: 52ch.
+
+**Spacing scale:** `--space-3xs` 4, `--space-2xs` 8, `--space-xs` 12, `--space-s` 16, `--space-m` 24, `--space-l` 28, `--space-xl` 36, `--space-2xl` 48 px.
+
+**Page rhythm.**
+- Page block padding: `clamp(2.5rem, 6vw, 6rem)`.
+- Side margins: `max(5vw, 1rem)`.
+- Page max width: 1320 px.
+- Running head to content: `clamp(1.75rem, 5vw, 4rem)`.
+- Text-to-margin gutter: `clamp(2rem, 6vw, 6rem)`.
+- Padding inside the red rule: 28 px.
+- Ending padding: `clamp(3.5rem, 9vw, 8.75rem)`.
+- Columns: 1.35fr text to 1fr margin.
+
+**Lines.** Hairline 1 px, margin rule 1.5 px, stamp border 2.5 px, touch targets at least 44 px.
+
+**Supporting colours** (not locked, light / dark). Two prototype values were darkened to pass WCAG AA (4.5:1) on paper.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| desk | `#E8E6E0` | `#0E0E0D` | behind the cover |
+| desk glow | `#F7F6F2` | `#1E1D1B` | lit centre of the cover's surface |
+| soft | `#4A4843` | `#B9B5AB` | secondary text |
+| muted | `#6B6964` (was `#77756F`, 4.11:1) | `#8C887F` | running heads, captions |
+| rule | `#CFCDC6` | `#34322E` | hairlines |
+| card | `#FFFFFF` | `#22211E` | raised surfaces |
+| red wash | `#FBE7E3` (was `#F7D9D4`; red text on it now 4.51:1) | `#3A1D18` | footnote hover, refused chip |
+| ok wash | `#E3F3E7` | `#173322` | supported chip |
+| fix | `#9A5C0D` (was `#C9801A`, 2.85:1) | `#E7A24A` | `[CORRECTED]` stamp |
+
+Always dark, whatever the scheme:
+- **Endpaper:** `#121212`, ink `#F3F2EE`, soft `#B9B5AB`, line `#5A5955`, red `#E0301E`. That red is 4.11:1, so it's used for rules and underlines, never for text.
+- **Instrument readouts:** `#0A0A0A`, with `#4FD27A` for live, `#E7B84A` for waiting and `#FF5A43` for unavailable.
+
+## Motion: three primitives only
+
+Every animation on the site is one of these. No others.
+
+1. **The turn.** The cover opening and any page-to-page transition. Scroll-driven on the cover; ease in-out; the camera falls into the page and hands off to HTML.
+2. **The ink.** A red stroke drawn from a claim to its note (about 700 ms, `cubic-bezier(.6,0,.2,1)`), and the editor's strike-through, which shares the same slightly irregular pen character. The note fades in over the stroke's last 200 ms, as the line reaches it; where there's no line (below 900 px) it fades in over 200 ms at once.
+3. **The stamp.** Verdicts (`[CITATION NEEDED]`, `[CORRECTED]`, `✓ SUPPORTED`) land with a short overshoot (about 450 ms), rotated a few degrees.
+
+All three switch off under `prefers-reduced-motion` and show their end state instantly.
 
 ## Voice
 
-Somebody explaining their work to another engineer over coffee. Specific, unhurried, occasionally dry. Confident about what was built, plain about what wasn't.
+Somebody explaining their work to another engineer, plainly. Contractions, first person, specific nouns ("a row-locked booking transaction", not "robust backend services"). Short paragraphs. Confident about what was built; limits stated once, in the Author's Note, without apology.
 
-- Contractions. "I'm", "it's", "don't".
-- "You" for the reader, "I" for the work.
-- One idea per sentence, twenty words at most in body copy. A short sentence after a long one.
-- Semicolons don't appear in body copy. Full stop instead.
-- One em dash per paragraph, maximum.
-- Paragraphs of one to three sentences.
-- Say the concrete thing: "a booking backend for a voice agent", not "backend services with a voice integration".
-- First person for my own work: "I rebuilt the contract", not "the contract was rebuilt".
-- Delete anything that describes the page instead of the work.
-- One hedge per project, at the end, in plain words. "No live calls yet." Honesty stays; vagueness goes.
+Banned: leverage, robust, seamless, elevate, delve, unlock, empower, journey, passionate, "at the intersection of", "end-to-end".
 
-Banned: leverage, robust, seamless, elevate, curate, delve, unlock, empower, journey, showcase, "at the intersection of", "end-to-end", "not just X but Y", rules of three where two will do, and machine nouns for page furniture — "the record", "the artifact", "the surface", "the rail", "labelled representation". Say "the screenshot", "the example", "the page".
+## Never
 
-## Type and surface
+- A loading screen, scroll hijacking that traps the reader, or a custom cursor.
+- Content that can only be reached by playing. Every piece of evidence is also plain HTML.
+- Invented data presented as real. Simulated demos say so on the page.
+- Copyrighted characters, artwork or quotes.
+- Component-library look-alikes (spotlight cards, gradient blobs, particle backgrounds).
 
-- Display: Source Serif 4, tight leading on wide screens (`--leading-display`), looser once it stacks.
-- Prose: Inter, 60–75 characters a line.
-- Instrument: IBM Plex Mono for ids, statuses and numbers only, never for paragraphs.
-- **No text below 10.5px** on the page. Small caps labels sit at 11px and up.
-- Labels mark what a reader can't infer. A label that names what is already visible is deleted.
+## Polish backlog (Phase 4 Stage 7, one item at a time, compared against the prototype)
 
-## What this site never does
+1. **The book as a made object.** A modern cloth-bound hardback, not a fantasy book: rounded spine; boards slightly thicker than the page block, with a small overhang; a fine woven cloth texture on the cover (normal map plus roughness); the title foil-stamped, catching light as the book tilts, and the red dot debossed into the board; head and tail bands at the spine; page edges stained the editor's red; a ribbon bookmark that swings a little as the cover opens; the cover bends slightly as it opens instead of swinging as a rigid board; warmer, softer light and a real contact shadow. The still cover is regenerated from the new scene afterwards.
+2. **The surface.** A surface for the book to rest on in place of the flat gradient, such as a dark desk or a linen cloth with subtle grain and the book's contact shadow. It must not compete with the book: if anyone's eye goes to the surface first, it's too much.
+3. **Paper.** A faint paper texture on the reading pages: invisible at a glance, noticeable only up close. It must not reduce text contrast, move, or cost anything measurable.
+4. **One pen.** The footnote ink line and the editor's strike-through share one hand-drawn stroke style: a slightly irregular, pen-like line with varying width. Same timing as now.
+5. **The page turn between chapters.** At the end of each chapter the reader can drag the bottom-right corner of the page to turn to the next chapter. Only a deliberate drag turns the page; the corner may lift slightly as the pointer nears it, but hovering never turns a page. The text stays real HTML: the turn snapshots the current page, curls the snapshot over (a page-curl effect, no cloth physics) and reveals the real next page underneath, with no visible swap. Released before halfway, the page falls back; past halfway, it completes. On phones a horizontal swipe from the right edge turns the page without fighting vertical scrolling; if that can't be made reliable, tapping the link gives a quick automatic turn. "Turn the page →" stays a plain link for keyboard, screen readers and reduced motion, and navigates normally. The cover is not part of this.
 
-No fake terminals, logs or diagnostics. No particles. No custom cursor over text, selection or controls. No scroll hijacking, no horizontal tunnels, no mandatory loaders. No claim of a measurement that wasn't taken. No invented client, quote, metric, date or deployment. Nothing that only works with a mouse, and nothing that stops working without JavaScript.
+6. **Chapters as pages in a setting.** Each chapter's text sits on a visible sheet of paper (edges, soft shadow, faint texture) placed in that chapter's own scene, built from its real evidence: Apeiron on a dark workbench from the rig photo, SessionBook in a terminal-lit setting from the test recording, Syncareer on a daylight desk with its screens. The scene shows at the edges and fades toward the sheet, and never lowers text contrast. Optional: a slight scroll-speed difference between scene and sheet, off under reduced motion. On phones the sheet fills the screen and the scene becomes a thin band at the top. Scene images are compressed and load after the text. Chapter One first, shown to Stephen before the others.
+7. **Chapter marks and the contents overlay.** A small SVG emblem per chapter in the running head (clamp, lock, citation mark). Clicking the book title opens the contents as an overlay: each entry with its emblem, a thumbnail of its scene, its page number and one line. One level only.
 
-## Decisions that are settled, so they stop coming back
+Decided (Stephen, 2026-12-03):
+- **Order:** 1 → 2 → 3 → 6 → 7 → 4 → 5. Paper (3) comes right before the sheet (6) so it's built once; the page turn (5) comes last because it curls the item 6 sheet.
+- **SessionBook's scene** is the real `pytest -v` output of the concurrency test, as a dark terminal-lit backdrop: a contiguous, unedited excerpt of one run (2026-12-03), from `collected 2 items` to its summary line, kept in `src/content/scenes/sessionbook-pytest.txt`. The header lines with local paths are left out. Under the shared blur it reads as a terminal, not as text; the readable evidence is the linked test file (and the recording, once it exists, which can replace or join it).
+- **Light direction:** a scene photo may be flipped horizontally to match the cover's lamp. If its light still disagrees, say so; don't fake it.
+- **The rig photo's wide-screen crop** is shown to Stephen before the rest of item 6 is built.
+- **The book title** stays a link to `/contents/`; with JavaScript it opens the overlay instead.
+- **About the Author** uses the same sheet on the plain desk surface from item 2, with no evidence scene: the book's base setting, not a project.
+- **The sheet (item 6, Chapter One, 2026-12-03):** 1040 px wide on wide screens, about 200 px of scene each side; inside it the page is laid out as on a 1040 px screen. On phones the scene is a 120 px band at the top of the chapter, not sticky, so the clamp is identifiable. Dark mode: same scene, and the sheet gets a hairline edge; if the edge still disappears, the dark sheet is lifted one step above the scene's darkest tone.
+- **Scene loudness (item 6; revised 2026-12-03):** every scene matches the quietest one. The shared treatment measures each graded scene's mean brightness and pulls any louder scene toward the ink until it matches the quietest (`quieten()` in `scripts/make-scenes.mjs`); the quietest is never raised. Today that's SessionBook's terminal, at 26 of 255.
+- **Marks and the contents overlay (item 7):** each chapter's mark (clamp, lock, citation mark; `src/components/book/Emblem.astro`) sits first in the running head's section, at 18 px, on a 24-unit grid with a 1.5 stroke, in ink with one red accent. The overlay is a native modal dialog listing exactly what `/contents/` lists (`src/lib/contents.ts`), each entry with its mark, a 3:2 thumbnail cut from its graded scene (the plain desk where a page has none), its page number and one line. It opens and closes at once (it isn't one of the three motion primitives). Without JavaScript, or on a modified click, the book title is a link to `/contents/`; `/contents/` has no overlay.
+- **The book (item 1; revised 2026-12-03):** no head and tail bands. The red-stained page edges show on a close look as a fine band at the first page's head, tail and fore edge. Every texture is 1024 px or less on its long side, except the cover's front face (its printed artwork and the foil's mask), which is 2048 on desktop because at 1024 the foil title measured 17% less sharp on a 2× screen; phones get 1024 there too. The textures are drawn in code, so none of them is downloaded; on the GPU they total 39.1 MB on desktop and 16.6 MB on phones (before: 32.0 MB everywhere).
+- **Paper grain (item 3; revised 2026-12-03):** strict zero. The grain is two small SVGs in `public/textures/`; the CSS only references them, off by default, and BookLayout marks the page `grain` two frames after its first paint, so the first paint has no grain to load or draw. Without JavaScript the paper is plain.
+- **One pen (item 4):** the footnote ink line and the editor's strike-through are both drawn by `src/lib/pen.ts`: a filled, variable-width stroke that lands a touch thin, wavers in pressure and a slow sideways wander, and tapers as the pen lifts, seeded so the same mark always gets the same hand. One pen, two nibs: the ink line's average width is the margin rule's (1.5 px), the strike's 3.5 px, with the irregularity scaled to the nib. Timing unchanged (ink 700 ms, strike 600 ms), both now on the exact `cubic-bezier(.6,0,.2,1)`. Without JavaScript the strike is still the plain `<del>` line-through.
+- **The page turn (item 5):** between chapters only (Apeiron → SessionBook → Syncareer; not to the Epilogue, not the cover). With a mouse or pen, at a chapter's end, the screen's bottom-right corner lifts a little on approach and turns only when dragged; released past halfway it completes, before it falls back (`src/lib/turn.ts`, a flat fold shaded as a curl, no physics, the turn's ease in-out). Underneath is the real next chapter, loaded into a hidden frame near the chapter's end; that frame sends no analytics. The current page stays live HTML throughout; nothing is rasterised. Phones: an edge swipe would fight iOS's forward and Android's back gestures, so tapping "Turn the page" gives a quick automatic turn. Keyboard, screen readers, mouse clicks, reduced motion and no JavaScript: a plain link. Page to page, the browser holds the old page's picture until the new one has painted, then cuts (cross-document view transition, no animation, an 80 ms hold), so the swap at the end of a turn isn't seen. To make that reliable, the item 6 scene is drawn on wide screens as the page's fixed root background rather than a separate fixed layer; it looks the same, and it no longer arrives a frame late.
 
-Four things were raised as "should we build it" in the audit. Three are answered here and stay answered until something on the page changes enough to reopen them.
+Consistency for items 6 and 7:
+- **Identical on every chapter:** the sheet (size, position, edges, shadow, texture), the type and its sizes, the running head and page number, the margin and its red rule, the footnote system, the Author's Note box, the palette and the three motion primitives. Nothing about the sheet varies by chapter.
+- **Only the scene image and the emblem vary**, each under one shared treatment. Scenes: one colour grade (darkened, pulled toward ink and paper), one blur, one vignette fading toward the sheet, light from the cover lamp's direction, defined once as tokens or one function so no scene is graded by hand. Emblems: one stroke width, one size, ink with red as the only accent, one position in the running head. Contents thumbnails: one crop ratio, the scenes' treatment.
+- **Checks:** one side-by-side image of all three chapters plus About, at both sizes, in the PR (squinting, they look like pages of one book); a test that the sheet's computed styles and the page structure are identical across chapters apart from scene and emblem; any scene that draws the eye more than the others is toned down to match the quietest.
 
-- **No scroll-spy on the case-study contents.** The nav at the top of each case study is a set of anchors; it does not highlight where you are. Highlighting means an observer per section and a second reading of the same information the eyebrow already gives you (each section states its own coordinate, "03 / Contribution"). The page is long, but it is not a document you navigate by position — you read it. Dropped for good.
-- **Shared-element transitions degrade to a plain page load** in browsers that don't support them (Firefox, Safari today). That is the accepted outcome. No fallback animation, no polyfill, no second transition to maintain.
-- **The image dialog shows one line, never a spinner.** "Loading the full-size capture…" appears while the full-size image is actually incomplete; if it fails, the line says so and the caption still stands. An indefinite spinner claims progress it doesn't have.
-- **No personal object, no site search, no testimonials** until the content for them exists. Each of those needs something real behind it — a photograph with a story, an index worth searching, a third party willing to be quoted. A placeholder for any of them is worse than their absence.
-
-## Two numbers
-
-- **35+ learners** supported through the DataCamp Donates programme: confirmed, stated with the number.
-- **Library patrons:** no confirmed count, so the page states no number. It describes the work instead.
+Rules for every item:
+- One item per branch and draft PR into `redesign/reliable-narrator`, approved before the next starts.
+- Screenshots before and after at 1440×900 and 390×844 (the cover also at scroll progress 0, 0.35, 0.7 and 0.95), side by side in the PR.
+- If it isn't clearly better, the PR says so and recommends reverting it.
+- Budgets re-measured after every item: cover island under 220 KB gzipped, LCP under 2.5 s throttled, 60 fps on the cover open, Lighthouse accessibility 100.
+- Palette, type, structure and the three core moments stay locked; every fallback (no WebGL, reduced motion, no JavaScript) still works.
+- Textures and images are generated in code or by a script in the repo, never downloaded: 1024 px at most, compressed.

@@ -1,0 +1,16 @@
+/* fonts.css — self-hosted faces for the new site (DESIGN.md "Type").
+   Each fontsource file declares every subset with a unicode-range, so a
+   browser downloads latin-ext (for "₵", say) only when a page uses it.
+
+   - Bodoni Moda: one variable italic file, weight 400–900 and optical
+     size 6–96. All display type is italic 900, footnote numerals included.
+   - Literata 400, 400 italic, 500 · JetBrains Mono 400, 500 ·
+     Schibsted Grotesk 500, 600: static files. */
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+@import '@fontsource/literata/400.css';
+@import '@fontsource/literata/400-italic.css';
+@import '@fontsource/literata/500.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/schibsted-grotesk/500.css';
+@import '@fontsource/schibsted-grotesk/600.css';

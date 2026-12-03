@@ -1,0 +1,113 @@
+---
+/**
+ * A chapter's figure, in the margin above the Author's Note. Each piece
+ * is numbered "Fig. 1.1", "Fig. 1.2" … and captioned, with an anchor
+ * to match (#fig-1-2), so evidence elsewhere can link to it.
+ *
+ *   demo      — the clamp rig (ClampRig)
+ *   evidence  — the evidence item; a labelled placeholder while needed,
+ *               at the size the photo or recording will take
+ *   image     — a real image through astro:assets, linked to the
+ *               full-size file so a reader can inspect it, or to its
+ *               `href` (the recording a still was taken from)
+ */
+import type { CollectionEntry } from 'astro:content';
+import { getEntries } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import Evidence from './Evidence.astro';
+import ClampRig from './ClampRig.astro';
+
+interface Props {
+  chapter: CollectionEntry<'chapters'>;
+}
+
+const { number, figure } = Astro.props.chapter.data;
+const refs = figure.flatMap((block) => ('evidence' in block ? [block.evidence] : []));
+const evidence = new Map((await getEntries(refs)).map((item) => [item.id, item]));
+
+const pieces = await Promise.all(
+  figure.map(async (block) =>
+    block.type === 'image' ? { block, full: await getImage({ src: block.src, format: 'webp', width: block.src.width }) } : { block },
+  ),
+);
+---
+
+<div class="chapter-figure">
+  {
+    pieces.map(({ block, full }, i) => (
+      <figure class:list={['chapter-figure__piece', `chapter-figure__piece--${block.type}`]} id={`fig-${number}-${i + 1}`}>
+        {block.type === 'demo' && <ClampRig />}
+        {block.type === 'evidence' &&
+          (() => {
+            const item = evidence.get(block.evidence.id);
+            if (!item) throw new Error(`Figure ${number}.${i + 1}: unknown evidence ${block.evidence.id}`);
+            return item.data.status === 'needed' ? (
+              <div class:list={['chapter-figure__slot', `chapter-figure__slot--${item.data.type}`]}>
+                <Evidence item={item} />
+              </div>
+            ) : (
+              <Evidence item={item} />
+            );
+          })()}
+        {block.type === 'image' && full && (
+          <a class="chapter-figure__image" href={block.href ?? full.src}>
+            <Picture
+              src={block.src}
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 56.25rem) 90vw, 32rem"
+              alt={block.alt}
+            />
+            <span class="sr-only">{block.href ? ' (open the recording)' : ' (open full size)'}</span>
+          </a>
+        )}
+        <figcaption class="chapter-figure__caption t-small">
+          Fig. {number}.{i + 1} · {block.caption}
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .chapter-figure {
+    margin-bottom: var(--space-xl);
+  }
+
+  .chapter-figure__piece {
+    margin: 0 0 var(--space-m);
+    scroll-margin-top: var(--space-xl);
+  }
+
+  .chapter-figure__caption {
+    margin-top: var(--space-2xs);
+  }
+
+  /* Placeholders at the size the real evidence will take. */
+  .chapter-figure__slot :global(.placeholder) {
+    margin: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .chapter-figure__slot--video :global(.placeholder) {
+    aspect-ratio: 16 / 10;
+    background: var(--readout);
+    border-color: var(--endpaper-line);
+    color: var(--endpaper-soft);
+  }
+
+  .chapter-figure__image {
+    display: block;
+    border: var(--rule-hair) solid var(--rule);
+  }
+
+  .chapter-figure__image :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .chapter-figure__image:hover {
+    border-color: var(--red);
+  }
+</style>

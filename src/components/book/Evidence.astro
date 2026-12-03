@@ -1,0 +1,63 @@
+---
+/**
+ * One evidence item, as a line a reader can check.
+ *
+ *   available, with href → a link labelled with what it shows
+ *   available, no href   → the label (the evidence is on the page)
+ *   needed               → a labelled placeholder saying what is
+ *                          missing (AGENTS.md §5); a launch blocker
+ *
+ * Links to files are pinned to a commit, so they keep pointing at the
+ * lines that were checked.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  item: CollectionEntry<'evidence'>;
+  /** "placeholder" keeps the dashed box's minimum height; "inline" doesn't. */
+  size?: 'placeholder' | 'inline';
+}
+
+const { item, size = 'placeholder' } = Astro.props;
+const { status, href, label, need } = item.data;
+---
+
+{
+  status === 'needed' ? (
+    <p class:list={['placeholder', { 'placeholder--inline': size === 'inline' }]} data-evidence={item.id}>
+      {need}
+    </p>
+  ) : href ? (
+    <p class="evidence t-small" data-evidence={item.id}>
+      <a href={href}>{label}</a>
+    </p>
+  ) : (
+    <p class="evidence t-small" data-evidence={item.id}>
+      {label}
+    </p>
+  )
+}
+
+<style>
+  .evidence {
+    margin: 0 0 0.875rem;
+    color: var(--soft);
+    overflow-wrap: anywhere;
+  }
+
+  /* At least 44 px tall to tap (AGENTS.md §6), however short the label. */
+  .evidence a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--ink);
+    text-decoration-color: var(--red);
+  }
+
+  .placeholder--inline {
+    min-height: 0;
+    margin: var(--space-2xs) 0 0;
+    place-items: start;
+    text-align: left;
+  }
+</style>

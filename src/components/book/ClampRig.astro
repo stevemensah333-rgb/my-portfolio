@@ -1,0 +1,292 @@
+---
+/**
+ * The clamp rig (Phase 4 Stage 4): a simulated current clamp on a live
+ * wire, cabled to an ESP32. Take the clamp off and the channel goes
+ * live → waiting → unavailable, and the power shows "—", never 0.
+ * Used in the Prologue's first footnote and in Chapter One's figure.
+ *
+ * With JavaScript (src/scripts/rig.ts): the canvas rig, a readout in
+ * text, and a chart of readings over time. Without it: a still drawing
+ * of the rig and the three states described in words.
+ *
+ * Readings are simulated, and the component says so. The demo times out
+ * after DEMO_TIMEOUT_S; the sentence under it gives the real system's.
+ */
+import { DEMO_TIMEOUT_S, REAL_TIMEOUT_S } from '../../lib/rig';
+import { nextId } from '../../lib/uid';
+
+const hintId = nextId('rig-hint');
+---
+
+<div class="rig" data-rig>
+  <div class="rig__stage" data-rig-stage>
+    <canvas
+      class="rig__canvas"
+      data-rig-canvas
+      tabindex="0"
+      role="switch"
+      aria-checked="true"
+      aria-label="Clamp on the wire"
+      aria-describedby={hintId}></canvas>
+    <button class="rig__toggle" type="button" data-rig-toggle>Unclamp</button>
+    <p class="sr-only" id={hintId}>
+      A simulated current clamp on a live wire, cabled to an ESP32. Press Space or Enter, or drag the clamp, to take it off the wire and stop the readings. Do it again to put it back.
+    </p>
+
+    <svg class="rig__still" viewBox="0 0 400 200" role="img" aria-labelledby={`${hintId}-still`}>
+      <title id={`${hintId}-still`}>The clamp rig: a current clamp closed around a live wire, cabled to an ESP32 board.</title>
+      <line class="rig__still-wire" x1="-800" y1="84" x2="1200" y2="84"></line>
+      {Array.from({ length: 14 }, (_, i) => <circle class="rig__still-pulse" cx={(i + 0.5) * (400 / 14)} cy="84" r="2.4" />)}
+      <rect class="rig__still-board" x="18.5" y="142.5" width="96" height="40"></rect>
+      <text class="rig__still-text" x="28" y="159">ESP32</text>
+      <text class="rig__still-text" x="28" y="174">● reading</text>
+      <path class="rig__still-cable" d="M114 162 C192 162 232 144 232 104"></path>
+      <circle class="rig__still-clamp" cx="232" cy="84" r="18"></circle>
+      <rect class="rig__still-latch" x="226" y="98" width="12" height="10"></rect>
+    </svg>
+  </div>
+
+  <dl class="rig__readout">
+    <dt>ch.kitchen</dt>
+    <dd data-rig-power>—</dd>
+    <dt>status</dt>
+    <dd class="rig__status" data-rig-status data-status="live">live</dd>
+  </dl>
+  <div class="rig__spark"><canvas data-rig-spark aria-hidden="true"></canvas></div>
+  <p class="sr-only" data-rig-announce aria-live="polite" aria-atomic="true"></p>
+
+  <ul class="rig__states" aria-label="What the readout shows">
+    <li><b class="rig__state rig__state--live">live</b> The clamp is on the wire. The readout shows the power, about 1,240 W.</li>
+    <li><b class="rig__state rig__state--wait">waiting</b> The clamp is off. The last reading stays on screen, marked stale, with how long ago it was taken.</li>
+    <li><b class="rig__state rig__state--bad">unavailable</b> No reading for {DEMO_TIMEOUT_S} s. The power shows “—”, never 0, and the chart leaves a gap marked unknown.</li>
+  </ul>
+
+  <p class="rig__note t-small">
+    Simulated readings. The demo gives up after {DEMO_TIMEOUT_S} s so you don’t wait; the real system waits at least {REAL_TIMEOUT_S} s before it marks a channel unavailable.
+  </p>
+</div>
+
+<script>
+  import { initRig } from '../../scripts/rig';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-rig]')) initRig(root);
+</script>
+
+<style>
+  .rig {
+    margin-bottom: 0.875rem;
+  }
+
+  .rig__stage {
+    position: relative;
+    height: var(--rig-height);
+    background: var(--endpaper);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+
+  .rig__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* A touch on the clamp drags it (rig.ts cancels that touch); anywhere
+       else the page scrolls. */
+    touch-action: manipulation;
+  }
+
+  .rig__canvas[data-over='clamp'] {
+    cursor: grab;
+  }
+
+  .rig__canvas[data-dragging] {
+    cursor: grabbing;
+  }
+
+  .rig__canvas:focus-visible {
+    outline: 2px solid var(--endpaper-ink);
+    outline-offset: -4px;
+  }
+
+  .rig__toggle {
+    position: absolute;
+    top: var(--space-2xs);
+    right: var(--space-2xs);
+    min-width: 6.5rem;
+    min-height: var(--target);
+    padding: 0 var(--space-s);
+    border: var(--rule-margin) solid var(--endpaper-line);
+    border-radius: var(--radius-s);
+    background: var(--endpaper);
+    color: var(--endpaper-ink);
+    font-family: var(--font-ui);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--step-ui-sm);
+    cursor: pointer;
+  }
+
+  .rig__toggle:hover {
+    border-color: var(--endpaper-soft);
+  }
+
+  .rig__toggle:focus-visible {
+    outline: 2px solid var(--endpaper-ink);
+    outline-offset: 2px;
+  }
+
+  .rig__readout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3xs) var(--space-s);
+    margin: 0 0 0.625rem;
+    padding: var(--space-xs) 0.875rem;
+    background: var(--readout);
+    color: var(--readout-ink);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono);
+    font-size: var(--step-mono);
+    line-height: var(--leading-mono);
+  }
+
+  .rig__readout dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rig__status[data-status='live'] {
+    color: var(--readout-live);
+  }
+
+  .rig__status[data-status='waiting'] {
+    color: var(--readout-wait);
+  }
+
+  .rig__status[data-status='unavailable'] {
+    color: var(--readout-bad);
+  }
+
+  .rig__spark {
+    position: relative;
+    height: var(--spark-height);
+    margin-bottom: 0.875rem;
+    background: var(--card);
+    border: var(--rule-hair) solid var(--rule);
+  }
+
+  .rig__spark canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rig__note {
+    margin: 0;
+  }
+
+  /* ---- Without JavaScript: the still and the states in words -------- */
+  .rig__canvas,
+  .rig__toggle,
+  .rig__readout,
+  .rig__spark {
+    display: none;
+  }
+
+  .rig__still {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rig__still-wire {
+    stroke: var(--endpaper-line);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .rig__still-pulse {
+    fill: var(--readout-wait);
+    opacity: 0.8;
+  }
+
+  .rig__still-board {
+    fill: color-mix(in srgb, var(--readout-live) 18%, var(--endpaper));
+    stroke: var(--readout-live);
+    stroke-width: 1;
+  }
+
+  .rig__still-text {
+    fill: var(--readout-live);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono-strong);
+    font-size: 11px;
+  }
+
+  .rig__still-cable {
+    fill: none;
+    stroke: var(--endpaper-soft);
+    stroke-width: 2;
+  }
+
+  .rig__still-clamp {
+    fill: none;
+    stroke: var(--endpaper-ink);
+    stroke-width: 9;
+  }
+
+  .rig__still-latch {
+    fill: var(--endpaper-red);
+  }
+
+  .rig__states {
+    margin: var(--space-xs) 0 0.875rem;
+    padding: 0;
+    list-style: none;
+    color: var(--soft);
+    font-size: var(--step-ui);
+  }
+
+  .rig__states li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  .rig__state {
+    display: inline-block;
+    margin-right: var(--space-2xs);
+    padding: 0 var(--space-2xs);
+    background: var(--readout);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono);
+    font-size: var(--step-mono);
+  }
+
+  .rig__state--live {
+    color: var(--readout-live);
+  }
+
+  .rig__state--wait {
+    color: var(--readout-wait);
+  }
+
+  .rig__state--bad {
+    color: var(--readout-bad);
+  }
+
+  :global(.js) .rig__canvas,
+  :global(.js) .rig__toggle {
+    display: block;
+  }
+
+  :global(.js) .rig__readout {
+    display: grid;
+  }
+
+  :global(.js) .rig__spark {
+    display: block;
+  }
+
+  :global(.js) .rig__still,
+  :global(.js) .rig__states {
+    display: none;
+  }
+</style>

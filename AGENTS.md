@@ -1,168 +1,94 @@
-# Stephen's Engineering Workspace — project instructions
+# AGENTS.md — A Reliable Narrator
 
-This file is the source of truth for the finalized portfolio direction. The portfolio is **Stephen's Engineering Workspace**: an evidence-led portfolio, not a Windows or macOS clone, fake operating system, dashboard, or generic interactive portfolio.
+This file is the source of truth for Stephen Mensah's portfolio. Read it and `DESIGN.md` before changing anything. Archived documents in `docs/archive/` describe an older design ("the bench") and carry no authority.
 
-`DESIGN.md` states the concept, the voice and the type floor this site is now built against; read it before changing copy or adding anything to a page. `AUDIT.md` is a useful, read-only snapshot of the implementation audited on 2026-09-21; consult it when working in the areas it covers, but treat it as implementation history, not design authority. Verify current code before relying on audit details.
+## 1. The concept
 
-## 1. Purpose and visitor journey
+The portfolio is a book: **A Reliable Narrator**. Every claim on the site carries a footnote, and every footnote opens real evidence. The visitor is the reader and the reviewer. The site's argument: *I build systems that don't make things up.*
 
-The visitor journey is:
+The reference implementation of the experience is `docs/reference/prototype.html` (open it in a browser). The Figma storyboard is linked in `docs/reference/README.md`. When the prototype and this file disagree, this file wins; when the prototype and a new idea disagree, the prototype wins unless Stephen approves the change.
 
-**HUMAN → WORK → INSTRUMENTATION → PROFILE → CONTACT**
+## 2. Audience and goal
 
-The portfolio should quickly show who Stephen is, let a visitor inspect real engineering work, explain the thinking behind it, and make it easy to contact him.
+- **Primary readers:** people hiring for remote software roles and internships, including teams building AI products and teams doing embedded or hardware-adjacent work.
+- **Goal:** within 30 seconds a reader knows who Stephen is, has checked at least one claim, and can find his email.
+- **Primary action:** email Stephen. The address is visible on every page, works without JavaScript, and has a Copy button.
 
-- **Default audience:** an engineering manager considering Stephen for an entry-level software engineering role at a company building AI-powered products.
-- **Positioning:** Stephen is a software engineer who builds AI-powered applications and backend systems, with a focus on reliability — the engineering around AI failure modes: context, structured output, validation, integration and failure handling. He is early-career; reliability is a demonstrated way of working and a direction of development, not an established specialty. Never present him as an AI researcher, ML engineer, AI infrastructure engineer, or a senior AI reliability specialist, and never imply years of specialized production AI experience. Support every claim with evidence; do not turn it into an unsupported outcome claim.
-- **Primary action:** email Stephen to arrange a conversation. Keep email easy to find across the site, on every device, and without JavaScript.
-- **Homepage:** concise. Establish identity and direction, show a strong route into the work, and avoid turning the homepage into a duplicate of the full case study or Lab.
+## 3. Positioning (exact wording)
 
-## 2. Information architecture
+Hero line: **"Software engineer moving into embedded systems. I build systems that don't make things up, from live sensor data to an AI assistant."**
 
-The architecture is **HOME / WORK / LAB / PROFILE**. The journey's CONTACT step is served primarily by the **EMAIL** utility; **RÉSUMÉ** is the other utility. Preserve existing public URLs unless a deliberate route and redirect plan is made.
+Rules:
+- Stephen is a second-year Computer Science student at Ashesi University. Never call him senior, lead, expert, an ML engineer, an AI researcher, or imply years of professional experience.
+- "Moving into embedded systems" is the honest framing. Never claim he designs hardware.
+- **Apeiron was a team project. Stephen's part was the software.** Every place Apeiron appears must keep this true; the 3D or canvas rig is "the system my software runs on". Don't state the team's size: the certificate names the team, not how many were in it.
+- Do not mention the Utilyze internship until Stephen confirms it is signed.
 
-- **HOME:** identity and concise orientation.
-- **WORK:** project archive and project details. Syncareer is the flagship case study.
-- **LAB:** Reliability Lab, the technical inspection environment for evidence.
-- **PROFILE:** About, Experience, Capabilities, and Evidence.
-- **Utilities:** RÉSUMÉ and EMAIL. Do not turn Toolkit into a standalone workspace; capabilities belong in Profile.
+## 4. Information architecture
 
-Do not add top-level destinations merely to make the site feel more like an operating environment.
+| Part | Route | Content |
+|---|---|---|
+| Cover + Prologue | `/` | WebGL book cover that opens on scroll, then the hero line with footnotes 1–3 and margin notes |
+| The author, so far | `/#author-so-far` | Two experience lines, AmaliTech and Ashesi Applied Innovation Lab (naming Koranco Farms), each with dates and what I built, linking to its entry on About the Author. The library role stays on `/author/` only. The Koranco line gets footnote 4 once its screenshots are available |
+| Chapter One | `/chapters/apeiron/` | Apeiron: "Unavailable, not zero." Interactive clamp rig, evidence, Author's Note |
+| Chapter Two | `/chapters/sessionbook/` | SessionBook: booking backend a voice agent can't double-book |
+| Chapter Three | `/chapters/syncareer/` | Syncareer: citation-gated CV assistant, a US$500 Demand Validation Grant, honest post-mortem |
+| About the Author | `/author/` | Experience (AmaliTech, Ashesi Applied Innovation Lab, the library), credentials, clubs |
+| Epilogue | `/#epilogue` | "Write the next line." The editor refuses unsupported claims |
+| Ending | every page footer + `/#end` | "The next chapter is not written yet." Email, GitHub, LinkedIn, résumé |
 
-## 3. Visual direction
+Koranco Farms can be named (approved 2026-12-03). It appears as experience under About the Author and in “The author, so far”. Screenshots of the app are pending the client's written permission to show them. A Chapter Four on it is possible after launch.
 
-The governing principle is **LIGHT = INFORMATION; DARK = INSTRUMENTATION**.
+**URL commitments:** keep `/work/syncareer/`, `/work/sessionbook/`, `/work/koranco/`, `/work/`, `/lab/`, `/profile/`, `/about`, `/contact`, `/case-study` resolving, as redirects to their nearest new page.
 
-Use light environments primarily for identity, project context, case-study explanation, profile, experience, and evidence. Use the dark environment primarily for Reliability Lab, technical inspection, and system behavior.
+## 5. Evidence policy
 
-- Warm light surfaces; deep charcoal instrumentation; restrained orange for meaningful state.
-- Display typography for identity, sans-serif for content and interface, monospace for system state and technical metadata. Choose typefaces for these roles; do not preserve a family pairing merely for continuity.
-- Use precise, structural geometry. Asymmetry is welcome when useful; inset, offset, and framed regions should clarify structure rather than decorate it.
-- Prefer a few large visual anchors to many small cards. Keep hierarchy clear without motion.
-- Keep the system coherent across all areas. Contrast must remain readable in every state.
+Claims come in two tiers.
 
-Do not copy another portfolio's identity, layout, copy, illustrations, or interaction vocabulary. The design should read as a serious engineering portfolio, not a consumer OS or product dashboard.
+**Tier 1: chapter text, footnotes, and every claim the Epilogue's editor supports.** Every Tier 1 claim needs evidence a stranger can check in one click: a live product, a repository link pinned to a file, a photo, a recording, a certificate, or a screenshot. Needed Tier 1 evidence blocks launch.
 
-## 4. Interaction direction
+**Tier 2: About the Author's credentials and experience.** Stated like a résumé. Link evidence where it's available; where it isn't, show nothing, no placeholder. Tier 2 never blocks launch. In the inventory a Tier 2 claim has the verdict `stated` and names its line on `/author/`; the Epilogue's editor gives it a neutral reply, "Stated on the author page", with a link to that line. Tier 2 claims are: AmaliTech, Ashesi student, library assistant, IEEE ambassador, DataCamp Donates, Arm Engage, IELTS, Koranco Farms.
 
-The intended primary interaction concepts are:
+- The evidence inventory lives in `src/content/` as data, not prose. Chapters, footnotes and the Epilogue's editor rules all read from it.
+- **The Epilogue's editor rules must only "support" a claim that the inventory supports.** Adding a supported rule without evidence is a bug. A Tier 2 claim is never "supported" unless its evidence is in; until then it is `stated`.
+- Evidence can be marked `optional`: worth adding, but the claim stands without it. Optional evidence never blocks launch and isn't shown while it's needed.
+- Limits and caveats live in each chapter's **Author's Note**, stated once, plainly. They never appear on the cover or in the hero.
+- Tier 1 placeholders are allowed during development but must be labelled ("Photo needed: …") and are a launch blocker. The résumé in the Ending, on every page, counts as Tier 1.
+- `npm run launch-check` lists everything that still blocks launch.
+- Simulated data is allowed only inside demos and must say so on the page.
+- Never invent a number, quote, client, date, metric or deployment.
 
-1. Stephen's portrait — the hero identity element.
-2. Interactive name.
-3. Project cluster/pile.
-4. Syncareer engineering investigation.
-5. Reliability Lab.
+### Current inventory (keep in sync with `src/content/`)
 
-Treat these as purposeful parts of the visitor journey, not a checklist to crowd onto the homepage. Each interaction should reveal or communicate identity, evidence, state, causality, transformation, hierarchy, structure, or inspection. Do not add interaction merely for spectacle.
+| Claim | Evidence | Status |
+|---|---|---|
+| Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix Challenge 2026: second of 16 teams, GH₵10,000 team award (certificate) · rig photo · Stephen: software | Tier 1, supported by the repo, certificate and rig photo. Optional, not blocking: a 30–60 s clip, the ESP32 sketch in the repo. Copy vs code on 230 V to resolve |
+| SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) · terminal recording of the concurrency test | Tier 1, supported by the lock and UNIQUE (Stage 3). Concurrency test, migrations and phone reprompt merged (`550c8bd`). The test's terminal recording is in (2026-12-03): 2 passed in 0.43 s against PostgreSQL |
+| Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship (confirmation letter, signature covered), more than 80 sign-ups (user list cropped to its count: 89 accounts, one mine), no sustained use | Citation gate checked (Stage 3). Grant letter and sign-up count in (Stage 4) |
+| AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Tier 2. Completion letter and reference listed as wanted (`amalitech-completion`, `amalitech-reference`) |
+| Koranco Farms (Ashesi Innovation Lab) | Résumé · named with permission | Tier 2. Screenshots pending the client's written OK, and shown with workers' names blurred even then; possible Chapter Four after launch |
+| Credentials | Xanix 2nd place, Dean's List, IELTS 8.0, SAT 1520, Royal Commonwealth Essay Gold, Ashesi Arm Engage club, IEEE ambassador, DataCamp Donates coordinator (35+ learners) | About the Author only. Xanix, Dean's List, SAT and Commonwealth have their documents (supported); IELTS, Arm Engage, IEEE and DataCamp are Tier 2 |
 
-Secondary interactions are disclosure, inspection, visible focus states, and subtle transitions. Keep them quiet and predictable.
+## 6. Technical decisions
 
-Stephen's identity is the real portrait, not a 3D character or generated stand-in. The hero portrait sits in a simple interaction boundary that may later support subtle pointer-responsive depth, lighting, and hover/focus response; it remains fundamentally a real photograph — no WebGL, no Three.js, no model asset. If an interaction uses drag, provide an equivalent keyboard and touch-friendly path.
+- **Astro, static output.** No framework switch.
+- **Content collections** for chapters and footnotes (`src/content/chapters/*.md(x)` with a Zod schema). Adding a chapter means adding one file.
+- **Three.js** for the cover only, pinned to an exact version, loaded as a lazy island after the first text is painted. GSAP is allowed for timelines. No component libraries, particle kits or smooth-scroll libraries.
+- **Canvas 2D** for the rig and the editor's pen.
+- **Images** through `astro:assets`. No hand-made size variants.
+- **Progressive enhancement:** without JavaScript or WebGL, the cover is a static image and every footnote is an ordinary footnote at the bottom of the page. With `prefers-reduced-motion`, no camera moves and no scroll-driven animation.
 
-Do not add:
+### Budgets
 
-- fake terminals, fake diagnostics, or fabricated logs;
-- global cursor gimmicks or a global particle background;
-- arbitrary 3D objects or unrelated/random ML demos;
-- sound by default;
-- an unnecessary backend, database, global state system, or animation framework.
+- First readable text visible before any WebGL work starts. No loading screen, ever.
+- LCP under 2.5 s on a mid-range Android phone over 4G.
+- Cover island JavaScript (including Three.js) under 220 KB gzipped. 3D models under 1.5 MB, Draco/Meshopt compressed.
+- Lighthouse accessibility 100. All controls reachable by keyboard; targets at least 44 px.
 
-## 5. Syncareer: canonical case study and Reliability Lab
+## 7. How to work in this repo
 
-Syncareer is the flagship case study. It has **one canonical implementation of the full engineering investigation**; do not create parallel versions of the same narrative across the archive, case study, and Lab.
-
-Use this case-study structure:
-
-**01 PRODUCT → 02 FAILURE → 03 INVESTIGATION → 04 INTERVENTION → 05 RESULT**
-
-Inside INVESTIGATION, use:
-
-**01 INPUT → 02 MODEL OUTPUT → 03 VALIDATION → 04 FAILURE → 05 DIAGNOSIS → 06 INTERVENTION → 07 OUTPUT AFTERWARD**
-
-The Reliability Lab is the interactive inspection environment for this evidence. It should let visitors inspect technical behavior and artifacts, not repeat the case study as a second independent narrative. Avoid repeating the same failure modes and interventions in multiple views; link to or reuse the canonical evidence rather than maintaining duplicate story content. Keep the case study's explanation readable outside the interactive Lab.
-
-Never fabricate a test, validation result, diagnostic, log, metric, failure rate, latency, or outcome. Clearly distinguish:
-
-- what was **observed**;
-- what was **interpreted**;
-- what was **not measured** or remains **UNKNOWN**.
-
-Prefer real project artifacts—code, schemas, logs, screenshots, failure examples, and documented decisions—over reconstructions. If an illustrative example is necessary because a real artifact is unavailable, label it **illustrative** next to the example. State the evidence boundary in the relevant view, not only elsewhere on the site.
-
-## 6. Factual accuracy and project boundaries
-
-Never invent a user, metric, result, date, technology, architecture detail, project status, or achievement. Do not imply work is complete, shipped, deployed, or in production unless repository or supplied evidence supports that exact claim. Omit unsupported detail or mark it UNKNOWN. Keep the public résumé consistent with the site.
-
-Known project context to re-verify against the repository before publishing claims:
-
-- **Syncareer:** an AI-integrated career platform Stephen built. Existing project notes describe production-use problems in LLM features including inconsistent formatting, dropped context, and response variance, and interventions including prompt restructuring, few-shot examples, explicit context management, and tighter output constraints. Present only what current artifacts support; do not imply an unmeasured improvement.
-- **SessionBook:** the current project, a backend utility involving AssemblyAI Voice Agent functionality for booking workflows. Repository evidence is the source of truth for what exists and what is unfinished. The AssemblyAI HTTP-tools tutorial is conceptual reference only, not evidence of implementation. The 2026-09-21 audit found no Voice Agent integration, HTTP tool routes, tests, migrations, or metrics; re-check before making any claim.
-- **Koranco / Ashesi Innovation Lab:** include only where appropriate and supported. The Amalitech entry dates, and whether the Koranco farm work belongs to Amalitech or the Ashesi Innovation Lab, remain unresolved; do not present either version as settled.
-
-Do not invent additional projects. The abandoned project replaced by SessionBook must not appear in public content, routes, metadata, images, or project lists. Before project-related work, run `git grep -i flock -- src public` and check any supplied drafts for stale references.
-
-## 7. Accessibility, resilience, and responsive behavior
-
-Accessibility is a design requirement, not a final polish pass.
-
-- Use semantic HTML first. Give every control an accessible name and a visible focus state.
-- All content and essential navigation must work without JavaScript. JavaScript may enhance, never gate, the core story.
-- Every interaction must work by keyboard and touch; hover is never the only way to discover information. Provide a non-drag alternative wherever dragging is used.
-- Respect `prefers-reduced-motion` in CSS and JavaScript. Reduced-motion visitors must reach the same information in its final state without animation.
-- Preserve logical focus behavior, including focus restoration for overlays. Use established native patterns where appropriate (`details`/`summary`, buttons, links, and correct tab semantics).
-- Compose deliberately for mobile; do not merely compress desktop layouts. Keep controls touch-friendly and content reachable without a chain of panels.
-- Check readable contrast, keyboard operation, a 320px viewport, and 200% zoom. No essential information may be hidden behind motion, pointer precision, or an interaction a visitor may not discover.
-
-## 8. Technical and routing constraints
-
-The project uses Astro with strict TypeScript, plain CSS, small amounts of client-side JavaScript, and static output. Prefer the existing stack and maintain Vercel static-deployment compatibility. Verify `package.json` and the code before relying on implementation details.
-
-Use the smallest maintainable implementation and fewest dependencies that satisfy the interaction. Do not add React, WebGL/3D tooling, large animation libraries, backend infrastructure, a database, or global state without a concrete implementation reason. The 3D avatar concept is abandoned: the human identity layer uses the real portrait. Do not reintroduce WebGL, Three.js, or model assets.
-
-- Keep browser navigation, reloads, anchor links, and shareable project URLs working; do not make the site depend on opaque client-side state.
-- Existing public URLs `/`, `/work/syncareer/`, `/about`, `/contact`, and `/case-study` are commitments. Do not break them without a deliberate redirect decision.
-- Every major project needs a shareable, indexable detail URL, following the existing `/work/<project>/` pattern.
-- When routes change, update navigation, the sitemap route list, and structured data in the same change.
-- Keep SEO, responsive images, and a small initial payload in view. Use icons only when they carry meaning; mark decorative icons hidden from assistive technology.
-
-## 9. Working process and verification
-
-Before significant work:
-
-1. **Inspect** the current implementation and relevant documentation; read `AUDIT.md` where it covers the affected area.
-2. **Scope** the affected files, state assumptions, and explain the smallest coherent change. For a significant visual or architectural decision, say how it supports the portfolio's evidence and what is being traded away.
-3. **Implement** only what was requested. Do not rewrite working code without a concrete reason or touch unrelated files.
-4. **Verify** relevant checks. Available project commands are `npm run check`, `npm run build`, `npm run dev`, and `npm run preview`. For source/UI changes, inspect the rendered result as well as command output; check responsive behavior, keyboard access, no-JavaScript content, and reduced motion as relevant. A passing build alone does not establish completion.
-5. **Critique** the result for factual support, accessibility, mobile behavior, performance, maintainability, and consistency with this direction. Name remaining weaknesses or assumptions.
-6. **Report** changed files, decisions, checks run, and unresolved issues.
-
-For a documentation-only change, verify the diff and ensure no unrequested files changed; source builds are not a substitute for that scope check.
-
-## 10. Content and completion standard
-
-Write directly, warmly, and specifically, with short sentences. Avoid portfolio clichés such as “passionate developer,” “results-driven,” “cutting-edge solutions,” “leveraging technology,” and generic claims that could fit hundreds of developers.
-
-A revision is ready only when:
-
-- a technically literate visitor can tell what Stephen builds and where to inspect evidence;
-- Syncareer shows a real, bounded engineering investigation without unsupported claims or duplicate narratives;
-- email is easy to find and use;
-- the design reads as one restrained system, with light used for information and dark for instrumentation;
-- all information remains accessible across keyboard, touch, reduced motion, narrow screens, zoom, and no-JavaScript conditions;
-- the implementation remains performant, maintainable, and proportionate to the work it demonstrates.
-
-## 11. HERO TYPOGRAPHIC PRIORITY
-
-The portfolio's primary hero statement must remain the dominant typographic element.
-
-The personal name is an identity/masthead element, not the hero headline.
-
-Avoid oversized name treatments that dominate the viewport or compete with the engineering thesis.
-
-The design should prioritize:
-
-1. engineering thesis
-
-2. visual proof
-
-3. personal identity
+- Plan before code. One stage per pull request; never merge to `main` without Stephen's approval.
+- After any visual change, take Playwright screenshots at 1440×900 and 390×844 and compare them with `docs/reference/prototype.html`. If a change is not clearly better, revert it.
+- Keep `main` deployable. The old site stays live until the new one passes Phase 5 testing.
+- Run `npm run check`, `npm run build` and `npm test` before every commit.
+- Never commit secrets, unredacted personal documents, or files from `source-material/`.

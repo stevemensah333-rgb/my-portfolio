@@ -1,0 +1,113 @@
+[
+  {
+    "id": "1",
+    "n": 1,
+    "chapter": "apeiron",
+    "blocks": [
+      {
+        "type": "text",
+        "text": "An energy monitor wired to real hardware. When a sensor goes quiet, it says “unavailable”, never a made-up zero. Try it: drag the clamp off the wire."
+      },
+      {
+        "type": "demo",
+        "demo": "rig"
+      },
+      {
+        "type": "evidence",
+        "evidence": "apeiron-rig-photos"
+      },
+      {
+        "type": "aside",
+        "text": "Xanix Challenge 2026, second of 16 teams · my part: the software"
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "n": 2,
+    "chapter": "sessionbook",
+    "blocks": [
+      {
+        "type": "text",
+        "text": "A FastAPI backend a voice agent calls as tools. The agent only asks. The backend decides what is true."
+      },
+      {
+        "type": "steps",
+        "items": [
+          "Two callers ask for Friday 9:00 at the same moment.",
+          "The booking runs in one transaction with the slot row locked.",
+          "One caller gets 9:00 and a confirmation phrase. The other is offered 9:30."
+        ]
+      },
+      {
+        "type": "example",
+        "illustration": true,
+        "label": "Two callers ask for the same slot",
+        "rows": [
+          {
+            "text": "Caller A: 9:00",
+            "chip": {
+              "label": "booked · A3F9K2",
+              "tone": "ok"
+            }
+          },
+          {
+            "text": "Caller B: 9:00",
+            "chip": {
+              "label": "taken",
+              "tone": "no"
+            },
+            "after": "→ offered 9:30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "n": 3,
+    "chapter": "syncareer",
+    "blocks": [
+      {
+        "type": "text",
+        "text": "A career platform for students. Its CV assistant has to cite evidence for every bullet it writes. No source, no bullet."
+      },
+      {
+        "type": "example",
+        "illustration": true,
+        "label": "The CV assistant keeps a bullet it can cite and refuses one it can’t",
+        "rows": [
+          {
+            "text": "Built Python and SQL queries to analyse 1,200 sales records.",
+            "chip": {
+              "label": "src: evidence-1",
+              "tone": "ok"
+            }
+          },
+          {
+            "text": "Built a sales forecasting model used across the company.",
+            "struck": true
+          },
+          {
+            "chip": {
+              "label": "refused · no source",
+              "tone": "no"
+            }
+          }
+        ]
+      },
+      {
+        "type": "aside",
+        "text": "A US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship · more than 80 sign-ups · it stalled, and Chapter Three says why."
+      },
+      {
+        "type": "evidence",
+        "evidence": "syncareer-grant"
+      },
+      {
+        "type": "evidence",
+        "evidence": "syncareer-signups"
+      }
+    ]
+  }
+]

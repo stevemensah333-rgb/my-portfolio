@@ -1,0 +1,50 @@
+---
+number: 3
+slug: syncareer
+title: 'No source, no bullet.'
+project: Syncareer
+oneLine: 'A career platform whose AI assistant has to cite evidence for every CV bullet, and an honest account of why it didn’t last.'
+page: 23
+claim: syncareer
+evidence: [syncareer-live, syncareer-repo, syncareer-grant, syncareer-signups, syncareer-source-ids, syncareer-citation-gate, syncareer-screenshots]
+authorsNote: 'The citation contract is in the source but was never redeployed to the live site, and the live assistant’s accuracy was never measured.'
+figure:
+  - type: image
+    src: ../../assets/syncareer/dashboard.png
+    alt: 'Syncareer’s home screen: a prompt to build a CV, a career-readiness bar, and counts for applications, CV strength and interview score.'
+    caption: 'The home screen.'
+    evidence: syncareer-screenshots
+  - type: image
+    src: ../../assets/syncareer/opportunities.png
+    alt: 'Syncareer’s Opportunities page: a searchable list of jobs, with one open beside it showing a match score, the skills the student has and the skills to develop.'
+    caption: 'Opportunities, with a match score for each role.'
+    evidence: syncareer-screenshots
+  - type: image
+    src: ../../assets/syncareer/synai-context.png
+    alt: 'SynAI, Syncareer’s assistant, greeting the student with what it can see on their profile: degree, interests and skills.'
+    caption: 'SynAI, the assistant.'
+    evidence: syncareer-screenshots
+footnotes:
+  - n: 1
+    blocks:
+      - { type: evidence, evidence: syncareer-live }
+      - { type: evidence, evidence: syncareer-repo }
+  - n: 2
+    blocks:
+      - { type: evidence, evidence: syncareer-grant }
+  - n: 3
+    blocks:
+      - { type: evidence, evidence: syncareer-source-ids }
+      - { type: evidence, evidence: syncareer-citation-gate }
+  - n: 4
+    blocks:
+      - { type: evidence, evidence: syncareer-signups }
+---
+
+Syncareer was a career platform for African students: a saved opportunity, the tailored CV and the interview prep in one application. <Fn n={1}>I built the product and its application layer with AI-assisted development tools, and pitched it for a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship, which it won.</Fn><span class="fn-sep" aria-hidden="true">,</span><Fn n={2} />
+
+Its CV assistant had a problem I didn't see at first. It was given a bullet and nothing else, so it wrote fluent, confident lines that read like evidence and traced back to nothing. The model wasn't the bug. The contract was.
+
+So I rebuilt the request and the response. The assistant now receives an allowlisted set of context items, each with an id and its source: the job's requirements and the student's real evidence. Its answer is a proposal, not an edit. <Fn n={3}>The server parses it, checks that it cites at least one requirement and one piece of evidence it was actually given, and refuses anything that doesn't. Nothing is applied automatically. The student decides.</Fn>
+
+It didn't last. <Fn n={4}>More than 80 people signed up</Fn>, and almost none came back. Looking back, the product wasn't the main problem. I never marketed it, so students arrived once and had no reason to return. And the career space is crowded with startups chasing the same students. The site is still up, but I've paused the project.

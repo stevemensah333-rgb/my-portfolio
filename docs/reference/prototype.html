@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Reliable Narrator — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,900;1,6..96,400;1,6..96,900&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Schibsted+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident first novel; quiet, exact, a little wry.
+   IDEA: the portfolio is a printed book whose every claim carries a footnote you can check.
+   PICTURE: a WebGL book that opens as you scroll, then an editor's red pen and a live sensor rig in the margin.
+   COLOUR and TYPE: ink black, paper, editor's red; Bodoni Moda display, Literata text, JetBrains Mono for data.
+   LAYOUT: cover stage, then a two-column page (text left, margin notes right), epilogue, dark endpaper. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#E8E6E0,#0E0E0D);--paper:light-dark(#F3F2EE,#191816);--ink:light-dark(#121212,#ECE9E1);
+  --soft:light-dark(#4A4843,#B9B5AB);--muted:light-dark(#77756F,#8C887F);--rule:light-dark(#CFCDC6,#34322E);
+  --red:light-dark(#D42C1A,#FF5A43);--ok:light-dark(#1F7A3A,#4FD27A);--card:light-dark(#FFFFFF,#22211E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.proto{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:20;font:500 12px/1 "Schibsted Grotesk",sans-serif;background:var(--ink);color:var(--paper);padding:8px 12px;border-radius:99px;white-space:nowrap}
+.count{position:fixed;right:16px;bottom:16px;z-index:20;font:500 13px "Schibsted Grotesk",sans-serif;background:var(--card);border:1px solid var(--rule);padding:10px 14px;border-radius:99px;transition:border-color .4s}
+.count b{color:var(--red)}
+/* cover stage */
+#open{height:280vh;background:var(--bg);position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(60% 55% at 50% 45%,light-dark(#F7F6F2,#1E1D1B),var(--bg))}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:max(5vw,16px);bottom:6vh;max-width:30ch;transition:opacity .3s}
+.cap h1{font:italic 900 clamp(30px,4vw,48px)/1.05 "Bodoni Moda",serif;margin:0 0 8px;text-wrap:balance}
+.cap p{margin:0;color:var(--soft)}
+.hint{position:absolute;right:max(5vw,16px);bottom:6vh;font:600 15px "Schibsted Grotesk",sans-serif;transition:opacity .3s}
+.fade{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none}
+.fallback{display:none;position:absolute;inset:0;place-items:center}
+.nogl .fallback{display:grid}.nogl canvas{display:none}
+.fallback .book{width:min(300px,60vw);aspect-ratio:.7;background:#121212;color:#F3F2EE;padding:28px;box-shadow:20px 30px 60px #0005;font:italic 900 44px/1 "Bodoni Moda",serif}
+.fallback .book span{color:#E0301E}
+/* page */
+.page{position:relative;padding:clamp(40px,6vw,96px) max(5vw,16px);max-width:1320px;margin:auto}
+.head{display:flex;justify-content:space-between;font:400 13px "JetBrains Mono",monospace;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:clamp(28px,5vw,64px)}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
+h2{font:italic 900 clamp(44px,7vw,104px)/1 "Bodoni Moda",serif;margin:0 0 28px}
+.lede{font:400 clamp(26px,3vw,42px)/1.32 Literata,serif;margin:0 0 28px;text-wrap:pretty}
+.claim{text-decoration:underline 3px transparent;text-underline-offset:7px;transition:text-decoration-color .4s}
+.claim.on{text-decoration-color:var(--red)}
+.fn{border:0;background:none;color:var(--red);font:500 .55em/1 Literata,serif;vertical-align:super;padding:4px 2px;min-width:24px;min-height:28px;margin-right:-4px;border-radius:6px}
+.fn:hover,.fn[aria-expanded=true]{background:light-dark(#F7D9D4,#3A1D18)}
+.body{color:var(--soft);max-width:60ch}
+.margin{position:relative;border-left:1.5px solid var(--red);padding-left:28px;min-height:560px}
+.note{display:none;animation:slide .5s cubic-bezier(.2,.8,.2,1)}
+.note.show{display:block}
+@keyframes slide{from{opacity:0;translate:24px 0}}
+.num{font:900 64px/0.8 "Bodoni Moda",serif;color:var(--red)}
+.lab{font:500 13px "JetBrains Mono",monospace;color:var(--ink);margin:12px 0 6px}
+.note p{margin:0 0 14px;color:var(--soft)}
+.small{font:400 13px/1.5 "JetBrains Mono",monospace;color:var(--muted)}
+.rig{position:relative;height:200px;background:#121212;border-radius:4px;touch-action:none}
+.rig canvas{position:absolute;inset:0;width:100%;height:100%}
+.read{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;background:#0A0A0A;color:#ECE9E1;font:400 13px/1.5 "JetBrains Mono",monospace;padding:12px 14px;margin:0 0 10px}
+.read .st{color:#4FD27A}.read .st.wait{color:#E7B84A}.read .st.bad{color:#FF5A43}
+.spark{position:relative;height:110px;background:var(--card);border:1px solid var(--rule);margin-bottom:14px}
+.spark canvas{position:absolute;inset:0;width:100%;height:100%}
+.ph{border:1.5px dashed var(--rule);display:grid;place-items:center;height:120px;color:var(--muted);font:400 12px "JetBrains Mono",monospace;margin-bottom:14px;text-align:center;padding:8px}
+.cv{background:var(--card);border:1px solid var(--rule);padding:14px;margin-bottom:14px;font-size:15px}
+.cv div{padding:6px 0}.cv .x{color:var(--muted);text-decoration:line-through 2px var(--red)}
+.chip{font:500 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:4px;background:light-dark(#E3F3E7,#173322);color:var(--ok)}
+.chip.no{background:light-dark(#F7D9D4,#3A1D18);color:var(--red)}
+ol.seq{margin:0 0 14px;padding-left:20px;color:var(--soft)}
+.go{font:600 15px "Schibsted Grotesk",sans-serif;color:var(--red);text-decoration:none}
+svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.ink path{fill:none;stroke:var(--red);stroke-width:1.5}
+/* epilogue */
+.epi{border-top:1px solid var(--rule)}
+.say{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 16px}
+.say input{flex:1 1 380px;font:italic 400 20px Literata,serif;padding:14px 16px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);min-height:56px}
+.say button,.tries button{min-height:48px;padding:0 20px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:600 15px "Schibsted Grotesk",sans-serif}
+.tries{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.tries button{background:transparent;color:var(--ink);border-color:var(--rule);font-weight:500;min-height:44px}
+.verdict{position:relative;min-height:220px}
+.line{position:relative;display:inline-block;font:italic 400 clamp(24px,3.4vw,44px)/1.3 Literata,serif;max-width:100%}
+.line canvas{position:absolute;left:-8px;top:0;width:calc(100% + 16px);height:100%;pointer-events:none}
+.stamp{display:inline-block;margin:18px 0 10px;border:2.5px solid currentColor;padding:6px 14px;font:500 18px "JetBrains Mono",monospace;rotate:-5deg;color:var(--red)}
+.stamp.ok{color:var(--ok)}.stamp.fix{color:#C9801A}
+.stamp.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{scale:1.8;opacity:0}}
+.why{max-width:62ch;color:var(--soft);margin:0}
+/* ending */
+.end{background:#121212;color:#F3F2EE;padding:clamp(56px,9vw,140px) max(5vw,16px)}
+.end h2{color:#F3F2EE;max-width:14ch}
+.end p{color:#B9B5AB;max-width:52ch;font-style:italic;font-size:20px}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:36px 0}
+.mail a{font:600 clamp(24px,4vw,48px) "Schibsted Grotesk",sans-serif;text-decoration:underline 3px #E0301E;text-underline-offset:10px;overflow-wrap:anywhere}
+.mail button{min-height:44px;padding:0 16px;border:1px solid #5A5955;background:none;color:#F3F2EE;font:500 14px "Schibsted Grotesk",sans-serif}
+.links{display:flex;flex-wrap:wrap;gap:28px;font:500 17px "Schibsted Grotesk",sans-serif}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.margin{min-height:0;border-left:0;border-top:1.5px solid var(--red);padding:20px 0 0}svg.ink{display:none}.proto{position:absolute}}
+@media(prefers-reduced-motion:reduce){#open{height:100vh}.note,.stamp.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="proto">Phase 2 prototype · readings are simulated · photos to come</div>
+<div class="count" aria-live="polite">Footnotes checked: <b id="n">0</b> of 3</div>
+
+<section id="open" aria-label="Cover">
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="fallback"><div class="book">A Reliable Narrator<span>.</span></div></div>
+    <div class="cap" id="cap"><h1>Stephen Mensah</h1><p>Software engineer moving into embedded systems. A portfolio in three chapters, every claim footnoted.</p></div>
+    <div class="hint" id="hint">Scroll to open the book ↓</div>
+    <div class="fade" id="fade"></div>
+  </div>
+</section>
+
+<section class="page" id="prologue">
+  <div class="head"><span>A Reliable Narrator</span><span>Prologue</span><span>p. 1</span></div>
+  <div class="cols">
+    <div>
+      <h2>Prologue</h2>
+      <p class="lede">Software engineer moving into embedded systems. I build systems that don’t make things up, from <span class="claim" id="c1">live sensor data</span><button class="fn" data-n="1" aria-expanded="false" aria-controls="note1">1</button> to an <span class="claim" id="c3">AI assistant</span><button class="fn" data-n="3" aria-expanded="false" aria-controls="note3">3</button>.</p>
+      <p class="body">In between sits a <span class="claim" id="c2">booking backend a voice agent can’t double-book</span><button class="fn" data-n="2" aria-expanded="false" aria-controls="note2">2</button>. This book is three chapters long. Each one is a project, told plainly, with its footnotes open. Tap any small red number to check what I just said.</p>
+    </div>
+    <aside class="margin" id="margin" aria-live="polite">
+      <div class="note show" id="note0"><p class="small">Margin notes open here. Start with footnote 1.</p></div>
+
+      <div class="note" id="note1">
+        <div class="num">1</div>
+        <div class="lab">Apeiron · Chapter One</div>
+        <p>An energy monitor wired to real hardware. When a sensor goes quiet, it says “unavailable”, never a made-up zero. Try it: drag the clamp off the wire.</p>
+        <div class="rig" id="rig"><canvas aria-label="Sensor rig: a clamp around a wire, connected to an ESP32. Drag the clamp off the wire to stop readings."></canvas></div>
+        <div class="read" role="status"><span>ch.kitchen</span><span id="pw">—</span><span>status</span><span class="st" id="st">live</span></div>
+        <div class="spark"><canvas id="spark" aria-hidden="true"></canvas></div>
+        <p class="small">Demo timeout is 4 s so you don’t wait. The real system marks a channel unavailable after 15 s.</p>
+        <div class="ph">Photo needed: the real wired rig</div>
+        <p class="small">Xanix hackathon, 2nd place · team of four · my part: the software</p>
+        <a class="go" href="#prologue">Read Chapter One →</a>
+      </div>
+
+      <div class="note" id="note2">
+        <div class="num">2</div>
+        <div class="lab">SessionBook · Chapter Two</div>
+        <p>A FastAPI backend a voice agent calls as tools. The agent only asks. The backend decides what is true.</p>
+        <ol class="seq"><li>Two callers ask for Friday 9:00 at the same moment.</li><li>The booking runs in one transaction with the slot row locked.</li><li>One caller gets 9:00 and a confirmation phrase. The other is offered 9:30.</li></ol>
+        <div class="cv"><div>Caller A: 9:00 <span class="chip">booked · A3F9K2</span></div><div>Caller B: 9:00 <span class="chip no">taken</span> → offered 9:30</div></div>
+        <div class="ph">Recording needed: one real call, 60–90 s</div>
+        <a class="go" href="#prologue">Read Chapter Two →</a>
+      </div>
+
+      <div class="note" id="note3">
+        <div class="num">3</div>
+        <div class="lab">Syncareer · Chapter Three</div>
+        <p>A career platform for students. Its CV assistant has to cite evidence for every bullet it writes. No source, no bullet.</p>
+        <div class="cv"><div>Built an offline-first records app for a working farm <span class="chip">src: koranco</span></div><div class="x">Led a team of 20 engineers at a fintech</div><div><span class="chip no">refused · no source</span></div></div>
+        <p class="small">Ashesi seed grant, GH₵5,000 · 80+ sign-ups · it stalled, and Chapter Three says why.</p>
+        <a class="go" href="#prologue">Read Chapter Three →</a>
+      </div>
+    </aside>
+  </div>
+  <svg class="ink" id="ink" aria-hidden="true"><path id="inkp" d=""/></svg>
+</section>
+
+<section class="page epi" id="epilogue">
+  <div class="head"><span>A Reliable Narrator</span><span>Epilogue</span><span>p. 31</span></div>
+  <h2>Write the next line.</h2>
+  <p class="why">Try to make the narrator say something untrue about me. If it isn’t in the evidence, it doesn’t go in the book.</p>
+  <form class="say" id="say"><label class="sr" for="q">A sentence about Stephen</label><input id="q" autocomplete="off" placeholder="Stephen is…" value="Stephen is a senior machine-learning engineer."><button>Submit to the editor</button></form>
+  <div class="tries" id="tries"></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</section>
+
+<section class="end" id="end">
+  <h2>The next chapter is not written yet.</h2>
+  <p>Let’s write it together. Remote work, internships, or a hard problem about making software tell the truth.</p>
+  <div class="mail"><a href="mailto:stevemensah333@gmail.com">stevemensah333@gmail.com</a><button id="copy">Copy address</button></div>
+  <div class="links"><a href="https://github.com/stevemensah333-rgb">GitHub ↗</a><a href="https://www.linkedin.com/in/stephen-mensah-867538348">LinkedIn ↗</a><a href="https://stephen-mensah-portfolio.vercel.app/Stephen-Mensah-Resume.pdf">Résumé ↗</a></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
+const ease = t => t<.5 ? 4*t*t*t : 1-((-2*t+2)**3)/2;
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+
+/* ---------- footnote counter ---------- */
+const seen = new Set();
+function mark(n){ seen.add(n); $('#n').textContent = seen.size; }
+
+/* ---------- 1. WebGL book ---------- */
+const stage = $('#stage'), cv = $('#gl');
+let renderer = null;
+try { if (!window.THREE || RM) throw 0; renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); }
+catch (e) { stage.classList.add('nogl'); }
+
+if (renderer) {
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  scene.add(new THREE.AmbientLight(0xffffff, .55));
+  const key = new THREE.DirectionalLight(0xffffff, .95); key.position.set(3, 4, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffe6d8, .35); rim.position.set(-5, 2, -2); scene.add(rim);
+
+  const W = 2.6, H = 3.7, T = .34, C = .035;
+  const mkTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+  const wrap = (x, s, X, Y, max, lh) => { let line = '', y = Y; for (const w of s.split(' ')) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > max && line) { x.fillText(line, X, y); line = w; y += lh; } else line = tst; } x.fillText(line, X, y); };
+  const mat = (o) => new THREE.MeshStandardMaterial(Object.assign({roughness: .85, metalness: 0}, o));
+
+  const book = new THREE.Group(); scene.add(book);
+  const black = mat({color: 0x141414, roughness: .6});
+  const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, C), black); back.position.z = -T/2 + C/2; book.add(back);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(C, H, T), black); spine.position.x = -W/2; book.add(spine);
+  let pageMesh, coverPivot = new THREE.Group(); coverPivot.position.set(-W/2, 0, T/2 - C/2); book.add(coverPivot);
+
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), new THREE.MeshBasicMaterial({transparent: true, depthWrite: false,
+    map: mkTex(256, 64, (x, w, h) => { const g = x.createRadialGradient(w/2, h/2, 2, w/2, h/2, w/2); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); })}));
+  shadow.rotation.x = -Math.PI/2; shadow.position.y = -H/2 - .02; book.add(shadow);
+
+  function build() {
+    const cover = mkTex(1024, 1457, (x, w, h) => {
+      x.fillStyle = '#141414'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(255,255,255,${Math.random()*.025})`; x.fillRect(Math.random()*w, Math.random()*h, 2, 2); }
+      x.fillStyle = '#F3F2EE'; x.font = 'italic 900 178px "Bodoni Moda"'; x.fillText('A Reliable', 70, 560); x.fillText('Narrator', 70, 760);
+      const nw = x.measureText('Narrator').width; x.fillStyle = '#E0301E'; x.beginPath(); x.arc(70 + nw + 34, 738, 26, 0, 7); x.fill();
+      x.fillStyle = '#9A9890'; x.font = 'italic 400 40px Literata'; x.fillText('A portfolio in three chapters,', 74, 900); x.fillText('every claim footnoted.', 74, 954);
+      x.fillStyle = '#3A3A38'; x.fillRect(74, 1300, w - 148, 2);
+      x.fillStyle = '#F3F2EE'; x.font = '500 30px "JetBrains Mono"'; x.fillText('STEPHEN MENSAH', 74, 1370);
+    });
+    const inside = mkTex(1024, 1457, (x, w, h) => {
+      x.fillStyle = '#B5261A'; x.fillRect(0, 0, w, h);
+      x.strokeStyle = 'rgba(255,255,255,.08)'; for (let i = -h; i < w; i += 28) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); }
+      x.fillStyle = '#F3F2EE'; x.font = 'italic 400 46px Literata'; wrap(x, 'Every claim in this book has a footnote. Check any of them.', 110, 640, 800, 66);
+    });
+    const page = mkTex(1024, 1457, (x, w, h) => {
+      x.fillStyle = '#F3F2EE'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#77756F'; x.font = '400 24px "JetBrains Mono"'; x.fillText('A RELIABLE NARRATOR', 90, 110); x.fillText('p. 1', w - 160, 110);
+      x.fillStyle = '#CFCDC6'; x.fillRect(90, 140, w - 180, 2);
+      x.fillStyle = '#121212'; x.font = 'italic 900 150px "Bodoni Moda"'; x.fillText('Prologue', 84, 380);
+      x.font = '400 54px Literata'; wrap(x, 'Software engineer moving into embedded systems. I build systems that don’t make things up, from live sensor data to an AI assistant.', 90, 520, 840, 78);
+      x.fillStyle = '#D42C1A'; x.font = '500 28px "JetBrains Mono"'; x.fillText('keep scrolling to read ↓', 90, 1340);
+    });
+    const edges = mkTex(64, 512, (x, w, h) => { x.fillStyle = '#ECEAE4'; x.fillRect(0, 0, w, h); for (let i = 0; i < h; i += 3) { x.fillStyle = i % 6 ? '#DAD7CF' : '#F3F2EE'; x.fillRect(0, i, w, 1); } });
+    const edgeV = edges.clone(); edgeV.needsUpdate = true; edgeV.rotation = Math.PI/2; edgeV.center.set(.5, .5);
+    const em = mat({map: edges}), emv = mat({map: edgeV});
+    pageMesh = new THREE.Mesh(new THREE.BoxGeometry(W - .07, H - .08, T - 2*C), [emv, emv, em, em, mat({map: page}), em]);
+    pageMesh.position.x = .02; book.add(pageMesh);
+    const coverMesh = new THREE.Mesh(new THREE.BoxGeometry(W, H, C), [black, black, black, black, mat({map: cover, roughness: .55}), mat({map: inside})]);
+    coverMesh.position.x = W/2; coverPivot.add(coverMesh);
+  }
+
+  let target = 0, p = 0, mx = 0, my = 0, live = false;
+  const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); };
+  new ResizeObserver(size).observe(stage);
+  addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; });
+  const onScroll = () => { const r = $('#open').getBoundingClientRect(); target = clamp(-r.top / (r.height - innerHeight)); };
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const narrow = () => innerWidth < 700;
+
+  function frame() {
+    if (!live) return;
+    p += (target - p) * .09;
+    const open = ease(clamp(p / .62)), dive = ease(clamp((p - .55) / .45));
+    coverPivot.rotation.y = -Math.PI * .985 * open;
+    book.rotation.y = lerp(.55, 0, open) + mx * .12 * (1 - dive);
+    book.rotation.x = lerp(-.1, 0, open) + my * .08 * (1 - dive);
+    book.position.x = lerp(narrow() ? 0 : 1.2, W*.0, open);
+    const far = narrow() ? 11.5 : 9;
+    cam.position.set(lerp(0, 0, dive), lerp(.4, .9, dive), lerp(far, 3.1, dive));
+    cam.lookAt(0, lerp(0, .9, dive), 0);
+    $('#fade').style.opacity = clamp((p - .86) / .12);
+    $('#cap').style.opacity = 1 - clamp(p / .2);
+    $('#hint').style.opacity = 1 - clamp(p / .15);
+    renderer.render(scene, cam);
+    requestAnimationFrame(frame);
+  }
+  Promise.all(['italic 900 100px "Bodoni Moda"', '400 40px Literata', 'italic 400 40px Literata', '500 20px "JetBrains Mono"'].map(f => document.fonts.load(f)))
+    .catch(() => {}).then(() => { build(); size();
+      new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !live) { live = true; requestAnimationFrame(frame); } else if (!v) live = false; }).observe(stage); });
+}
+
+/* ---------- 2. Footnotes with ink ---------- */
+const pg = $('#prologue'), ink = $('#inkp');
+let active = 0;
+function drawInk(n, animate) {
+  const btn = document.querySelector(`.fn[data-n="${n}"]`), note = $('#note' + n);
+  if (!btn || !note || innerWidth <= 900) { ink.setAttribute('d', ''); return; }
+  const P = pg.getBoundingClientRect(), t = note.querySelector('.num').getBoundingClientRect(), m = $('#margin').getBoundingClientRect();
+  const rs = $('#c' + n).getClientRects(), u = rs[rs.length - 1];
+  const x1 = u.right - P.left, y1 = u.bottom + 4 - P.top, gx = m.left - P.left - 22, x2 = t.left - P.left - 6, y2 = t.top + 30 - P.top, r = 14, dir = y2 < y1 ? -1 : 1;
+  ink.setAttribute('d', `M${x1},${y1} H${gx - r} Q${gx},${y1} ${gx},${y1 + dir*r} V${y2 - dir*r} Q${gx},${y2} ${gx + r},${y2} H${x2}`);
+  const L = ink.getTotalLength(); ink.style.transition = 'none'; ink.style.strokeDasharray = L;
+  ink.style.strokeDashoffset = animate && !RM ? L : 0;
+  if (animate && !RM) requestAnimationFrame(() => { ink.style.transition = 'stroke-dashoffset .7s cubic-bezier(.6,0,.2,1)'; ink.style.strokeDashoffset = 0; });
+}
+document.querySelectorAll('.fn').forEach(b => b.addEventListener('click', () => {
+  const n = +b.dataset.n; active = n; mark(n);
+  document.querySelectorAll('.note').forEach(x => x.classList.toggle('show', x.id === 'note' + n));
+  document.querySelectorAll('.fn').forEach(x => x.setAttribute('aria-expanded', x === b));
+  document.querySelectorAll('.claim').forEach(c => c.classList.toggle('on', c.id === 'c' + n));
+  requestAnimationFrame(() => drawInk(n, true));
+  if (n === 1) rigStart();
+  if (innerWidth <= 900) $('#note' + n).scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'nearest'});
+}));
+new ResizeObserver(() => active && drawInk(active, false)).observe(pg);
+
+/* ---------- 3. Canvas sensor rig ---------- */
+const rig = $('#rig'), rc = rig.querySelector('canvas'), rx = rc.getContext('2d');
+const sp = $('#spark'), sx = sp.getContext('2d');
+const TIMEOUT = 4;
+let clampOn = true, drag = false, cl = {x: 0, y: 0}, last = performance.now(), lastVal = 1284, series = [], running = false, tick = 0;
+const fit = c => { const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); c.width = r.width*d; c.height = r.height*d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); return r; };
+let RW = 0, RH = 0, SW = 0, SH = 0;
+const resizeRig = () => { const a = fit(rc); RW = a.width; RH = a.height; const b = fit(sp); SW = b.width; SH = b.height; if (clampOn) { cl.x = RW*.58; cl.y = RH*.42; } };
+new ResizeObserver(resizeRig).observe(rig);
+const wireY = () => RH*.42;
+function pos(e) { const r = rc.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+rc.addEventListener('pointerdown', e => { const q = pos(e); if (Math.hypot(q.x - cl.x, q.y - cl.y) < 34) { drag = true; rc.setPointerCapture(e.pointerId); } });
+rc.addEventListener('pointermove', e => { const q = pos(e); rc.style.cursor = Math.hypot(q.x - cl.x, q.y - cl.y) < 34 ? 'grab' : 'default'; if (!drag) return; cl.x = clamp(q.x, 24, RW - 24); cl.y = clamp(q.y, 24, RH - 24); clampOn = Math.abs(cl.y - wireY()) < 16 && cl.x > 40 && cl.x < RW - 40; });
+rc.addEventListener('pointerup', () => { drag = false; if (clampOn) cl.y = wireY(); });
+rc.tabIndex = 0;
+rc.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); clampOn = !clampOn; cl.y = clampOn ? wireY() : RH*.78; } });
+
+function drawRig(t) {
+  const x = rx, wy = wireY();
+  x.clearRect(0, 0, RW, RH);
+  x.fillStyle = '#8C887F'; x.font = '500 11px "JetBrains Mono"'; x.fillText(drag ? 'release on the wire to clamp' : 'drag the clamp  ·  space toggles', 14, 20);
+  x.strokeStyle = '#5A5955'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, wy); x.lineTo(RW, wy); x.stroke();
+  x.fillStyle = '#E7B84A'; for (let i = 0; i < 14; i++) { const px = ((t*.09 + i*RW/14) % RW); x.globalAlpha = .55 + .45*Math.sin(t*.004 + i); x.beginPath(); x.arc(px, wy, 2.4, 0, 7); x.fill(); } x.globalAlpha = 1;
+  const bx = 18, by = RH - 58; x.fillStyle = '#1F3B2A'; x.fillRect(bx, by, 96, 40); x.strokeStyle = '#4FD27A'; x.lineWidth = 1; x.strokeRect(bx, by, 96, 40);
+  x.fillStyle = '#4FD27A'; x.font = '500 11px "JetBrains Mono"'; x.fillText('ESP32', bx + 10, by + 17); x.fillText(clampOn ? '● reading' : '○ no input', bx + 10, by + 32);
+  x.strokeStyle = '#9A9890'; x.lineWidth = 2; x.beginPath(); x.moveTo(bx + 96, by + 20); x.bezierCurveTo(cl.x - 40, by + 20, cl.x, cl.y + 60, cl.x, cl.y + 20); x.stroke();
+  x.lineWidth = 9; x.strokeStyle = clampOn ? '#F3F2EE' : '#B9B5AB'; x.beginPath(); x.arc(cl.x, cl.y, 18, .35*Math.PI, 2.65*Math.PI); x.stroke();
+  x.fillStyle = '#E0301E'; x.fillRect(cl.x - 6, cl.y + 14, 12, 10);
+}
+function drawSpark() {
+  const x = sx, red = css('--red'), ink2 = css('--ink'), mu = css('--muted'); x.clearRect(0, 0, SW, SH);
+  const N = 60, pad = 10, top = 14, bot = SH - 22, max = 1600, X = i => pad + (SW - 2*pad) * i / (N - 1), Y = v => bot - (bot - top) * v / max;
+  x.setLineDash([3, 4]); x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(pad, bot); x.lineTo(SW - pad, bot); x.stroke(); x.setLineDash([]);
+  x.fillStyle = mu; x.font = '400 11px "JetBrains Mono"'; x.fillText('0 W — what a careless dashboard would draw', pad, SH - 6);
+  const s = series.slice(-N), off = N - s.length; let up = false; x.strokeStyle = ink2; x.lineWidth = 2; x.beginPath();
+  s.forEach((v, i) => { if (v.v == null) { up = false; return; } const px = X(i + off), py = Y(v.v); up ? x.lineTo(px, py) : x.moveTo(px, py); up = true; }); x.stroke();
+  let st = -1; s.forEach((v, i) => { if (v.u && st < 0) st = i; if ((!v.u || i === s.length - 1) && st >= 0) { const a = X(st + off), b = X(i + off);
+    x.fillStyle = red; x.globalAlpha = .12; x.fillRect(a, top, b - a, bot - top); x.globalAlpha = 1; if (b - a > 70) { x.fillStyle = red; x.fillText('unknown', a + 6, top + 12); } st = -1; } });
+}
+function rigLoop(t) {
+  if (!running) return;
+  drawRig(t);
+  if (t - tick > 400) { tick = t; const now = performance.now();
+    if (clampOn) { lastVal = Math.round(1240 + 60*Math.sin(now/900) + Math.random()*40); last = now; series.push({v: lastVal}); }
+    else series.push({v: null, u: (now - last)/1000 >= TIMEOUT});
+    const age = (now - last)/1000, st = $('#st'), pw = $('#pw');
+    if (clampOn) { pw.textContent = lastVal.toLocaleString() + ' W'; st.textContent = 'live'; st.className = 'st'; }
+    else if (age < TIMEOUT) { pw.textContent = lastVal.toLocaleString() + ' W (stale)'; st.textContent = `waiting · last reading ${age.toFixed(1)} s ago`; st.className = 'st wait'; }
+    else { pw.textContent = '—'; st.textContent = `UNAVAILABLE · no reading for ${age.toFixed(0)} s`; st.className = 'st bad'; }
+    drawSpark(); }
+  requestAnimationFrame(rigLoop);
+}
+function rigStart() { resizeRig(); if (!running) { running = true; requestAnimationFrame(rigLoop); } }
+new IntersectionObserver(es => { if (!es[0].isIntersecting) running = false; else if ($('#note1').classList.contains('show')) rigStart(); }).observe(rig);
+
+/* ---------- 4. The editor ---------- */
+const RULES = [
+  {re: /\b(senior|lead|principal|staff|expert|veteran|\d+\+? years)\b/i, k: 'no', why: 'No. I’m a second-year Computer Science student. Nothing in the evidence supports seniority.'},
+  {re: /machine[- ]?learning|\bml\b|data scientist|ai researcher/i, k: 'no', why: 'Not in evidence. I build applications that use AI. I don’t train models, and I won’t claim to.'},
+  {re: /(built|designed|made|soldered).*(esp32|hardware|board|circuit|sensor)|(hardware|board).*(himself|alone|by himself)/i, k: 'fix', why: 'Partly. The Apeiron hardware was a team build. My part was the software that reads it.', fn: 1},
+  {re: /embedded/i, k: 'fix', why: 'Moving into it, not there yet: club training in soldering and flashing boards, plus Apeiron’s software.', fn: 1},
+  {re: /hackathon|xanix|2nd|second place/i, k: 'ok', why: 'Supported. Xanix hackathon, 2nd place, with a team of four.', fn: 1},
+  {re: /grant|seed|fund/i, k: 'ok', why: 'Supported. Ashesi backed Syncareer with a GH₵5,000 seed grant.', fn: 3},
+  {re: /book|double|fastapi|voice|sessionbook|backend/i, k: 'ok', why: 'Supported. SessionBook’s booking runs in one locked transaction.', fn: 2},
+  {re: /esp32|sensor|energy|apeiron|zero|unavailable/i, k: 'ok', why: 'Supported. Apeiron never shows a reading it didn’t take.', fn: 1},
+  {re: /syncareer|career|cite|citation|cv/i, k: 'ok', why: 'Supported. Syncareer’s assistant must cite a source for every bullet.', fn: 3},
+  {re: /ashesi|student|computer science/i, k: 'ok', why: 'Supported. Second-year Computer Science at Ashesi University.'}
+];
+const TRIES = ['Stephen is a senior machine-learning engineer.', 'Stephen built the ESP32 hardware himself.', 'Stephen placed 2nd at a hackathon.', 'Stephen has 10 years of experience.', 'Stephen won a seed grant.'];
+$('#tries').innerHTML = '<span class="small" style="align-self:center">Or try:</span>' + TRIES.map((t, i) => `<button type="button" data-i="${i}">${t.replace('Stephen ', '…')}</button>`).join('');
+$('#tries').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#q').value = TRIES[b.dataset.i]; judge(); });
+$('#say').addEventListener('submit', e => { e.preventDefault(); judge(); });
+const esc = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+function judge() {
+  const s = $('#q').value.trim(); if (!s) return;
+  const r = RULES.find(x => x.re.test(s)) || {k: 'no', why: 'Nothing in the evidence supports this, so it stays out of the book.'};
+  const label = {no: '[CITATION NEEDED]', fix: '[CORRECTED]', ok: '✓ SUPPORTED'}[r.k];
+  const cls = {no: '', fix: 'fix', ok: 'ok'}[r.k];
+  $('#verdict').innerHTML = `<div class="line" id="ln">${esc(s)}<canvas></canvas></div><br><span class="stamp ${cls}">${label}</span><p class="why">${esc(r.why)}${r.fn ? ` <a class="go" href="#prologue" data-fn="${r.fn}">See footnote ${r.fn} →</a>` : ''}</p>`;
+  const st = $('#verdict .stamp'); if (!RM) { st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); st.style.animationDelay = r.k === 'ok' ? '0s' : '.55s'; st.style.animationFillMode = 'backwards'; }
+  if (r.k !== 'ok') strike($('#ln'), r.k === 'fix');
+  const a = $('#verdict a[data-fn]'); if (a) a.addEventListener('click', () => setTimeout(() => document.querySelector(`.fn[data-n="${a.dataset.fn}"]`).click(), 400));
+}
+function strike(line, partial) {
+  const c = line.querySelector('canvas'), r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2);
+  c.width = r.width*d; c.height = r.height*d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+  x.strokeStyle = css('--red'); x.lineCap = 'round'; x.lineWidth = 3.5;
+  const lh = parseFloat(getComputedStyle(line).lineHeight), rows = Math.max(1, Math.round(r.height / lh));
+  const pts = []; for (let k = 0; k < rows; k++) { const y = lh*(k + .55), w = k === rows - 1 ? r.width - 4 : r.width - 4;
+    for (let i = 0; i <= 40; i++) pts.push([8 + (w - 8)*i/40 * (partial ? .55 : 1), y + Math.sin(i*1.7 + k)*2.2 + (Math.random() - .5)*1.4, i === 0]); }
+  let i = 0; const step = () => { const n = RM ? pts.length : Math.min(pts.length, i + 6);
+    for (; i < n; i++) { const [px, py, mv] = pts[i]; if (mv || i === 0) { x.beginPath(); x.moveTo(px, py); } else { x.lineTo(px, py); x.stroke(); x.beginPath(); x.moveTo(px, py); } }
+    if (i < pts.length) requestAnimationFrame(step); };
+  step();
+}
+
+/* ---------- 5. Ending ---------- */
+$('#copy').addEventListener('click', async e => { try { await navigator.clipboard.writeText('stevemensah333@gmail.com'); e.target.textContent = 'Copied'; } catch (err) { e.target.textContent = 'Select the address to copy'; } });
+}
+</script>
+</body>
+</html>

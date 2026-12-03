@@ -1,0 +1,144 @@
+---
+/**
+ * /chapters/<slug>/ — one template for every chapter in the `chapters`
+ * collection (Phase 4 Stage 3; frame 03 of the Figma storyboard).
+ *
+ *   running head · "Chapter One" · title · one line in mono
+ *   text column: the chapter's MDX, with <Fn> footnote markers
+ *   margin: the figure, the Author's Note, then the footnotes
+ *   "Turn the page →" to the next chapter, or to the Epilogue
+ *
+ * Footnotes use the Stage 2 system unchanged: <Fn> is Footnote.astro,
+ * and the notes are a FootnoteList in the Spread's margin.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import BookLayout from '../../layouts/BookLayout.astro';
+import Spread from '../../components/book/Spread.astro';
+import Footnote from '../../components/book/Footnote.astro';
+import FootnoteList from '../../components/book/FootnoteList.astro';
+import AuthorsNote from '../../components/book/AuthorsNote.astro';
+import ChapterFigure from '../../components/book/ChapterFigure.astro';
+import { chapterHref, chapterName, EPILOGUE_HREF, type Note } from '../../lib/chapters';
+import { SETTINGS } from '../../lib/scenes';
+import { MARKS } from '../../lib/marks';
+import PageTurn from '../../components/book/PageTurn.astro';
+
+export const getStaticPaths = (async () => {
+  const chapters = (await getCollection('chapters')).sort((a, b) => a.data.number - b.data.number);
+  return chapters.map((chapter, i) => {
+    const next = chapters[i + 1];
+    return {
+      params: { slug: chapter.data.slug },
+      props: {
+        chapter,
+        // The page turn (Stage 7 item 5) is only between chapters: not from the last chapter to the Epilogue.
+        next: next
+          ? { href: chapterHref(next.data.slug), label: `${chapterName(next.data.number)}: ${next.data.title}`, turn: true }
+          : { href: EPILOGUE_HREF, label: 'Epilogue: Write the next line.', turn: false },
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { chapter, next } = Astro.props;
+const { number, title, project, oneLine, page, authorsNote, footnotes } = chapter.data;
+const { Content } = await render(chapter);
+const name = chapterName(number);
+
+const notes: Note[] = footnotes.map(({ n, blocks }) => ({ n, label: `${name} · evidence`, blocks }));
+---
+
+<BookLayout
+  title={`${project}, ${name}: ${title} — Stephen Mensah`}
+  description={`${project}: ${oneLine}`}
+  section={name}
+  page={page}
+  image={`/og/${chapter.data.slug}.png`}
+  imageAlt={`${name} of A Reliable Narrator: ${title}`}
+  ogType="article"
+  setting={SETTINGS[chapter.data.slug]}
+  mark={MARKS[chapter.data.slug]}
+>
+  <article class="chapter" aria-labelledby="chapter-title">
+    <Spread footnotes marginLabel="Figure, Author’s note and footnotes">
+      <p class="chapter__kicker t-label">{name}</p>
+      <h1 class="t-title chapter__title" id="chapter-title">{title}</h1>
+      <p class="chapter__summary t-small">{project} · {oneLine}</p>
+
+      <div class="chapter__body">
+        <Content components={{ Fn: Footnote }} />
+      </div>
+
+      <p class="chapter__next">
+        <a href={next.href} rel="next" data-turn={next.turn ? '' : undefined}>
+          <span class="chapter__turn t-ui">Turn the page <span aria-hidden="true">→</span></span>
+          <span class="chapter__next-title t-small">{next.label}</span>
+        </a>
+      </p>
+
+      <Fragment slot="margin">
+        <ChapterFigure chapter={chapter} />
+        <AuthorsNote text={authorsNote} />
+        <h2 class="sr-only">Footnotes</h2>
+        <FootnoteList notes={notes} />
+      </Fragment>
+    </Spread>
+  </article>
+  {next.turn && <PageTurn />}
+</BookLayout>
+
+<style>
+  .chapter__kicker {
+    margin: 0 0 var(--space-xs);
+    color: var(--red);
+  }
+
+  .chapter__title {
+    margin-bottom: var(--space-m);
+    text-wrap: balance;
+  }
+
+  .chapter__summary {
+    max-width: var(--measure);
+    margin: 0 0 var(--space-xl);
+  }
+
+  .chapter__body {
+    max-width: var(--measure);
+    font-size: var(--step-body-lg);
+  }
+
+  .chapter__body :global(p) {
+    margin: 0 0 var(--space-m);
+    text-wrap: pretty;
+  }
+
+  /* Between two footnote markers in a row, as in print: ²,³ */
+  .chapter__body :global(.fn-sep) {
+    margin-left: 0.125rem;
+    color: var(--red);
+    font-size: 0.55em;
+    vertical-align: super;
+  }
+
+  .chapter__next {
+    margin: var(--space-2xl) 0 0;
+  }
+
+  .chapter__next a {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-height: var(--target);
+    text-decoration: none;
+  }
+
+  .chapter__turn {
+    color: var(--red);
+  }
+
+  .chapter__next a:hover .chapter__turn {
+    text-decoration: underline;
+  }
+</style>

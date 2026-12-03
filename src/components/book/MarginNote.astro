@@ -1,0 +1,217 @@
+---
+/**
+ * One footnote: numeral, a label, its blocks, an optional link onward
+ * (the Prologue's notes link to their chapter) and a link back to the
+ * marker in the text.
+ *
+ * Without JavaScript it's an ordinary numbered note at the foot of the
+ * section, with a visible "Back to the text" link. With JavaScript it
+ * opens in the margin (see FootnoteList), and the back link is shown
+ * only when it has keyboard focus.
+ *
+ * Evidence blocks show the item's `need` as a labelled placeholder while
+ * the evidence is still needed (AGENTS.md §5). Demo blocks are slots for
+ * the clamp rig (ClampRig).
+ */
+import { getEntries } from 'astro:content';
+import Evidence from './Evidence.astro';
+import ClampRig from './ClampRig.astro';
+import type { Note } from '../../lib/chapters';
+
+interface Props {
+  note: Note;
+}
+
+const { n, label, blocks, go } = Astro.props.note;
+
+const evidenceRefs = blocks.flatMap((block) => (block.type === 'evidence' ? [block.evidence] : []));
+const evidence = new Map((await getEntries(evidenceRefs)).map((item) => [item.id, item]));
+
+const titleId = `fn-${n}-title`;
+---
+
+<li class="note" id={`fn-${n}`} data-note={n} tabindex="-1" aria-labelledby={titleId}>
+  <h3 class="note__head" id={titleId}>
+    <span class="note__num t-numeral" aria-hidden="true">{n}</span>
+    <span class="sr-only">Footnote {n}: </span>
+    <span class="note__label t-label">{label}</span>
+  </h3>
+
+  {
+    blocks.map((block) => {
+      switch (block.type) {
+        case 'text':
+          return <p class="note__text">{block.text}</p>;
+        case 'aside':
+          return <p class="note__aside t-small">{block.text}</p>;
+        case 'steps':
+          return (
+            <ol class="note__steps">
+              {block.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ol>
+          );
+        case 'example':
+          return (
+            <figure class="note__figure" aria-label={block.illustration ? undefined : block.label}>
+              <div class="note__example">
+                {block.rows.map((row) => (
+                  <div class="note__row">
+                    {row.text && (row.struck ? <del class="note__struck">{row.text}</del> : row.text)}
+                    {row.text && row.chip && ' '}
+                    {row.chip && <span class:list={['chip', `chip--${row.chip.tone}`]}>{row.chip.label}</span>}
+                    {row.after && ` ${row.after}`}
+                  </div>
+                ))}
+              </div>
+              {block.illustration && (
+                <figcaption class="note__caption t-small">
+                  Illustration<span class="sr-only">: {block.label}</span>
+                </figcaption>
+              )}
+            </figure>
+          );
+        case 'demo':
+          return <ClampRig />;
+        case 'evidence': {
+          const item = evidence.get(block.evidence.id);
+          if (!item) throw new Error(`Footnote ${n}: unknown evidence ${block.evidence.id}`);
+          return <Evidence item={item} />;
+        }
+      }
+    })
+  }
+
+  {
+    go && (
+      <a class="note__go t-ui" href={go.href}>
+        {go.text} <span aria-hidden="true">→</span>
+      </a>
+    )
+  }
+  <a class="note__back t-small" href={`#fnref-${n}`} data-back={n}><span aria-hidden="true">↩</span>Back to the text</a>
+</li>
+
+<style>
+  .note {
+    position: relative;
+  }
+
+  .note:focus {
+    outline: none;
+  }
+
+  .note:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: var(--space-2xs);
+  }
+
+  .note__head {
+    margin: 0;
+    font: inherit;
+  }
+
+  .note__num {
+    display: block;
+  }
+
+  .note__label {
+    display: block;
+    margin: var(--space-xs) 0 0.375rem;
+    color: var(--ink);
+  }
+
+  .note__text,
+  .note__aside {
+    margin: 0 0 0.875rem;
+  }
+
+  .note__text,
+  .note__steps {
+    color: var(--soft);
+  }
+
+  .note__steps {
+    margin: 0 0 0.875rem;
+    padding-left: 1.25rem;
+  }
+
+  .note__figure {
+    margin: 0 0 0.875rem;
+  }
+
+  .note__caption {
+    margin-top: var(--space-3xs);
+  }
+
+  .note__example {
+    padding: 0.875rem;
+    background: var(--card);
+    border: var(--rule-hair) solid var(--rule);
+    font-size: var(--step-ui);
+  }
+
+  .note__row {
+    padding: 0.375rem 0;
+  }
+
+  .note__struck {
+    color: var(--muted);
+    text-decoration: line-through 2px var(--red);
+  }
+
+  .chip {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-s);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono-strong);
+    font-size: var(--step-mono-sm);
+    white-space: nowrap;
+  }
+
+  .chip--ok {
+    background: var(--ok-wash);
+    color: var(--ok);
+  }
+
+  .chip--no {
+    background: var(--red-wash);
+    color: var(--red);
+  }
+
+  .note__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--target);
+    color: var(--red);
+    text-decoration: none;
+  }
+
+  .note__go:hover {
+    text-decoration: underline;
+  }
+
+  .note__back {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    width: fit-content;
+    min-height: var(--target);
+    color: var(--muted);
+  }
+
+  /* With JavaScript the note sits in the margin beside its marker, so
+     the way back is only needed from the keyboard: hidden until it has
+     focus, like the skip link. */
+  :global(.js) .note__back:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

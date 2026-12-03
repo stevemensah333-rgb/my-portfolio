@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blocks a commit that would add private documents: anything under
+# source-material/, a known private file name, or a byte-identical copy
+# of a local original. Runs only tests/private-files.test.mjs, so commits
+# stay fast; the full suite runs in CI.
+#
+# Enabled by `npm install` (the prepare script sets core.hooksPath).
+if ! node --test --test-reporter=dot tests/private-files.test.mjs >/dev/null 2>&1; then
+  echo "pre-commit: blocked. A private document is staged or tracked:" >&2
+  node --test --test-reporter=spec tests/private-files.test.mjs 2>&1 | grep -E "✖|Private|private|ignored" | sort -u >&2
+  echo "Unstage it (git restore --staged <path>). Never commit files from source-material/." >&2
+  exit 1
+fi

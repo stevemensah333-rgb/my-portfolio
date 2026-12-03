@@ -1,0 +1,179 @@
+---
+/**
+ * A section's footnotes. Goes in a Spread's margin slot, with the
+ * Spread's `footnotes` option set:
+ *
+ *   <Spread footnotes marginLabel="Footnotes">
+ *     <p>… <Footnote n={1}>a claim</Footnote> …</p>
+ *     <FootnoteList slot="margin" notes={notes} />
+ *   </Spread>
+ *
+ * Without JavaScript: an ordered list of ordinary footnotes under the
+ * text, each with a link back to its marker.
+ *
+ * With JavaScript (src/scripts/footnotes.ts): one note at a time, in the
+ * margin on wide screens and under the text below 900 px, an ink line
+ * from claim to note, and the "Footnotes checked" count. The count and
+ * the margin's opening line are hidden without JavaScript, where
+ * neither would be true.
+ *
+ * The count floats at the bottom right of the window; below 400 px,
+ * where it would cover the text, it sits inline after the last note,
+ * at the end of the section. A page with a second FootnoteList passes
+ * `count={false}` to it, so only one count shows; it counts the notes
+ * of every list on the page (src/scripts/footnotes.ts).
+ */
+import MarginNote from './MarginNote.astro';
+import type { Note } from '../../lib/chapters';
+
+interface Props {
+  notes: Note[];
+  /** Show the "Footnotes checked" count. One per page. */
+  count?: boolean;
+}
+
+const { count = true } = Astro.props;
+
+const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
+---
+
+<div class="footnotes" data-footnotes>
+  <p class="footnotes__intro t-small" data-fn-intro>Margin notes open here. Start with footnote 1.</p>
+  <ol class="footnotes__list">
+    {notes.map((note) => <MarginNote note={note} />)}
+  </ol>
+  {
+    count && (
+      <p class="footnotes__count" data-fn-count aria-live="polite" aria-atomic="true" hidden>
+        Footnotes checked: <b data-fn-seen>0</b> of <span data-fn-total>{notes.length}</span>
+      </p>
+    )
+  }
+</div>
+
+<script>
+  import { initFootnotes } from '../../scripts/footnotes';
+
+  for (const list of document.querySelectorAll<HTMLElement>('[data-footnotes]')) initFootnotes(list);
+</script>
+
+<style>
+  .footnotes__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footnotes__intro {
+    display: none;
+    margin: 0;
+  }
+
+  /* ---- Without JavaScript: ordinary footnotes ------------------- */
+  .footnotes__list > :global(.note) {
+    max-width: var(--measure);
+  }
+
+  .footnotes__list > :global(.note + .note) {
+    margin-top: var(--space-2xl);
+  }
+
+  /* ---- With JavaScript: one note at a time ---------------------- */
+  :global(.js) .footnotes__intro:not([hidden]) {
+    display: block;
+  }
+
+  :global(.js) .footnotes__list > :global(.note) {
+    display: none;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  /* :target keeps a note reachable if the script never ran. */
+  :global(.js) .footnotes__list > :global(.note.is-open),
+  :global(.js) .footnotes__list > :global(.note:target) {
+    display: block;
+  }
+
+  /* Part of the ink (DESIGN.md motion primitive 2): the note fades in
+     as the line reaches it, over the stroke's last 200 ms. Below 900 px
+     there's no line, so the fade starts at once. */
+  :global(.js) .footnotes__list > :global(.note.is-open) {
+    animation: note-arrives var(--dur-ink-arrive) var(--ease-ink) both;
+  }
+
+  @keyframes note-arrives {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 56.3125rem) {
+    :global(.js) .footnotes {
+      min-height: var(--margin-min);
+    }
+
+    :global(.js) .footnotes__list > :global(.note.is-open) {
+      animation-delay: calc(var(--dur-ink) - var(--dur-ink-arrive));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .footnotes__list > :global(.note.is-open) {
+      animation: none;
+    }
+  }
+
+  .footnotes__count {
+    position: fixed;
+    right: var(--space-s);
+    bottom: var(--space-s);
+    z-index: 20;
+    margin: 0;
+    padding: 0.625rem 0.875rem;
+    border: var(--rule-hair) solid var(--rule);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    font-family: var(--font-ui);
+    font-weight: var(--weight-ui);
+    font-size: var(--step-mono);
+  }
+  /* Below 400 px a floating count would cover the note's text: it sits
+     inline instead, after the last note, at the end of the section. */
+  @media (max-width: 25rem) {
+    .footnotes__count {
+      position: static;
+      width: fit-content;
+      margin-top: var(--space-m);
+    }
+  }
+
+
+  .footnotes__count b {
+    color: var(--red);
+  }
+
+  /* The ink line: added by the script to the section's .page. */
+  :global(.page > svg.ink) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* The pen's stroke (src/lib/pen.ts) is a filled outline; its nib is
+     the margin rule's width, read by the script. */
+  :global(.page > svg.ink path) {
+    --ink-nib: var(--rule-margin);
+    fill: var(--red);
+    stroke: none;
+  }
+
+  @media (max-width: 56.25rem) {
+    :global(.page > svg.ink) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+/**
+ * A claim and its footnote marker.
+ *
+ *   <Footnote n={1}>live sensor data</Footnote>
+ *
+ * The slot is the claim: the words the footnote hangs from. It gets an
+ * underline that turns red while its note is open.
+ *
+ * Without JavaScript the marker is an ordinary link to note n at the
+ * foot of the section (#fn-n), and the note links back here (#fnref-n).
+ * With JavaScript, src/scripts/footnotes.ts swaps the link for a
+ * <button aria-expanded aria-controls="fn-n"> that opens the note in the
+ * margin. It copies every attribute but href, so these styles still
+ * apply to the button.
+ *
+ * Keep the closing tags on one line: any whitespace between the claim
+ * and the marker would show as a gap.
+ */
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+---
+
+<span class="claim" data-claim={n}><slot /></span><a class="fn" id={`fnref-${n}`} href={`#fn-${n}`} data-fn={n}><span class="sr-only">Footnote </span>{n}</a>
+
+<style>
+  /* The underline is always there, transparent, so turning it red
+     doesn't move the text. */
+  .claim {
+    text-decoration: underline var(--claim-underline) transparent;
+    text-underline-offset: var(--claim-underline-offset);
+    text-decoration-skip-ink: none;
+    transition: text-decoration-color 0.4s;
+  }
+
+  .claim.is-open {
+    text-decoration-color: var(--red);
+  }
+
+  .fn {
+    position: relative;
+    display: inline-block;
+    min-width: 1.5rem;
+    min-height: 1.75rem;
+    margin-right: -0.25rem;
+    padding: var(--space-3xs) 0.125rem;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--red);
+    font-family: var(--font-text);
+    font-weight: var(--weight-text-strong);
+    font-size: 0.55em;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: super;
+  }
+
+  /* The visible marker stays small; the area that takes a tap or click
+     is at least 44 px square (AGENTS.md §6). */
+  .fn::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--target));
+    height: max(100%, var(--target));
+    translate: -50% -50%;
+  }
+
+  .fn:hover,
+  .fn[aria-expanded='true'],
+  .fn:target {
+    background: var(--red-wash);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .claim {
+      transition: none;
+    }
+  }
+</style>
