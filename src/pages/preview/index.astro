@@ -5,7 +5,7 @@
  * disallowed in robots.txt; it becomes src/pages/index.astro at
  * cut-over (Stage 6).
  *
- *   cover (a still until Stage 5) → Prologue → The author, so far
+ *   cover (the WebGL book over its still) → Prologue → The author, so far
  *   → Epilogue → ending
  *
  * The Prologue's words are the prototype's (docs/reference/
@@ -17,7 +17,7 @@ import { getCollection, getEntry } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
 import RunningHead from '../../components/book/RunningHead.astro';
 import Spread from '../../components/book/Spread.astro';
-import CoverStatic from '../../components/book/CoverStatic.astro';
+import Cover from '../../components/book/Cover.astro';
 import Footnote from '../../components/book/Footnote.astro';
 import FootnoteList from '../../components/book/FootnoteList.astro';
 import Editor from '../../components/book/Editor.astro';
@@ -45,7 +45,7 @@ const notes: Note[] = await Promise.all(
   description="Stephen Mensah, software engineer moving into embedded systems. A portfolio in three chapters, every claim footnoted."
   noindex
 >
-  <CoverStatic />
+  <Cover />
 
   <section class="page" id="prologue" aria-labelledby="prologue-title">
     <RunningHead section="Prologue" page={1} />
