@@ -636,9 +636,10 @@ export function createScene(canvas: HTMLCanvasElement, allowSoftware = false): C
   coverPivot.position.set(-W / 2, 0, T / 2 - C / 2);
   book.add(coverPivot);
 
-  // The surface: only shadows are drawn on it (the page's background shows through).
+  // The surface: only shadows are drawn on it (the stage's linen shows through). The colour is sRGB, so
+  // the shadow darkens a dark desk too (it was set as a linear value and came out a lighter brown).
   const FLOOR = -H / 2;
-  const floor = new Mesh(new PlaneGeometry(14, 8), new ShadowMaterial({ color: linear(0x2a1a10), opacity: 0.22 }));
+  const floor = new Mesh(new PlaneGeometry(14, 8), new ShadowMaterial({ color: new Color(0x1c140e), opacity: 0.2 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = FLOOR - 0.001;
   floor.receiveShadow = true;
