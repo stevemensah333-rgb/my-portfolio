@@ -84,7 +84,7 @@ async function start(root: HTMLElement): Promise<void> {
   if (!stage || !still) return;
   const stillMode = stillHook();
 
-  const { createScene, TEXTURE_FONTS } = await import('./cover-scene');
+  const { createScene, TEXTURE_FONTS, FRONT_PX, FRONT_PX_PHONE } = await import('./cover-scene');
   if (!eligible()) return;
 
   const canvas = document.createElement('canvas');
@@ -94,7 +94,7 @@ async function start(root: HTMLElement): Promise<void> {
 
   let scene: CoverScene;
   try {
-    scene = createScene(canvas, stillMode || softwareHook());
+    scene = createScene(canvas, stillMode || softwareHook(), phone.matches && !stillMode ? FRONT_PX_PHONE : FRONT_PX);
   } catch (error) {
     canvas.remove();
     throw error;
