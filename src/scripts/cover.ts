@@ -35,6 +35,17 @@ declare global {
     __coverAllowSoftware?: boolean;
   }
 }
+/** Defined in astro.config.mjs: true for `npm run build:test`. */
+declare const __COVER_HOOKS__: boolean;
+
+/**
+ * The two window hooks above exist only in `astro dev` and in test builds
+ * (`npm run build:test`). In a production build this is the constant
+ * false, and the minifier drops every use of them.
+ */
+const HOOKS = import.meta.env.DEV || __COVER_HOOKS__;
+const stillHook = (): boolean => HOOKS && Boolean(window.__coverStill);
+const softwareHook = (): boolean => HOOKS && Boolean(window.__coverAllowSoftware);
 
 /** Wait this long for the fonts before drawing with the fallback (they're redrawn when they arrive). */
 const FONT_WAIT_MS = 700;
@@ -43,7 +54,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const phone = window.matchMedia('(pointer: coarse)');
 
 function eligible(): boolean {
-  if (window.__coverStill) return true;
+  if (stillHook()) return true;
   if (reducedMotion.matches) return false;
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (connection?.saveData) return false;
@@ -71,7 +82,7 @@ async function start(root: HTMLElement): Promise<void> {
   const caption = root.querySelector<HTMLElement>('.cover__cap');
   const hint = root.querySelector<HTMLElement>('.cover__hint');
   if (!stage || !still) return;
-  const stillMode = Boolean(window.__coverStill);
+  const stillMode = stillHook();
 
   const { createScene, TEXTURE_FONTS } = await import('./cover-scene');
   if (!eligible()) return;
@@ -83,7 +94,7 @@ async function start(root: HTMLElement): Promise<void> {
 
   let scene: CoverScene;
   try {
-    scene = createScene(canvas, stillMode || Boolean(window.__coverAllowSoftware));
+    scene = createScene(canvas, stillMode || softwareHook());
   } catch (error) {
     canvas.remove();
     throw error;
@@ -126,7 +137,7 @@ async function start(root: HTMLElement): Promise<void> {
   const measure = () => {
     const s = stage.getBoundingClientRect();
     const i = still.getBoundingClientRect();
-    frame = stillMode
+    frame = HOOKS && stillMode
       ? framing({ width: s.width, height: s.height }, { left: 0, top: 0, width: 0, height: 0 })
       : framing(
           { width: s.width, height: s.height },
@@ -244,7 +255,6 @@ async function start(root: HTMLElement): Promise<void> {
 
   // The first frame is drawn: crossfade the still to the canvas.
   root.classList.add('cover--3d');
-  if (stillMode) root.classList.add('cover--still-capture');
 
   resize.observe(stage);
   seen.observe(stage);
@@ -252,7 +262,7 @@ async function start(root: HTMLElement): Promise<void> {
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('pagehide', onHide);
   reducedMotion.addEventListener('change', onMotion);
-  if (!stillMode) {
+  if (!(HOOKS && stillMode)) {
     window.addEventListener('scroll', tryRunway, { passive: true });
     tryRunway();
   }

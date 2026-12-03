@@ -4,7 +4,7 @@
  * first contentful paint, when the 3D book appeared, and the frame rate
  * while the book opens.
  *
- *   npm run build && npx astro preview
+ *   npm run build && npx astro preview    # a production build: no test hooks
  *   node scripts/cover-perf.mjs [url]     # default http://localhost:4321/preview/
  *
  * Each run is a cold load (new browser context) with Chrome DevTools'

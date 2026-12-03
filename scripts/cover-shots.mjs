@@ -3,7 +3,7 @@
  * Screenshots of the cover next to the prototype's, and a check that the
  * still hands over to the 3D book without a visible change.
  *
- *   npm run build && npx astro preview
+ *   npm run build:test && npx astro preview
  *   node scripts/cover-shots.mjs [url] [out]
  *     url  default http://localhost:4321/preview/
  *     out  default screens/cover
@@ -16,9 +16,9 @@
  * and prints how much the still and the first 3D frame differ.
  *
  * The prototype loads Three.js and its fonts from CDNs, so this needs the
- * network. Uses the real GPU where there is one (Metal on macOS); the
- * page's __coverAllowSoftware hook lets the book run on a software GPU
- * elsewhere.
+ * network. Uses the real GPU where there is one (Metal on macOS); on a
+ * test build (npm run build:test), the page's __coverAllowSoftware hook
+ * lets the book run on a software GPU elsewhere.
  */
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';

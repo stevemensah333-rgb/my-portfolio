@@ -3,11 +3,12 @@
  * Render the still of the closed cover from the site's own WebGL book
  * (src/scripts/cover-scene.ts), so the fallback and the live book match.
  *
- *   npm run build && npx astro preview        # in one terminal
+ *   npm run build:test && npx astro preview   # in one terminal
  *   node scripts/cover-still.mjs [url]        # default http://localhost:4321/preview/
  *   npm run build                             # again, to ship the new still
  *
- * Sets window.__coverStill before the page loads, which lets the cover run
+ * Needs a test build (or `astro dev`): production builds compile the
+ * hook out. Sets window.__coverStill before the page loads, which lets the cover run
  * on Chromium's software GPU, frames it with the prototype's camera
  * (no shift for the still's own position) and hides the HTML around it.
  * Screenshots the canvas at scroll 0 on a transparent background at
@@ -43,7 +44,7 @@ try {
       .cover__gl { visibility: visible !important; }`,
   });
   await page.waitForSelector('.cover--3d .cover__gl', { timeout: 15000 }).catch(() => {
-    throw new Error('WebGL did not start, so there is no book to render.');
+    throw new Error('WebGL did not start, so there is no book to render. Is this a test build (npm run build:test) or astro dev?');
   });
   // Let the crossfade finish and the fonts redraw.
   await page.waitForTimeout(2000);

@@ -3,8 +3,10 @@
  * Check that the cover falls back to its still image in every case that
  * should, and that the 3D book never traps the reader.
  *
- *   npm run build && npx astro preview
+ *   npm run build && npx astro preview       # a production build
  *   node scripts/cover-fallbacks.mjs [url]   # default http://localhost:4321/preview/
+ *
+ * Includes a check that the production build ignores the test hooks.
  *
  * Exits non-zero if any check fails.
  */
@@ -116,6 +118,10 @@ await expectStill('no WebGL 2', GPU, {}, () => {
 }, { noDownload: true });
 await expectStill('WebGL disabled', ['--disable-webgl', '--disable-webgl2', '--disable-3d-apis'], {}, undefined, { noDownload: false });
 await expectStill('software GPU (failIfMajorPerformanceCaveat)', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], {}, undefined, { noDownload: false });
+await expectStill('production ignores the test hooks', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], {}, () => {
+  window.__coverAllowSoftware = true;
+  window.__coverStill = true;
+}, { noDownload: false });
 
 // 5. No JavaScript: the still, the caption and the link; no scroll runway.
 {
