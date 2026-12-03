@@ -192,12 +192,13 @@
     "verdict": "pending",
     "evidence": [
       "resume",
+      "koranco-screenshots",
       "koranco-permission"
     ],
     "triggers": [
       "koranco|\\bfarms?\\b|innovation lab"
     ],
-    "reply": "Supported. Koranco Farms, with the Ashesi Innovation Lab. It sits under About the Author until I can show the app."
+    "reply": "Supported. Koranco Farms, with the Ashesi Innovation Lab. The app’s screenshots wait for the client’s written OK."
   },
   {
     "id": "library-assistant",

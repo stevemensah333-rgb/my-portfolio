@@ -33,7 +33,7 @@ test('footnotes are numbered 1…n, once each, with id matching n', () => {
   for (const note of prologue) assert.equal(note.id, String(note.n));
 });
 
-test('nothing about Koranco appears in the Prologue until permission is confirmed (AGENTS.md §4)', () => {
+test('the Prologue stays on the three chapters; Koranco is About the Author only (AGENTS.md §4)', () => {
   assert.doesNotMatch(JSON.stringify(prologue), /koranco/i);
 });
 

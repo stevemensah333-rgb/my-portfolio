@@ -169,7 +169,7 @@ test('Syncareer shows its three screenshots through astro:assets', { skip }, () 
   assert.doesNotMatch(page, /\/images\/syncareer\//, 'uses the hand-made variants in public/');
 });
 
-test('About the Author: the experience, credentials and clubs, and no client name', { skip }, () => {
+test('About the Author: the experience, credentials and clubs, with Koranco named and its screenshot slot', { skip }, () => {
   const page = html('dist/author/index.html');
   const words = text(page);
   assert.ok(
@@ -181,7 +181,9 @@ test('About the Author: the experience, credentials and clubs, and no client nam
   for (const name of ['AmaliTech', 'Applied Innovation Lab', 'library', 'Xanix', 'IELTS', 'SAT', 'WASSCE', 'Commonwealth', 'Arm Engage', 'IEEE', 'DataCamp']) {
     assert.ok(words.includes(name), `/author/ does not mention ${name}`);
   }
-  assert.doesNotMatch(words, /koranco/i, 'the Innovation Lab client is named');
+  assert.ok(words.includes('Koranco Farms'), 'Koranco Farms is not named');
+  assert.match(page, /class="author__slot"[^>]*>\s*<p[^>]*data-evidence="koranco-screenshots"/, 'no screenshot slot for Koranco Farms');
+  assert.match(page, /data-evidence="koranco-permission"/, 'no placeholder for the written permission');
   assert.doesNotMatch(words, /\bGPA\b/, 'shows a GPA before the transcript is available');
   assert.match(page, /id="innovation-lab"/);
 });

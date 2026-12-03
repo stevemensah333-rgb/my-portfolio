@@ -8,8 +8,8 @@
  * from that claim, so a credential links to its document where one
  * exists and shows a labelled placeholder where it is still needed.
  *
- * The Innovation Lab client is not named and its app is not shown
- * until Stephen has permission (AGENTS.md §4).
+ * Koranco Farms can be named (2026-12-03). Its app's screenshots have a
+ * slot, a labelled placeholder until the client's written OK (AGENTS.md §4).
  */
 import { getEntries, getEntry } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
@@ -23,6 +23,8 @@ interface Line {
   title: string;
   when?: string;
   text?: string;
+  /** Evidence shown as a figure-sized slot rather than an inline line. */
+  slots?: string[];
 }
 
 const experience: Line[] = [
@@ -38,7 +40,8 @@ const experience: Line[] = [
     id: 'innovation-lab',
     title: 'Ashesi Center for Entrepreneurship, Applied Innovation Lab',
     when: 'Jul–Sep 2026',
-    text: 'Offline-first farm management software for a client, with custom authentication and role-based access, in FastAPI and PostgreSQL.',
+    text: 'Offline-first farm management software for Koranco Farms, with custom authentication and role-based access, in FastAPI and PostgreSQL.',
+    slots: ['koranco-screenshots'],
   },
   {
     claim: 'library-assistant',
@@ -113,9 +116,15 @@ if (!resume) throw new Error('/author/: no résumé in the evidence inventory');
                 <h3 class="author__title">{line.title}</h3>
                 {line.when && <p class="author__when t-small">{line.when}</p>}
                 {line.text && <p class="author__text">{line.text}</p>}
-                {line.evidence.map((item) => (
-                  <Evidence item={item} size="inline" />
-                ))}
+                {line.evidence.map((item) =>
+                  line.slots?.includes(item.id) ? (
+                    <div class="author__slot">
+                      <Evidence item={item} />
+                    </div>
+                  ) : (
+                    <Evidence item={item} size="inline" />
+                  ),
+                )}
               </li>
             ))}
           </ul>
@@ -181,6 +190,16 @@ if (!resume) throw new Error('/author/: no résumé in the evidence inventory');
 
   .author__text {
     color: var(--soft);
+  }
+
+  /* Where the app's screenshots will go, at their size. */
+  .author__slot {
+    margin-top: var(--space-xs);
+  }
+
+  .author__slot :global(.placeholder) {
+    margin: 0;
+    aspect-ratio: 16 / 10;
   }
 
   .author__line :global(.evidence) {

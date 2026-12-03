@@ -258,11 +258,18 @@
     "need": "Certificate needed: a redacted WASSCE results slip."
   },
   {
+    "id": "koranco-screenshots",
+    "type": "image",
+    "label": "Koranco Farms app screenshots",
+    "status": "needed",
+    "need": "Screenshots needed: the Koranco Farms app, shown once the client gives written permission."
+  },
+  {
     "id": "koranco-permission",
     "type": "file",
-    "label": "Permission to name the client and show the app",
+    "label": "Koranco Farms’ written permission to show the app",
     "status": "needed",
-    "need": "Permission needed from the client before the work can be named or shown."
+    "need": "Permission needed: Koranco Farms’ written OK to show screenshots of the app."
   },
   {
     "id": "arm-engage",
