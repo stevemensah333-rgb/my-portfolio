@@ -5,7 +5,7 @@
  *
  *   npm run build:test && npx astro preview
  *   node scripts/cover-shots.mjs [url] [out]
- *     url  default http://localhost:4321/preview/
+ *     url  default http://localhost:4321/
  *     out  default screens/cover
  *
  * Writes, at 1440×900 and 390×844:
@@ -26,7 +26,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const URL_ = process.argv[2] ?? 'http://localhost:4321/preview/';
+const URL_ = process.argv[2] ?? 'http://localhost:4321/';
 const OUT = process.argv[3] ?? 'screens/cover';
 const PROGRESS = [0, 0.35, 0.7, 0.95];
 const VIEWPORTS = [

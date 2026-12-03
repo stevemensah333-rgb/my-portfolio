@@ -1,5 +1,5 @@
 /**
- * "The author, so far" on /preview/, and the evidence around it.
+ * "The author, so far" on the home page, and the evidence around it.
  *
  * Content: the two AmaliTech evidence items exist, are still needed, and
  * no claim or chapter cites them, so they never block launch (experience
@@ -38,7 +38,7 @@ test('nothing the launch check reads cites them, so they never block launch', ()
   }
 });
 
-const PREVIEW = 'dist/preview/index.html';
+const PREVIEW = 'dist/index.html';
 const AUTHOR = 'dist/author/index.html';
 const built = existsSync(PREVIEW) && existsSync(AUTHOR);
 const skip = built ? false : 'pages not built; run npm run build first';

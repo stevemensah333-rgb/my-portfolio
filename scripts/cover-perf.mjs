@@ -5,7 +5,7 @@
  * while the book opens.
  *
  *   npm run build && npx astro preview    # a production build: no test hooks
- *   node scripts/cover-perf.mjs [url]     # default http://localhost:4321/preview/
+ *   node scripts/cover-perf.mjs [url]     # default http://localhost:4321/
  *
  * Each run is a cold load (new browser context) with Chrome DevTools'
  * "Fast 4G" network profile and 4× CPU throttling, through the Chrome
@@ -14,7 +14,7 @@
  */
 import { chromium } from '@playwright/test';
 
-const URL_ = process.argv[2] ?? 'http://localhost:4321/preview/';
+const URL_ = process.argv[2] ?? 'http://localhost:4321/';
 // DevTools' "Fast 4G" preset: 9 Mbps down, 1.5 Mbps up, 60 ms, with DevTools' adjustment factors.
 const FAST_4G = {
   offline: false,

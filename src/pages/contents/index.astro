@@ -1,0 +1,163 @@
+---
+/**
+ * /contents/ — the book's table of contents, linked from the book title
+ * in every running head.
+ *
+ *   Prologue · Chapters One to Three · Epilogue · About the Author
+ *
+ * Entries are in page order, as in print. Chapters come from the
+ * `chapters` collection (title, one line, page), so adding a chapter
+ * adds its line here. The other page numbers are the ones printed in
+ * those pages’ running heads; tests/static.test.mjs checks they match.
+ */
+import { getCollection } from 'astro:content';
+import BookLayout from '../../layouts/BookLayout.astro';
+import { chapterHref, chapterName } from '../../lib/chapters';
+
+interface Entry {
+  kicker?: string;
+  title: string;
+  summary: string;
+  href: string;
+  page: number;
+}
+
+const chapters = (await getCollection('chapters')).sort((a, b) => a.data.number - b.data.number);
+
+const entries: Entry[] = [
+  {
+    title: 'Prologue',
+    summary: 'Who I am, in one sentence, with its footnotes open.',
+    href: '/#prologue',
+    page: 1,
+  },
+  ...chapters.map(({ data }) => ({
+    kicker: chapterName(data.number),
+    title: data.title,
+    summary: `${data.project}. ${data.oneLine}`,
+    href: chapterHref(data.slug),
+    page: data.page,
+  })),
+  {
+    title: 'Epilogue',
+    summary: 'Write the next line. The editor refuses anything the evidence doesn’t support.',
+    href: '/#epilogue',
+    page: 31,
+  },
+  {
+    title: 'About the Author',
+    summary: 'Experience, credentials and clubs, each with its evidence.',
+    href: '/author/',
+    page: 33,
+  },
+];
+---
+
+<BookLayout
+  title="Contents — A Reliable Narrator, by Stephen Mensah"
+  description="The contents of A Reliable Narrator: a prologue, three chapters on three projects, an epilogue and About the Author."
+  section="Contents"
+  page="v"
+>
+  <h1 class="t-title">Contents</h1>
+  <ol class="toc">
+    {
+      entries.map((entry) => (
+        <li class="toc__entry">
+          <a class="toc__link" href={entry.href}>
+            {entry.kicker && <span class="toc__kicker t-label">{entry.kicker}</span>}
+            <span class="toc__line">
+              <span class="toc__title">
+                {entry.title}
+                <span class="toc__leader" aria-hidden="true" />
+              </span>
+              <span class="toc__page">
+                <span class="sr-only">page </span>
+                {entry.page}
+              </span>
+            </span>
+          </a>
+          <p class="toc__summary t-small">{entry.summary}</p>
+        </li>
+      ))
+    }
+  </ol>
+</BookLayout>
+
+<style>
+  .toc {
+    max-width: var(--measure);
+    margin: var(--space-xl) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc__entry + .toc__entry {
+    margin-top: var(--space-l);
+  }
+
+  .toc__link {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--target);
+    justify-content: flex-end;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .toc__kicker {
+    color: var(--red);
+  }
+
+  /* The dotted leader runs from the end of the title's last line to the
+     page number, as in print, however the title wraps: it's an inline
+     rule on the title, clipped by the line, with the number set over it
+     on the paper. */
+  .toc__line {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding-right: 4ch;
+  }
+
+  .toc__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: var(--weight-display);
+    font-size: var(--step-lede);
+    line-height: 1.15;
+  }
+
+  .toc__leader {
+    display: inline-block;
+    width: 100vw;
+    margin-right: -100vw;
+    margin-left: var(--space-2xs);
+    border-bottom: var(--rule-hair) dotted var(--muted);
+    vertical-align: 0.2em;
+  }
+
+  .toc__page {
+    position: absolute;
+    right: 0;
+    bottom: 0.45em;
+    padding-left: var(--space-2xs);
+    background: var(--paper);
+    font-family: var(--font-mono);
+    font-size: var(--step-mono);
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .toc__link:hover .toc__title,
+  .toc__link:focus-visible .toc__title {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+
+  .toc__summary {
+    margin: var(--space-3xs) 0 0;
+  }
+</style>

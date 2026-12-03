@@ -70,7 +70,7 @@ test('the team-size check finds what it should', () => {
 test('no Apeiron team size appears that the certificate doesn\'t state', () => {
   const apeiron = /apeiron|xanix|esp32|hardware|clamp|\brig\b/i;
   const texts = [];
-  for (const path of [...files('src/content'), ...files('src/pages/chapters'), ...files('src/pages/author'), ...files('src/pages/preview'), ...files('src/components/book'), 'src/pages/dev/type.astro']) {
+  for (const path of [...files('src/content'), ...files('src/pages'), ...files('src/components/book')]) {
     const text = readFileSync(path, 'utf8');
     if (path.endsWith('.json')) {
       const data = JSON.parse(text);

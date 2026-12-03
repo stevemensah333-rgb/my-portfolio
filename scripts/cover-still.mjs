@@ -4,7 +4,7 @@
  * (src/scripts/cover-scene.ts), so the fallback and the live book match.
  *
  *   npm run build:test && npx astro preview   # in one terminal
- *   node scripts/cover-still.mjs [url]        # default http://localhost:4321/preview/
+ *   node scripts/cover-still.mjs [url]        # default http://localhost:4321/
  *   npm run build                             # again, to ship the new still
  *
  * Needs a test build (or `astro dev`): production builds compile the
@@ -25,7 +25,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const URL_ = process.argv[2] ?? 'http://localhost:4321/preview/';
+const URL_ = process.argv[2] ?? 'http://localhost:4321/';
 const OUT = 'src/assets/cover/closed-cover.png';
 const W = 1440, H = 900, DPR = 2;
 

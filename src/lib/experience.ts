@@ -2,7 +2,7 @@
  * Experience, written once for the two pages that show it:
  *
  *   /author/   — every line, with its evidence (About the Author)
- *   /preview/  — "The author, so far": only lines with a `sofar`, one
+ *   /          — "The author, so far": only lines with a `sofar`, one
  *                line each, linking to their entry on /author/
  *
  * Each line names the inventory claim it makes. The library role has no

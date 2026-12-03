@@ -8,7 +8,7 @@
  * from that claim, so a credential links to its document where one
  * exists and shows a labelled placeholder where it is still needed.
  *
- * Experience lives in src/lib/experience.ts, shared with /preview/'s
+ * Experience lives in src/lib/experience.ts, shared with the home page's
  * "The author, so far".
  *
  * Koranco Farms can be named (2026-12-03). Its app's screenshots have a
@@ -67,15 +67,17 @@ const sections = [
   { id: 'clubs', title: 'Clubs', lines: await withEvidence(clubs) },
 ];
 
-const resume = await getEntry('evidence', 'resume');
+const resume = await getEntry('evidence', 'resume-current');
 if (!resume) throw new Error('/author/: no résumé in the evidence inventory');
 ---
 
 <BookLayout
-  title="About the Author · A Reliable Narrator"
+  title="About the Author — Stephen Mensah"
   description="Stephen Mensah: experience, credentials and clubs, each with its evidence."
   section="About the Author"
   page={33}
+  image="/og/author.png"
+  imageAlt="About the Author, from A Reliable Narrator by Stephen Mensah."
   ogType="profile"
 >
   <Spread marginLabel="Résumé">

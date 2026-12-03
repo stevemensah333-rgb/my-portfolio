@@ -45,7 +45,15 @@ const name = chapterName(number);
 const notes: Note[] = footnotes.map(({ n, blocks }) => ({ n, label: `${name} · evidence`, blocks }));
 ---
 
-<BookLayout title={`${title} · ${name} · A Reliable Narrator`} description={`${project}: ${oneLine}`} section={name} page={page} ogType="article">
+<BookLayout
+  title={`${project}, ${name}: ${title} — Stephen Mensah`}
+  description={`${project}: ${oneLine}`}
+  section={name}
+  page={page}
+  image={`/og/${chapter.data.slug}.png`}
+  imageAlt={`${name} of A Reliable Narrator: ${title}`}
+  ogType="article"
+>
   <article class="chapter" aria-labelledby="chapter-title">
     <Spread footnotes marginLabel="Figure, Author’s note and footnotes">
       <p class="chapter__kicker t-label">{name}</p>

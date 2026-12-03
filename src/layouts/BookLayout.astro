@@ -9,10 +9,9 @@
  * own sections and places a RunningHead in each (the home page: cover,
  * prologue, epilogue).
  *
- * It loads only the new styles (tokens, fonts, book); the old site's
- * BaseLayout and global.css stay with the old pages until Stage 6.
- * No view transitions: moving between old and new pages before cut-over
- * is an ordinary page load.
+ * Every page passes its own title, description and social card
+ * (public/og/, drawn by scripts/make-og-images.mjs). The home page also
+ * passes its JSON-LD.
  */
 import Analytics from '@vercel/analytics/astro';
 import { default as SpeedInsights } from '@vercel/speed-insights/astro';
@@ -36,8 +35,10 @@ interface Props {
   image?: string;
   imageAlt?: string;
   ogType?: 'website' | 'profile' | 'article';
-  /** Development and staging pages: noindex, and no canonical link. */
+  /** Pages that shouldn't be indexed (the 404): noindex, and no canonical link. */
   noindex?: boolean;
+  /** JSON-LD, written into the head as is. */
+  structuredData?: Record<string, unknown>;
 }
 
 const {
@@ -49,6 +50,7 @@ const {
   imageAlt = DEFAULT_SOCIAL_IMAGE.alt,
   ogType = 'website',
   noindex = false,
+  structuredData,
 } = Astro.props;
 
 // Fails the production build while any claim is pending or any cited
@@ -86,6 +88,7 @@ const socialImageURL = new URL(image, Astro.site);
     <meta property="og:image:height" content={String(SOCIAL_IMAGE.height)} />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
     <Analytics />
     <SpeedInsights />
   </head>
