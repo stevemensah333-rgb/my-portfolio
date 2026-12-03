@@ -41,14 +41,6 @@ export const TREATMENT = {
   ceiling: 0.42,
   /** Gaussian blur, sigma in px at `size`. */
   blur: 5,
-  /**
-   * The loudest a scene may be: its mean luminance (0–255) after grading.
-   * A brighter scene is pulled down toward the ink until it's no louder,
-   * so no chapter's scene draws the eye more than another's. 45 keeps
-   * Apeiron's clamp identifiable; the quietest scene, SessionBook's
-   * terminal, sits at about 26 (it is never raised).
-   */
-  loudness: 45,
   quality: 72,
 };
 
@@ -146,15 +138,21 @@ const hex = (css, token) => {
   return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
 };
 
-/** The one grade: every scene passes through this. */
+const LUM = [0.2126, 0.7152, 0.0722];
+const meanOf = (data) => {
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 3) sum += LUM[0] * data[i] + LUM[1] * data[i + 1] + LUM[2] * data[i + 2];
+  return sum / (data.length / 3);
+};
+
+/** The one grade: every scene passes through this. Returns the graded pixels and how loud they are. */
 export async function grade(input, { flip }, tokens) {
   const ink = hex(tokens, '--c-ink-l');
   const paper = hex(tokens, '--c-paper-l');
   const top = paper.map((c) => c * TREATMENT.ceiling);
   // Mix each channel with the luminance: s of the colour, 1 − s of grey.
   const s = TREATMENT.colour;
-  const lum = [0.2126, 0.7152, 0.0722];
-  const recomb = [0, 1, 2].map((r) => lum.map((l, c) => (1 - s) * l + (r === c ? s : 0)));
+  const recomb = [0, 1, 2].map((r) => LUM.map((l, c) => (1 - s) * l + (r === c ? s : 0)));
   let img = sharp(input).rotate(); // honour EXIF orientation
   if (flip) img = img.flop();
   const { data, info } = await img
@@ -166,12 +164,18 @@ export async function grade(input, { flip }, tokens) {
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  // No louder than TREATMENT.loudness: pull toward the ink if it is.
-  let sum = 0;
-  for (let i = 0; i < data.length; i += 3) sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-  const mean = sum / (data.length / 3);
-  const inkL = 0.2126 * ink[0] + 0.7152 * ink[1] + 0.0722 * ink[2];
-  const k = mean > TREATMENT.loudness ? (TREATMENT.loudness - inkL) / (mean - inkL) : 1;
+  return { data, info, ink, loudness: meanOf(data) };
+}
+
+/**
+ * Every scene as loud as the quietest one, and no louder: a louder scene
+ * is pulled toward the ink until its mean luminance matches (the
+ * quietest is never raised). So no chapter's scene draws the eye more
+ * than another's (DESIGN.md "Consistency for items 6 and 7").
+ */
+export function quieten({ data, info, ink, loudness }, target) {
+  const inkL = LUM[0] * ink[0] + LUM[1] * ink[1] + LUM[2] * ink[2];
+  const k = loudness > target ? (target - inkL) / (loudness - inkL) : 1;
   return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
     .linear([k, k, k], ink.map((c) => c * (1 - k)))
     .jpeg({ quality: TREATMENT.quality, mozjpeg: true });
@@ -180,12 +184,18 @@ export async function grade(input, { flip }, tokens) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const tokens = await readFile('src/styles/tokens.css', 'utf8');
   await mkdir('src/assets/scenes', { recursive: true });
+  const graded = [];
   for (const scene of SCENES) {
-    const out = `src/assets/scenes/${scene.name}.jpg`;
     const input = typeof scene.source === 'function' ? await scene.source() : scene.source;
-    const info = await (await grade(input, scene, tokens)).toFile(out);
+    graded.push({ scene, graded: await grade(input, scene, tokens) });
+  }
+  const quietest = Math.min(...graded.map((g) => g.graded.loudness));
+  console.log(`The quietest scene's mean luminance: ${quietest.toFixed(1)}; every scene matches it.`);
+  for (const { scene, graded: g } of graded) {
+    const out = `src/assets/scenes/${scene.name}.jpg`;
+    const info = await quieten(g, quietest).toFile(out);
     const { channels } = await sharp(out).stats();
-    const mean = 0.2126 * channels[0].mean + 0.7152 * channels[1].mean + 0.0722 * channels[2].mean;
-    console.log(`${out} ${info.width}×${info.height}, ${(info.size / 1024).toFixed(0)} KB, mean ${mean.toFixed(0)}. ${scene.light}`);
+    const mean = LUM[0] * channels[0].mean + LUM[1] * channels[1].mean + LUM[2] * channels[2].mean;
+    console.log(`${out} ${info.width}×${info.height}, ${(info.size / 1024).toFixed(0)} KB, mean ${mean.toFixed(0)} (was ${g.loudness.toFixed(0)}). ${scene.light}`);
   }
 }
