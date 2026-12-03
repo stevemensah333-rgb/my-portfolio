@@ -4,23 +4,32 @@
  * anatomy"): book title left, section centre, page number right, in
  * JetBrains Mono, muted, over a hairline rule.
  *
- * The book title is the way back to the contents (/contents/). It looks
+ * A chapter's mark (Stage 7 item 7) sits before the section name, in the
+ * same place on every chapter.
+ *
+ * The book title is the way back to the contents (/contents/). With
+ * JavaScript it opens the contents overlay instead (ContentsOverlay.astro);
+ * the link still works as a link (new tab, no JavaScript). It looks
  * like the rest of the head, page furniture, until it's hovered or
  * focused; its accessible name says where it goes. The hit area is
  * stretched to 44 px without moving the rule.
  */
+import Emblem from './Emblem.astro';
+import type { Mark } from '../../lib/marks';
+
 interface Props {
   section: string;
+  mark?: Mark;
   /** Printed as "p. N". Omit on pages that have no place in the book. */
   page?: number | string;
 }
 
-const { section, page } = Astro.props;
+const { section, page, mark } = Astro.props;
 ---
 
 <header class="running-head">
   <a class="running-head__title" href="/contents/">A Reliable Narrator<span class="sr-only">: contents</span></a>
-  <span class="running-head__section">{section}</span>
+  <span class="running-head__section">{mark && <Emblem mark={mark} />}{section}</span>
   <span class="running-head__page">{page !== undefined ? `p. ${page}` : ''}</span>
 </header>
 
@@ -59,6 +68,12 @@ const { section, page } = Astro.props;
     text-decoration: underline;
     text-decoration-color: var(--red);
     text-underline-offset: 0.2em;
+  }
+
+  /* The mark sits on the section's baseline, so the head's three parts
+     stay on one line of type. */
+  .running-head__section :global(.emblem) {
+    margin-right: var(--space-2xs);
   }
 
   .running-head__page {

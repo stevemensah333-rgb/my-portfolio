@@ -57,6 +57,7 @@
   --c-sheet-edge-d: #34322e;
   --c-sheet-shadow-l: rgb(0 0 0 / 0.55);
   --c-sheet-shadow-d: rgb(0 0 0 / 0.7);
+  --c-overlay-backdrop: rgb(18 18 18 / 0.62); /* behind the contents overlay, both schemes */
   --c-soft-l: #4a4843; /* secondary reading text */
   --c-soft-d: #b9b5ab;
   --c-muted-l: #6b6964; /* running heads, captions (prototype #77756F was 4.11:1; this is 4.89:1) */
@@ -99,6 +100,7 @@
   --scene-floor: var(--c-scene-floor);
   --sheet-edge: var(--c-sheet-edge-l);
   --sheet-shadow-colour: var(--c-sheet-shadow-l);
+  --overlay-backdrop: var(--c-overlay-backdrop);
   --soft: var(--c-soft-l);
   --muted: var(--c-muted-l);
   --rule: var(--c-rule-l);
@@ -172,6 +174,10 @@
   --sheet-inline: 3.25rem; /* text inset inside the sheet */
   --scene-fade: 3.125rem; /* the scene fades to its floor over this, beside the sheet */
   --scene-band: 7.5rem; /* the scene above the sheet on phones (120 px) */
+  /* Chapter marks and the contents overlay (Stage 7 item 7). */
+  --emblem-size: 1.125rem; /* 18 px: every chapter's mark, everywhere */
+  --thumb-ratio: 3 / 2; /* every scene thumbnail in the contents */
+  --thumb-width: 5.5rem; /* 88 px */
   --head-gap: clamp(1.75rem, 5vw, 4rem); /* running head to content, 28→64 px */
   --gutter: clamp(2rem, 6vw, 6rem); /* text column to margin, 32→96 px */
   --margin-pad: 1.75rem; /* inside the red rule, 28 px */

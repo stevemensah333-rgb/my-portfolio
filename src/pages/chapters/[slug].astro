@@ -21,6 +21,7 @@ import AuthorsNote from '../../components/book/AuthorsNote.astro';
 import ChapterFigure from '../../components/book/ChapterFigure.astro';
 import { chapterHref, chapterName, EPILOGUE_HREF, type Note } from '../../lib/chapters';
 import { SETTINGS } from '../../lib/scenes';
+import { MARKS } from '../../lib/marks';
 
 export const getStaticPaths = (async () => {
   const chapters = (await getCollection('chapters')).sort((a, b) => a.data.number - b.data.number);
@@ -55,6 +56,7 @@ const notes: Note[] = footnotes.map(({ n, blocks }) => ({ n, label: `${name} · 
   imageAlt={`${name} of A Reliable Narrator: ${title}`}
   ogType="article"
   setting={SETTINGS[chapter.data.slug]}
+  mark={MARKS[chapter.data.slug]}
 >
   <article class="chapter" aria-labelledby="chapter-title">
     <Spread footnotes marginLabel="Figure, Author’s note and footnotes">
