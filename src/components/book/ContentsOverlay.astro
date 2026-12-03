@@ -1,0 +1,287 @@
+---
+/**
+ * The contents as an overlay (Stage 7 item 7): the book title in any
+ * running head opens it. One level only: each part of the book, with its
+ * scene as a thumbnail, its mark (chapters), its title, one line and its
+ * page number. The list is the same one /contents/ shows (src/lib/contents.ts).
+ *
+ * Progressive enhancement: without JavaScript (or without <dialog>), the
+ * book title is an ordinary link to /contents/ and this stays closed. A
+ * modified click (new tab, new window) still follows the link.
+ *
+ * A native modal <dialog>: focus moves into it and stays there, Escape or
+ * the Close button or a click outside closes it, and focus returns to the
+ * title that opened it. It opens and closes at once; it isn't one of the
+ * three motion primitives, so it doesn't move.
+ *
+ * Thumbnails share one crop ratio (--thumb-ratio) and are cut from the
+ * graded scenes themselves, so they carry the scenes' treatment; parts
+ * with no scene show the plain desk. They load only when the overlay first
+ * opens (lazy images in a closed dialog aren't fetched).
+ */
+import { Image } from 'astro:assets';
+import Emblem from './Emblem.astro';
+import { contents } from '../../lib/contents';
+
+interface Props {
+  /** The current page's path, marked in the list. */
+  current: string;
+}
+
+const { current } = Astro.props;
+const entries = await contents();
+---
+
+<dialog class="contents-overlay" id="contents-overlay" aria-labelledby="contents-overlay-title">
+  <div class="contents-overlay__sheet">
+    <div class="contents-overlay__head">
+      <h2 class="contents-overlay__title" id="contents-overlay-title">Contents</h2>
+      <form method="dialog">
+        <button class="contents-overlay__close t-ui" autofocus>Close</button>
+      </form>
+    </div>
+    <ol class="contents-overlay__list">
+      {
+        entries.map((entry) => (
+          <li>
+            <a
+              class="contents-overlay__link"
+              href={entry.href}
+              aria-current={entry.href === current ? 'page' : undefined}
+            >
+              {'image' in entry.setting ? (
+                <Image
+                  class="contents-overlay__thumb"
+                  src={entry.setting.image}
+                  alt=""
+                  widths={[176]}
+                  sizes="88px"
+                  loading="lazy"
+                  decoding="async"
+                  style={`object-position: ${entry.setting.focus}`}
+                />
+              ) : (
+                <span class="contents-overlay__thumb contents-overlay__thumb--desk" aria-hidden="true" />
+              )}
+              <span class="contents-overlay__text">
+                <span class="contents-overlay__kicker t-label">
+                  {entry.mark && <Emblem mark={entry.mark} />}
+                  {entry.kicker && <span>{entry.kicker}{entry.project && ` · ${entry.project}`}</span>}
+                  {/* aria-current already says it to assistive technology. */}
+                  {entry.href === current && <span class="contents-overlay__here" aria-hidden="true">you are here</span>}
+                </span>
+                <span class="contents-overlay__name">{entry.title}</span>
+                <span class="contents-overlay__line t-small">{entry.line}</span>
+              </span>
+              <span class="contents-overlay__page">
+                <span class="sr-only">page </span>
+                {entry.page}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#contents-overlay');
+  if (dialog && typeof dialog.showModal === 'function') {
+    let opener: HTMLElement | null = null;
+
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a.running-head__title');
+      if (!link || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // a new tab or window: follow the link
+      event.preventDefault();
+      opener = link;
+      dialog.showModal();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      // Outside the sheet (on the backdrop) closes it; so does following an entry (it may be on this page).
+      if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      opener?.focus();
+      opener = null;
+    });
+  }
+</script>
+
+<style>
+  .contents-overlay {
+    width: min(42rem, 100% - 2 * var(--space-m));
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--space-m));
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    overflow: visible;
+  }
+
+  .contents-overlay::backdrop {
+    background: var(--overlay-backdrop);
+  }
+
+  .contents-overlay__sheet {
+    max-height: inherit;
+    overflow: auto;
+    padding: var(--space-l) var(--sheet-inline) var(--space-xl);
+    background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
+    outline: var(--rule-hair) solid var(--sheet-edge);
+    box-shadow:
+      -0.75rem 1rem 2.25rem var(--sheet-shadow-colour),
+      -0.125rem 0.1875rem 0.375rem var(--sheet-shadow-colour);
+  }
+
+  .contents-overlay__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    padding-bottom: var(--space-xs);
+    margin-bottom: var(--space-s);
+    border-bottom: var(--rule-hair) solid var(--rule);
+  }
+
+  .contents-overlay__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: var(--weight-display);
+    font-size: var(--step-cover);
+    line-height: 1.05;
+  }
+
+  .contents-overlay__close {
+    min-width: var(--target);
+    min-height: var(--target);
+    padding: 0 var(--space-s);
+    border: var(--rule-hair) solid var(--rule);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .contents-overlay__close:hover,
+  .contents-overlay__close:focus-visible {
+    border-color: var(--ink);
+  }
+
+  .contents-overlay__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contents-overlay__list li + li {
+    border-top: var(--rule-hair) solid var(--rule);
+  }
+
+  .contents-overlay__link {
+    display: grid;
+    grid-template-columns: var(--thumb-width) 1fr auto;
+    gap: var(--space-s);
+    align-items: center;
+    min-height: var(--target);
+    padding-block: var(--space-xs);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .contents-overlay__thumb {
+    display: block;
+    width: var(--thumb-width);
+    height: auto;
+    aspect-ratio: var(--thumb-ratio);
+    object-fit: cover;
+    background: var(--scene-floor);
+  }
+
+  .contents-overlay__thumb--desk {
+    background:
+      var(--desk-weave) 0 0 / 180px 180px,
+      radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge));
+    outline: var(--rule-hair) solid var(--rule);
+    outline-offset: -1px;
+  }
+
+  .contents-overlay__text {
+    display: grid;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .contents-overlay__kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--red);
+  }
+
+  .contents-overlay__kicker:empty {
+    display: none;
+  }
+
+  .contents-overlay__name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: var(--weight-display);
+    font-size: var(--step-body-lg);
+    line-height: 1.2;
+  }
+
+  .contents-overlay__line {
+    color: var(--soft);
+  }
+
+  .contents-overlay__page {
+    align-self: end;
+    font-family: var(--font-mono);
+    font-size: var(--step-mono);
+    color: var(--muted);
+  }
+
+  .contents-overlay__link:hover .contents-overlay__name,
+  .contents-overlay__link:focus-visible .contents-overlay__name {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-underline-offset: 0.15em;
+  }
+
+  .contents-overlay__here {
+    color: var(--muted);
+  }
+
+  .contents-overlay__here:not(:first-child)::before {
+    content: '· ';
+  }
+
+  /* Phones: the overlay is the whole screen, like the sheet, and the
+     thumbnails are smaller (one size for every entry either way). */
+  @media (max-width: 56.25rem) {
+    .contents-overlay {
+      --thumb-width: 4rem;
+      width: 100%;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+    }
+
+    .contents-overlay__sheet {
+      height: 100%;
+      box-sizing: border-box;
+      padding-inline: max(5vw, 1rem);
+      box-shadow: none;
+      outline: none;
+    }
+  }
+
+  :global(html:has(.contents-overlay[open])) {
+    overflow: hidden;
+  }
+</style>

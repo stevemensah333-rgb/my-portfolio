@@ -9,15 +9,24 @@
  * actually happened — copied, or not.
  *
  * The address and links come from src/config/site.ts, the one place
- * they are written down.
+ * they are written down. The résumé is the evidence item
+ * `resume-current`: a link once it is available, and until then a
+ * labelled placeholder (AGENTS.md §5), which blocks launch.
  */
+import { getEntry } from 'astro:content';
 import { SITE, PUBLIC_LINKS } from '../../config/site';
+
+const resume = await getEntry('evidence', 'resume-current');
+if (!resume) throw new Error('Ending: no resume-current in the evidence inventory');
+const resumeHref = resume.data.status === 'available' ? resume.data.href : undefined;
+// "Résumé needed: the current PDF." — the first sentence of its `need`.
+const resumeNeed = resume.data.need?.split(/(?<=\.)\s/)[0];
 
 const links = [
   { label: 'GitHub', href: PUBLIC_LINKS.github },
   { label: 'LinkedIn', href: PUBLIC_LINKS.linkedin },
-  { label: 'Résumé', href: PUBLIC_LINKS.resume },
-].filter((link): link is { label: string; href: string } => Boolean(link.href));
+  ...(resumeHref ? [{ label: 'Résumé', href: resumeHref }] : []),
+];
 ---
 
 <section class="ending" id="end" aria-labelledby="end-title">
@@ -43,6 +52,13 @@ const links = [
           </a>
         </li>
       ))
+    }
+    {
+      !resumeHref && (
+        <li class="ending__pending" data-evidence="resume-current">
+          {resumeNeed}
+        </li>
+      )
     }
   </ul>
 </section>
@@ -141,6 +157,18 @@ const links = [
     align-items: center;
     gap: 0.3em;
     min-height: var(--target);
+  }
+
+  /* A placeholder, not a link: dashed, like the placeholders on paper. */
+  .ending__pending {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding: 0 var(--space-xs);
+    border: var(--rule-hair) dashed var(--endpaper-line);
+    color: var(--endpaper-soft);
+    font-family: var(--font-mono);
+    font-size: var(--step-mono);
   }
 
   .ending :focus-visible {

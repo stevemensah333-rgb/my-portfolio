@@ -1,0 +1,9 @@
+{
+  "examples": [
+    { "sentence": "Stephen is a senior machine-learning engineer.", "claim": "refuse-seniority" },
+    { "sentence": "Stephen built the ESP32 hardware himself.", "claim": "correct-hardware" },
+    { "sentence": "Stephen placed 2nd at a hackathon.", "claim": "xanix" },
+    { "sentence": "Stephen has 10 years of experience.", "claim": "refuse-seniority" },
+    { "sentence": "Stephen won a seed grant.", "claim": "correct-seed-grant" }
+  ]
+}

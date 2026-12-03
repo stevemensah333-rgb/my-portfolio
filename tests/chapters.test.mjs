@@ -16,7 +16,7 @@ const SLUGS = ['apeiron', 'sessionbook', 'syncareer'];
 const NEXT = {
   apeiron: '/chapters/sessionbook/',
   sessionbook: '/chapters/syncareer/',
-  syncareer: '/preview/#epilogue',
+  syncareer: '/#epilogue',
 };
 
 const evidence = JSON.parse(readFileSync('src/content/evidence.json', 'utf8'));
@@ -157,9 +157,9 @@ test('each chapter turns the page to the next, and the last to the Epilogue', { 
   }
 });
 
-test('Apeiron says it was a team of four and that my part was the software (AGENTS.md §3)', { skip }, () => {
+test('Apeiron says it was a team project and that my part was the software (AGENTS.md §3)', { skip }, () => {
   const page = text(html('dist/chapters/apeiron/index.html'));
-  assert.match(page, /Four of us/);
+  assert.match(page, /Our team took one idea to it/);
   assert.match(page, /my part was the software/i);
 });
 
@@ -169,7 +169,7 @@ test('Syncareer shows its three screenshots through astro:assets', { skip }, () 
   assert.doesNotMatch(page, /\/images\/syncareer\//, 'uses the hand-made variants in public/');
 });
 
-test('About the Author: the experience, credentials and clubs, with Koranco named and its screenshot slot', { skip }, () => {
+test('About the Author: the experience, credentials and clubs, with Koranco named and no placeholders (Tier 2)', { skip }, () => {
   const page = html('dist/author/index.html');
   const words = text(page);
   assert.ok(
@@ -178,12 +178,19 @@ test('About the Author: the experience, credentials and clubs, with Koranco name
     ),
   );
   for (const heading of ['Experience', 'Credentials', 'Clubs']) assert.match(page, new RegExp(`>${heading}</h2>`));
-  for (const name of ['AmaliTech', 'Applied Innovation Lab', 'library', 'Xanix', 'IELTS', 'SAT', 'WASSCE', 'Commonwealth', 'Arm Engage', 'IEEE', 'DataCamp']) {
+  for (const name of ['AmaliTech', 'Applied Innovation Lab', 'library', 'Xanix', 'IELTS', 'SAT', 'Commonwealth', 'Arm Engage', 'IEEE', 'DataCamp']) {
     assert.ok(words.includes(name), `/author/ does not mention ${name}`);
   }
   assert.ok(words.includes('Koranco Farms'), 'Koranco Farms is not named');
-  assert.match(page, /class="author__slot"[^>]*>\s*<p[^>]*data-evidence="koranco-screenshots"/, 'no screenshot slot for Koranco Farms');
-  assert.match(page, /data-evidence="koranco-permission"/, 'no placeholder for the written permission');
+  assert.doesNotMatch(words, /WASSCE/, 'WASSCE was removed');
+  // Tier 2 shows no placeholder; the only one allowed is the résumé, which the Ending also shows.
+  const placeholders = [...page.matchAll(/class="placeholder[^"]*"[^>]*data-evidence="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(placeholders)].filter((id) => id !== 'resume-current'), []);
+  // Every stated claim's anchor is on the page, for the editor's link.
+  const inventory = JSON.parse(readFileSync('src/content/inventory.json', 'utf8'));
+  for (const claim of inventory.filter((c) => c.verdict === 'stated')) {
+    assert.match(page, new RegExp(`id="${claim.author}"`), `${claim.id}: no #${claim.author} on /author/`);
+  }
   assert.doesNotMatch(words, /\bGPA\b/, 'shows a GPA before the transcript is available');
   assert.match(page, /id="innovation-lab"/);
 });

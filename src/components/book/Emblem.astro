@@ -1,0 +1,90 @@
+---
+/**
+ * A chapter's mark (Stage 7 item 7): one drawing style for every chapter.
+ * A 24-unit grid, one stroke width (1.5), round caps and joins, drawn in
+ * ink with the editor's red as the only accent, at one size
+ * (--emblem-size). Only the drawing differs:
+ *
+ *   clamp     a split-core current clamp on its wire; red: the clamp's tab
+ *   lock      a padlock; red: the keyhole
+ *   citation  square brackets round a footnote numeral; red: the numeral
+ *
+ * Decorative where its meaning is already in the text (the running head
+ * names the chapter); `label` gives it an accessible name where it isn't.
+ */
+import type { Mark } from '../../lib/marks';
+
+interface Props {
+  mark: Mark;
+  label?: string;
+  class?: string;
+}
+
+const { mark, label, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['emblem', className]}
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
+  fill="none"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true', focusable: 'false' }}
+  data-mark={mark}
+>
+  {
+    mark === 'clamp' && (
+      <>
+        <path class="emblem__ink" d="M2.5 12h19" />
+        <path class="emblem__ink" d="M9.8 6.4a6 6 0 1 0 4.4 0" />
+        <rect class="emblem__accent emblem__accent--fill" x="10.5" y="17.2" width="3" height="3" rx="0.5" />
+      </>
+    )
+  }
+  {
+    mark === 'lock' && (
+      <>
+        <path class="emblem__ink" d="M8 11V8a4 4 0 0 1 8 0v3" />
+        <rect class="emblem__ink" x="5.5" y="11" width="13" height="9.5" rx="1.5" />
+        <path class="emblem__accent" d="M12 15v2.2" />
+        <circle class="emblem__accent emblem__accent--fill" cx="12" cy="14.6" r="1.2" />
+      </>
+    )
+  }
+  {
+    mark === 'citation' && (
+      <>
+        <path class="emblem__ink" d="M8.5 4.5h-2.5v15h2.5" />
+        <path class="emblem__ink" d="M15.5 4.5h2.5v15h-2.5" />
+        <path class="emblem__accent" d="M10.6 9.2 12.4 7.8v8.4" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .emblem {
+    display: inline-block;
+    flex: none;
+    width: var(--emblem-size);
+    height: var(--emblem-size);
+    vertical-align: -0.3em;
+    overflow: visible;
+  }
+
+  .emblem__ink {
+    stroke: var(--ink);
+  }
+
+  .emblem__accent {
+    stroke: var(--red);
+  }
+
+  .emblem__accent--fill {
+    fill: var(--red);
+    stroke: none;
+  }
+</style>

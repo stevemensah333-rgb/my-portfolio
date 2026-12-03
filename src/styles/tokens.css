@@ -31,6 +31,32 @@
   --c-desk-d: #0e0e0d;
   --c-desk-glow-l: #f7f6f2; /* the lit centre of the cover's surface */
   --c-desk-glow-d: #1e1d1b;
+  /* The surface's edges, a little darker than the desk (Stage 7 item 2). */
+  --c-desk-edge-l: #dcd9d1;
+  --c-desk-edge-d: #080807;
+  /* The surface's cloth: a fine linen weave (warp, weft and grain), drawn
+     by an SVG noise filter, nothing downloaded. Dark threads on the light
+     desk, pale ones on the dark desk; a few per cent of opacity either way.
+     Images can't go through light-dark(), so this pair switches by media
+     query only (the site follows the system setting). */
+  --c-desk-weave-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.16 0 0 0 -0.065'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
+  --c-desk-weave-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.09 0 0 0 -0.036'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
+  /* The reading pages' paper grain (Stage 7 item 3): two small SVGs in
+     public/textures/, used only once BookLayout marks the page `grain`,
+     after the first paint, so they cost that paint nothing. Until then,
+     and without JavaScript, the paper is plain. */
+  --c-paper-grain-l: url("/textures/paper-grain-light.svg");
+  --c-paper-grain-d: url("/textures/paper-grain-dark.svg");
+  /* Chapter settings (Stage 7 item 6). The scene is the same in both
+     schemes: its darkest tone, the ink, is what it fades to beside the
+     sheet. The sheet's edge is a hairline in dark mode only, where dark
+     paper (one step above that ink) would otherwise melt into the scene. */
+  --c-scene-floor: #121212;
+  --c-sheet-edge-l: transparent;
+  --c-sheet-edge-d: #34322e;
+  --c-sheet-shadow-l: rgb(0 0 0 / 0.55);
+  --c-sheet-shadow-d: rgb(0 0 0 / 0.7);
+  --c-overlay-backdrop: rgb(18 18 18 / 0.62); /* behind the contents overlay, both schemes */
   --c-soft-l: #4a4843; /* secondary reading text */
   --c-soft-d: #b9b5ab;
   --c-muted-l: #6b6964; /* running heads, captions (prototype #77756F was 4.11:1; this is 4.89:1) */
@@ -67,6 +93,13 @@
   --ok: var(--c-ok-l);
   --desk: var(--c-desk-l);
   --desk-glow: var(--c-desk-glow-l);
+  --desk-edge: var(--c-desk-edge-l);
+  --desk-weave: var(--c-desk-weave-l);
+  --paper-grain: none;
+  --scene-floor: var(--c-scene-floor);
+  --sheet-edge: var(--c-sheet-edge-l);
+  --sheet-shadow-colour: var(--c-sheet-shadow-l);
+  --overlay-backdrop: var(--c-overlay-backdrop);
   --soft: var(--c-soft-l);
   --muted: var(--c-muted-l);
   --rule: var(--c-rule-l);
@@ -133,6 +166,19 @@
   --page-block: clamp(2.5rem, 6vw, 6rem); /* 40→96 px above and below a page */
   --page-inline: max(5vw, 1rem); /* side margins, never under 16 px */
   --page-max: 82.5rem; /* 1320 px */
+  /* A chapter's sheet in its setting (Stage 7 item 6). */
+  --sheet-max: 65rem; /* 1040 px: about 200 px of scene each side at 1440 */
+  --sheet-margin-min: 2.5rem; /* scene shown each side, at least, on wide screens */
+  --sheet-gap: 3.5rem; /* scene above and below the sheet */
+  --sheet-inline: 3.25rem; /* text inset inside the sheet */
+  --scene-fade: 3.125rem; /* the scene fades to its floor over this, beside the sheet */
+  --scene-band: 7.5rem; /* the scene above the sheet on phones (120 px) */
+  /* Chapter marks and the contents overlay (Stage 7 item 7). */
+  --emblem-size: 1.125rem; /* 18 px: every chapter's mark, everywhere */
+  --thumb-ratio: 3 / 2; /* every scene thumbnail in the contents */
+  --thumb-width: 5.5rem; /* 88 px */
+  /* The page turn (Stage 7 item 5). */
+  --turn-grip: 6rem; /* the page's bottom-right corner the pointer can take hold of (96 px) */
   --head-gap: clamp(1.75rem, 5vw, 4rem); /* running head to content, 28→64 px */
   --gutter: clamp(2rem, 6vw, 6rem); /* text column to margin, 32→96 px */
   --margin-pad: 1.75rem; /* inside the red rule, 28 px */
@@ -151,11 +197,10 @@
   --claim-underline: 3px; /* under a claim whose footnote is open */
   --claim-underline-offset: 7px;
 
-  /* ---- Footnotes and their Stage 4 slots (from the prototype) --- */
+  /* ---- Footnotes and the clamp rig (from the prototype) --------- */
   --margin-min: 35rem; /* 560 px: the margin's height while notes open in it */
   --placeholder-height: 7.5rem; /* 120 px: "Photo needed: …" */
   --rig-height: 12.5rem; /* 200 px: the clamp rig */
-  --readout-height: 4.25rem; /* 68 px: two mono lines and their padding */
   --spark-height: 6.875rem; /* 110 px: readings over time */
 
   /* ---- Motion: the three primitives (DESIGN.md) ----------------- */
@@ -177,6 +222,10 @@
     --ok: var(--c-ok-d);
     --desk: var(--c-desk-d);
     --desk-glow: var(--c-desk-glow-d);
+    --desk-edge: var(--c-desk-edge-d);
+    --desk-weave: var(--c-desk-weave-d);
+    --sheet-edge: var(--c-sheet-edge-d);
+    --sheet-shadow-colour: var(--c-sheet-shadow-d);
     --soft: var(--c-soft-d);
     --muted: var(--c-muted-d);
     --rule: var(--c-rule-d);
@@ -184,6 +233,18 @@
     --red-wash: var(--c-red-wash-d);
     --ok-wash: var(--c-ok-wash-d);
     --fix: var(--c-fix-d);
+  }
+}
+
+/* The paper's grain, once the page has painted (BookLayout adds .grain).
+   An image can't go through light-dark(), so it follows the scheme here. */
+html.grain {
+  --paper-grain: var(--c-paper-grain-l);
+}
+
+@media (prefers-color-scheme: dark) {
+  html.grain {
+    --paper-grain: var(--c-paper-grain-d);
   }
 }
 
@@ -197,6 +258,9 @@
     --ok: light-dark(var(--c-ok-l), var(--c-ok-d));
     --desk: light-dark(var(--c-desk-l), var(--c-desk-d));
     --desk-glow: light-dark(var(--c-desk-glow-l), var(--c-desk-glow-d));
+    --desk-edge: light-dark(var(--c-desk-edge-l), var(--c-desk-edge-d));
+    --sheet-edge: light-dark(var(--c-sheet-edge-l), var(--c-sheet-edge-d));
+    --sheet-shadow-colour: light-dark(var(--c-sheet-shadow-l), var(--c-sheet-shadow-d));
     --soft: light-dark(var(--c-soft-l), var(--c-soft-d));
     --muted: light-dark(var(--c-muted-l), var(--c-muted-d));
     --rule: light-dark(var(--c-rule-l), var(--c-rule-d));

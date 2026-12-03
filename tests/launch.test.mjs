@@ -51,3 +51,27 @@ test('a fully supported book can launch', () => {
   ];
   assert.deepEqual(findLaunchBlockers([available], claims, chapters), []);
 });
+
+test('Tier 2 claims never block, and neither does evidence only they cite', () => {
+  const claims = [{ id: 'ielts', verdict: 'stated', evidence: ['photo'] }];
+  assert.deepEqual(findLaunchBlockers([needed], claims, []), []);
+});
+
+test('evidence a Tier 2 claim shares with a Tier 1 citation still blocks', () => {
+  const claims = [
+    { id: 'ielts', verdict: 'stated', evidence: ['photo'] },
+    { id: 'rig', verdict: 'pending', evidence: ['photo'] },
+  ];
+  const blockers = findLaunchBlockers([needed], claims, []);
+  assert.match(blockers.join('\n'), /evidence "photo" is still needed .*cited by claim rig$/m);
+});
+
+test('optional evidence never blocks, even when cited', () => {
+  const clip = { id: 'clip', status: 'needed', need: 'Recording needed', optional: true };
+  assert.deepEqual(findLaunchBlockers([clip], [], [{ id: 'one', evidence: ['clip'], footnotes: [{ evidence: ['clip'] }] }]), []);
+});
+
+test('needed evidence shown on every page (the Ending) blocks launch', () => {
+  const resume = { id: 'resume', status: 'needed', need: 'Résumé needed' };
+  assert.match(findLaunchBlockers([resume], [], [], [{ id: 'Ending', evidence: ['resume'] }]).join(), /cited by the Ending/);
+});

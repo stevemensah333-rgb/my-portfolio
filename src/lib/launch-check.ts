@@ -24,7 +24,7 @@ export function assertLaunchReady(): Promise<void> {
       getCollection('chapters'),
     ]);
     const blockers = findLaunchBlockers(
-      evidence.map((item) => ({ id: item.id, status: item.data.status, need: item.data.need })),
+      evidence.map((item) => ({ id: item.id, status: item.data.status, need: item.data.need, optional: item.data.optional })),
       inventory.map((claim) => ({
         id: claim.id,
         verdict: claim.data.verdict,
@@ -40,6 +40,8 @@ export function assertLaunchReady(): Promise<void> {
           evidence: note.blocks.flatMap((block) => (block.type === 'evidence' ? [block.evidence.id] : [])),
         })),
       })),
+      // The Ending, at the foot of every page, shows the résumé.
+      [{ id: 'Ending', evidence: ['resume-current'] }],
     );
     if (blockers.length) {
       throw new Error(

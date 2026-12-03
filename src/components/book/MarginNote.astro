@@ -11,11 +11,11 @@
  *
  * Evidence blocks show the item's `need` as a labelled placeholder while
  * the evidence is still needed (AGENTS.md §5). Demo blocks are slots for
- * the Stage 4 pieces and say so.
+ * the clamp rig (ClampRig).
  */
 import { getEntries } from 'astro:content';
 import Evidence from './Evidence.astro';
-import RigSlot from './RigSlot.astro';
+import ClampRig from './ClampRig.astro';
 import type { Note } from '../../lib/chapters';
 
 interface Props {
@@ -73,7 +73,7 @@ const titleId = `fn-${n}-title`;
             </figure>
           );
         case 'demo':
-          return <RigSlot />;
+          return <ClampRig />;
         case 'evidence': {
           const item = evidence.get(block.evidence.id);
           if (!item) throw new Error(`Footnote ${n}: unknown evidence ${block.evidence.id}`);

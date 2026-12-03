@@ -11,6 +11,11 @@
  * changes in one place. tests/inventory.test.mjs enforces the evidence
  * policy on the JSON directly: a "supported" claim may only cite
  * evidence whose status is "available".
+ *
+ * Two tiers (AGENTS.md §5). Tier 1 is everything a chapter, footnote or
+ * the editor supports: needed evidence blocks launch. Tier 2 is About the
+ * Author, verdict "stated": evidence is linked where available, nothing
+ * is shown where it isn't, and it never blocks launch.
  */
 import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { file, glob } from 'astro/loaders';
@@ -30,6 +35,11 @@ const evidence = defineCollection({
     status: z.enum(['available', 'needed']),
     /** What is missing or still to check. Required while status is "needed". */
     need: z.string().optional(),
+    /**
+     * Optional evidence: worth adding, but the claim stands without it,
+     * so it never blocks launch and pages don't show it while needed.
+     */
+    optional: z.boolean().optional(),
   }).refine((item) => item.status === 'available' || Boolean(item.need), {
     message: 'Evidence with status "needed" must say what is needed.',
     path: ['need'],
@@ -41,6 +51,7 @@ const verdict = z.enum([
   'corrected', // partly true; the editor replaces it with `correction`
   'refused', // nothing supports it, or it contradicts the evidence
   'pending', // should be supported, but its evidence is still needed
+  'stated', // Tier 2: About the Author, stated like a résumé (AGENTS.md §5)
 ]);
 
 const inventory = defineCollection({
@@ -74,10 +85,16 @@ const inventory = defineCollection({
       chapter: reference('chapters').optional(),
       /** Prologue footnote this claim points the reader to. */
       footnote: z.number().int().positive().optional(),
+      /** Tier 2: the anchor of the claim's line on /author/. Required when verdict is "stated". */
+      author: z.string().regex(/^[a-z0-9-]+$/).optional(),
     })
     .refine((entry) => entry.verdict !== 'corrected' || Boolean(entry.correction), {
       message: 'A corrected claim needs its correction.',
       path: ['correction'],
+    })
+    .refine((entry) => entry.verdict !== 'stated' || Boolean(entry.author), {
+      message: 'A stated claim needs the anchor of its line on /author/.',
+      path: ['author'],
     }),
 });
 
@@ -90,8 +107,7 @@ const inventory = defineCollection({
  *   example   — a worked example: rows of text, each optionally struck
  *               through and/or carrying a verdict chip; captioned
  *               "Illustration" when it isn't a real record
- *   demo      — a slot for an interactive piece (Stage 4), shown as a
- *               labelled placeholder until it exists
+ *   demo      — an interactive piece: the clamp rig (ClampRig.astro)
  *   evidence  — an evidence item; while it is "needed" the note shows
  *               the item's `need` as a labelled placeholder
  */
@@ -128,10 +144,11 @@ const noteBlock = z.discriminatedUnion('type', [
 /**
  * A piece of a chapter's figure, in the margin above the Author's Note.
  *
- *   demo      — a slot for an interactive piece (Stage 4)
+ *   demo      — an interactive piece: the clamp rig (ClampRig.astro)
  *   evidence  — an evidence item; a labelled placeholder while "needed"
  *   image     — a real image, served through astro:assets, with the
- *               evidence item it belongs to
+ *               evidence item it belongs to; `href` makes it link
+ *               somewhere other than its full-size file (a recording)
  *
  * Every piece has a caption; the template numbers them "Fig. 1.1" …
  */
@@ -145,6 +162,11 @@ const figureBlock = (image: SchemaContext['image']) =>
       alt: z.string().min(1),
       caption: z.string().min(1),
       evidence: reference('evidence'),
+      /**
+       * Where the image links. Defaults to its own full-size file; a still
+       * from a recording links to the recording instead.
+       */
+      href: z.string().optional(),
     }),
   ]);
 

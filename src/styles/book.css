@@ -1,7 +1,6 @@
 /* ==================================================================
    book.css — base styles for pages built on BookLayout.
    Only tokens from tokens.css; no colour, font or size written here.
-   The old site's global.css is never loaded alongside this file.
    ================================================================== */
 
 *,
@@ -18,7 +17,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* Paper with a faint grain (tokens.css): visible only up close. It
+     scrolls with the text and never moves on its own. */
+  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--step-body);
@@ -171,6 +172,153 @@ button {
   max-width: var(--page-max);
   margin-inline: auto;
   padding: var(--page-block) var(--page-inline);
+}
+
+/* ---- A chapter's sheet in its setting (Stage 7 item 6) -------------
+   The page is a sheet of paper resting in the chapter's scene: the
+   scene is fixed behind it (it doesn't move as you read) and fades to
+   its floor, the ink, beside the sheet. The sheet is the same on every
+   chapter; only the scene image and its crop differ (src/lib/scenes.ts).
+   The lamp is up and to the right, as on the cover, so the sheet's
+   shadow falls down and to the left.
+
+   On wide screens the scene is the page's root background (fixed), so it
+   is painted with the first frame. (As a separate fixed layer it could
+   reach the screen a frame late: a flash of paper on arrival, and at the
+   end of a page turn, item 5.) On phones it's the band above the sheet,
+   the .setting element. */
+:root {
+  --sheet-w: min(var(--sheet-max), 100vw - 2 * var(--sheet-margin-min));
+}
+
+@media (min-width: 56.3125rem) {
+  html.has-scene,
+  html.has-desk {
+    /* Beside the sheet the scene fades to its floor; above the sheet it shows. */
+    --scene-fade-layer: linear-gradient(
+        90deg,
+        transparent calc(50% - var(--sheet-w) / 2 - var(--scene-fade)),
+        var(--fade-to) calc(50% - var(--sheet-w) / 2),
+        var(--fade-to) calc(50% + var(--sheet-w) / 2),
+        transparent calc(50% + var(--sheet-w) / 2 + var(--scene-fade))
+      )
+      0 var(--sheet-gap) / 100% 100% no-repeat fixed;
+  }
+
+  html.has-scene {
+    --fade-to: var(--scene-floor);
+    background:
+      var(--scene-fade-layer),
+      var(--scene-url) var(--scene-focus) / cover no-repeat fixed,
+      var(--scene-floor);
+  }
+
+  /* About the Author: no evidence scene; the sheet rests on the cover's
+     plain desk (item 2), with the same fade beside the sheet. */
+  html.has-desk {
+    --fade-to: var(--desk-edge);
+    background:
+      var(--scene-fade-layer),
+      var(--desk-weave) 0 0 / 180px 180px fixed,
+      radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge)) fixed,
+      var(--desk);
+  }
+
+  html.has-scene body,
+  html.has-desk body {
+    background: none;
+  }
+
+  .setting {
+    display: none;
+  }
+}
+
+/* Phones: the scene is a band above the sheet, at the top of the chapter. */
+.setting {
+  position: relative;
+  height: var(--scene-band);
+  overflow: hidden;
+  background: var(--scene-floor);
+}
+
+.setting__scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--scene-band-focus);
+}
+
+.setting--desk {
+  background:
+    var(--desk-weave) 0 0 / 180px 180px,
+    radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge));
+}
+
+/* Going from page to page on this site, the browser holds a picture of
+   the old page until the new one has painted, then swaps them at once: no
+   blank frame between pages, and no flash at the end of a page turn
+   (Stage 7 item 5). There is no animation: the turn itself is the only
+   motion. Browsers without cross-document view transitions just navigate. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+}
+
+/* The new page waits, unseen, while it finishes its first paint (without
+   this it can show a frame of unpainted tiles), and the old page's
+   picture stays in view; then they swap at once. Nothing moves or fades:
+   it's a pause, then a cut (80 ms, about five frames). */
+::view-transition-new(root) {
+  animation: page-hold 80ms step-end;
+}
+
+@keyframes page-hold {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+.sheet {
+  /* Inside the sheet the page is laid out as on a screen as wide as the
+     sheet: the viewport-based sizes in tokens.css are measured against
+     the sheet instead (container units), so the type and spacing are
+     the same on every chapter and nothing outgrows its column. */
+  container-type: inline-size;
+  --step-title: clamp(2.75rem, 7cqi, 6.5rem);
+  --step-lede: clamp(1.625rem, 3cqi, 2.625rem);
+  --head-gap: clamp(1.75rem, 5cqi, 4rem);
+  --gutter: clamp(2rem, 6cqi, 6rem);
+  --page-block: clamp(2.5rem, min(var(--sheet-max), 100vw) * 0.06, 6rem);
+  --page-inline: var(--sheet-inline);
+  max-width: var(--sheet-max);
+  margin: var(--sheet-gap) auto;
+  margin-inline: max(var(--sheet-margin-min), (100% - var(--sheet-max)) / 2);
+  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
+  outline: var(--rule-hair) solid var(--sheet-edge);
+  box-shadow:
+    -0.75rem 1rem 2.25rem var(--sheet-shadow-colour),
+    -0.125rem 0.1875rem 0.375rem var(--sheet-shadow-colour);
+}
+
+/* Phones (DESIGN.md's 900 px breakpoint): the sheet fills the screen and
+   the scene is a band above it, at the top of the chapter only. */
+@media (max-width: 56.25rem) {
+  .sheet {
+    --page-inline: max(5vw, 1rem);
+    max-width: none;
+    margin: 0;
+    outline: none;
+    box-shadow: 0 -0.25rem 0.75rem var(--sheet-shadow-colour);
+  }
 }
 
 /* A labelled placeholder for evidence that is still needed, or a piece

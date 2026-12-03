@@ -13,16 +13,12 @@
         "demo": "rig"
       },
       {
-        "type": "aside",
-        "text": "Demo timeout is 4 s so you don’t wait. The real system marks a channel unavailable after 15 s."
-      },
-      {
         "type": "evidence",
         "evidence": "apeiron-rig-photos"
       },
       {
         "type": "aside",
-        "text": "Xanix hackathon, 2nd place · team of four · my part: the software"
+        "text": "Xanix Challenge 2026, second of 16 teams · my part: the software"
       }
     ]
   },
@@ -64,10 +60,6 @@
             "after": "→ offered 9:30"
           }
         ]
-      },
-      {
-        "type": "evidence",
-        "evidence": "sessionbook-call"
       }
     ]
   },
@@ -106,7 +98,15 @@
       },
       {
         "type": "aside",
-        "text": "Ashesi seed grant, GH₵5,000 · 80+ sign-ups · it stalled, and Chapter Three says why."
+        "text": "A US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship · more than 80 sign-ups · it stalled, and Chapter Three says why."
+      },
+      {
+        "type": "evidence",
+        "evidence": "syncareer-grant"
+      },
+      {
+        "type": "evidence",
+        "evidence": "syncareer-signups"
       }
     ]
   }

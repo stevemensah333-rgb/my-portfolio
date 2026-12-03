@@ -9,9 +9,12 @@ claim: sessionbook
 evidence: [sessionbook-repo, sessionbook-tools, sessionbook-lock, sessionbook-unique, sessionbook-concurrency-test-code, sessionbook-concurrency-test, sessionbook-spoken, sessionbook-alembic, sessionbook-phone-validation]
 authorsNote: 'A personal project, run locally behind a tunnel, not deployed publicly. The double-booking guarantee is shown by a concurrency test rather than a recorded phone call.'
 figure:
-  - type: evidence
+  - type: image
+    src: ../../assets/sessionbook/concurrency-test.png
+    alt: 'A terminal. git log shows commit 550c8bd; docker compose shows the postgres-test database running on postgres:16; pytest -v runs tests/test_concurrent_booking.py and both tests pass: ten callers racing for one slot get exactly one booking, and the unique constraint rejects a second booking that skips the lock. 2 passed in 0.43 s.'
+    caption: 'The concurrency test passing against PostgreSQL, the last frame of a terminal recording. Open it to watch the run.'
     evidence: sessionbook-concurrency-test
-    caption: 'The concurrency test passing, recorded in a terminal.'
+    href: /evidence/sessionbook-concurrency-test.gif
 footnotes:
   - n: 1
     blocks:

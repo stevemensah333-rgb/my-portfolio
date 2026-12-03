@@ -4,7 +4,7 @@
  * Content: every footnote points at a chapter and evidence that exist,
  * and agrees with the inventory about which claims it backs.
  *
- * Built page (dist/preview/index.html, from `npm run build`, which CI
+ * Built page (dist/index.html, from `npm run build`, which CI
  * runs first): without JavaScript every footnote is an ordinary link
  * to a numbered note at the foot of the section, every note links
  * back, and every note's words are in the HTML.
@@ -33,7 +33,7 @@ test('footnotes are numbered 1…n, once each, with id matching n', () => {
   for (const note of prologue) assert.equal(note.id, String(note.n));
 });
 
-test('the Prologue stays on the three chapters; Koranco is About the Author only (AGENTS.md §4)', () => {
+test('the Prologue’s footnotes stay on the three chapters (Koranco is in "The author, so far" and About the Author)', () => {
   assert.doesNotMatch(JSON.stringify(prologue), /koranco/i);
 });
 
@@ -61,7 +61,7 @@ test('the inventory and the footnotes agree on chapters', () => {
   }
 });
 
-const BUILT = 'dist/preview/index.html';
+const BUILT = 'dist/index.html';
 const built = existsSync(BUILT);
 const html = built ? readFileSync(BUILT, 'utf8') : '';
 const text = (fragment) =>
@@ -76,7 +76,7 @@ const skip = built ? false : `${BUILT} not built; run npm run build first`;
 
 test('the hero line is in the page, word for word (AGENTS.md §3)', { skip }, () => {
   const withoutMarkers = html.replace(/<a[^>]*class="fn\b[^>]*>[\s\S]*?<\/a>/g, '');
-  assert.ok(text(withoutMarkers).includes(HERO), 'hero line not found in /preview/');
+  assert.ok(text(withoutMarkers).includes(HERO), 'hero line not found on /');
 });
 
 /** A note's HTML: from its <li id="fn-n"> to the next note or the end of the list. */
@@ -120,7 +120,7 @@ test("every note's words are in the HTML", { skip }, () => {
   }
 });
 
-test('/preview/ is noindex and not in the sitemap', { skip }, () => {
-  assert.match(html, /<meta name="robots" content="noindex/);
-  if (existsSync('dist/sitemap.xml')) assert.doesNotMatch(readFileSync('dist/sitemap.xml', 'utf8'), /\/preview\//);
+test('the home page is indexable and in the sitemap', { skip }, () => {
+  assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
+  if (existsSync('dist/sitemap.xml')) assert.match(readFileSync('dist/sitemap.xml', 'utf8'), /<loc>[^<]+\/<\/loc>/);
 });

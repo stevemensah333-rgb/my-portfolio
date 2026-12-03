@@ -20,6 +20,9 @@ import FootnoteList from '../../components/book/FootnoteList.astro';
 import AuthorsNote from '../../components/book/AuthorsNote.astro';
 import ChapterFigure from '../../components/book/ChapterFigure.astro';
 import { chapterHref, chapterName, EPILOGUE_HREF, type Note } from '../../lib/chapters';
+import { SETTINGS } from '../../lib/scenes';
+import { MARKS } from '../../lib/marks';
+import PageTurn from '../../components/book/PageTurn.astro';
 
 export const getStaticPaths = (async () => {
   const chapters = (await getCollection('chapters')).sort((a, b) => a.data.number - b.data.number);
@@ -29,9 +32,10 @@ export const getStaticPaths = (async () => {
       params: { slug: chapter.data.slug },
       props: {
         chapter,
+        // The page turn (Stage 7 item 5) is only between chapters: not from the last chapter to the Epilogue.
         next: next
-          ? { href: chapterHref(next.data.slug), label: `${chapterName(next.data.number)}: ${next.data.title}` }
-          : { href: EPILOGUE_HREF, label: 'Epilogue: Write the next line.' },
+          ? { href: chapterHref(next.data.slug), label: `${chapterName(next.data.number)}: ${next.data.title}`, turn: true }
+          : { href: EPILOGUE_HREF, label: 'Epilogue: Write the next line.', turn: false },
       },
     };
   });
@@ -45,7 +49,17 @@ const name = chapterName(number);
 const notes: Note[] = footnotes.map(({ n, blocks }) => ({ n, label: `${name} · evidence`, blocks }));
 ---
 
-<BookLayout title={`${title} · ${name} · A Reliable Narrator`} description={`${project}: ${oneLine}`} section={name} page={page} ogType="article">
+<BookLayout
+  title={`${project}, ${name}: ${title} — Stephen Mensah`}
+  description={`${project}: ${oneLine}`}
+  section={name}
+  page={page}
+  image={`/og/${chapter.data.slug}.png`}
+  imageAlt={`${name} of A Reliable Narrator: ${title}`}
+  ogType="article"
+  setting={SETTINGS[chapter.data.slug]}
+  mark={MARKS[chapter.data.slug]}
+>
   <article class="chapter" aria-labelledby="chapter-title">
     <Spread footnotes marginLabel="Figure, Author’s note and footnotes">
       <p class="chapter__kicker t-label">{name}</p>
@@ -57,7 +71,7 @@ const notes: Note[] = footnotes.map(({ n, blocks }) => ({ n, label: `${name} · 
       </div>
 
       <p class="chapter__next">
-        <a href={next.href} rel="next">
+        <a href={next.href} rel="next" data-turn={next.turn ? '' : undefined}>
           <span class="chapter__turn t-ui">Turn the page <span aria-hidden="true">→</span></span>
           <span class="chapter__next-title t-small">{next.label}</span>
         </a>
@@ -71,6 +85,7 @@ const notes: Note[] = footnotes.map(({ n, blocks }) => ({ n, label: `${name} · 
       </Fragment>
     </Spread>
   </article>
+  {next.turn && <PageTurn />}
 </BookLayout>
 
 <style>
