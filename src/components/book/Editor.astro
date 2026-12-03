@@ -20,7 +20,7 @@
  * example sentences are shown, worked at build time by the same code.
  */
 import { getCollection } from 'astro:content';
-import { buildRules, compileRules, exampleChip, isStruck, judge } from '../../lib/editor';
+import { buildRules, compileRules, exampleChip, judge } from '../../lib/editor';
 import epilogue from '../../content/epilogue.json';
 import inventoryFile from '../../content/inventory.json';
 
@@ -88,7 +88,17 @@ const rulesJson = JSON.stringify(rules).replace(/</g, '\\u003c');
     <div class="editor__static">
     <p class="editor__example-label t-small">An example. The editor’s verdict on:</p>
     <div class="editor__line t-line">
-      {!isStruck(first.result.verdict) ? first.sentence : <del class="editor__sentence">{first.sentence}</del>}
+      {
+        first.result.strike ? (
+          <>
+            {first.sentence.slice(0, first.result.strike.start)}
+            <del class="editor__sentence">{first.sentence.slice(first.result.strike.start, first.result.strike.end)}</del>
+            {first.sentence.slice(first.result.strike.end)}
+          </>
+        ) : (
+          first.sentence
+        )
+      }
     </div>
     <p class:list={['editor__stamp', 'stamp', `stamp--${first.result.verdict}`]}>{first.result.stamp}</p>
     <p class="editor__why">

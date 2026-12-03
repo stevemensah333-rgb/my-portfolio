@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildRules, compileRules, isStruck, judge, NO_MATCH_REPLY, PENDING_REPLY, STAMPS, STATED_REPLY } from '../src/lib/editor.ts';
+import { buildRules, compileRules, isStruck, judge, toWords, NO_MATCH_REPLY, PENDING_REPLY, STAMPS, STATED_REPLY } from '../src/lib/editor.ts';
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const evidence = read('src/content/evidence.json');
@@ -131,6 +131,35 @@ test('a seed grant is corrected to the Demand Validation Grant; the real name is
   const real = verdictOf('Stephen won a Demand Validation Grant for Syncareer.');
   assert.equal(real.claim, 'syncareer-grant');
   assert.equal(real.verdict, byEvidence('syncareer-grant'));
+});
+
+/** The words the pen strikes through. */
+const struck = (sentence) => {
+  const { strike } = verdictOf(sentence);
+  return strike ? sentence.trim().slice(strike.start, strike.end) : null;
+};
+
+test('a correction strikes the words its rule matched, not a fixed share of the line', () => {
+  assert.equal(struck('Stephen won a seed grant.'), 'seed grant');
+  assert.equal(struck('Syncareer was seed-funded by Ashesi.'), 'seed-funded');
+  assert.equal(struck('Stephen got seed funding for Syncareer'), 'seed funding');
+  assert.equal(struck('Stephen built the ESP32 hardware himself.'), 'built the ESP32 hardware');
+  assert.equal(struck('Stephen is an embedded systems engineer.'), 'embedded');
+});
+
+test('refusals and pending claims strike the whole sentence; supported ones nothing', () => {
+  for (const sentence of ['Stephen is a senior machine-learning engineer.', 'Stephen can fly.']) {
+    assert.equal(struck(sentence), sentence);
+  }
+  assert.equal(struck('  Stephen can fly.  '), 'Stephen can fly.');
+  assert.equal(verdictOf('Syncareer makes its assistant cite every bullet').strike, undefined);
+  assert.equal(verdictOf('   ').strike, undefined);
+});
+
+test('a struck span is widened to whole words and trimmed', () => {
+  const text = 'Stephen won a seed grant.';
+  assert.deepEqual(toWords(text, 15, 22), { start: 14, end: 24 });
+  assert.deepEqual(toWords(text, 13, 25), { start: 14, end: 25 });
 });
 
 test('a corrected verdict carries its correction', () => {

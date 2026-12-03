@@ -64,7 +64,7 @@
       "syncareer-grant"
     ],
     "triggers": [
-      "\\bseed\\b"
+      "\\bseed(?:[- ]?(?:grant|fund(?:ing|ed|s)?|money|round|capital))?\\b"
     ],
     "reply": "Close, but not quite. It was a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship, not seed funding.",
     "chapter": "syncareer",
