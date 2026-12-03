@@ -13,7 +13,7 @@
  * verdict is announced in a live region. The visitor's sentence is only
  * ever set as text, never parsed as HTML.
  */
-import { compileRules, isStruck, judge, STAMP_NAMES, type Judgement, type Rule } from '../lib/editor';
+import { compileRules, judge, STAMP_NAMES, type Judgement, type Rule } from '../lib/editor';
 import { onSchemeChange, tokenReader } from './colours';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -55,7 +55,7 @@ export function initEditor(root: HTMLElement): void {
 
   function show(sentence: string, result: Judgement): void {
     const motion = !REDUCED_MOTION.matches;
-    const struck = isStruck(result.verdict);
+    const struck = result.verdict !== 'supported';
 
     const line = el('div', 'editor__line t-line');
     const text = el('span', 'editor__sentence');

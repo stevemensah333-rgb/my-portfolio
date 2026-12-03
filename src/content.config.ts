@@ -11,11 +11,6 @@
  * changes in one place. tests/inventory.test.mjs enforces the evidence
  * policy on the JSON directly: a "supported" claim may only cite
  * evidence whose status is "available".
- *
- * Two tiers (AGENTS.md §5). Tier 1 is everything a chapter, footnote or
- * the editor supports: needed evidence blocks launch. Tier 2 is About the
- * Author, verdict "stated": evidence is linked where available, nothing
- * is shown where it isn't, and it never blocks launch.
  */
 import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { file, glob } from 'astro/loaders';
@@ -35,11 +30,6 @@ const evidence = defineCollection({
     status: z.enum(['available', 'needed']),
     /** What is missing or still to check. Required while status is "needed". */
     need: z.string().optional(),
-    /**
-     * Optional evidence: worth adding, but the claim stands without it,
-     * so it never blocks launch and pages don't show it while needed.
-     */
-    optional: z.boolean().optional(),
   }).refine((item) => item.status === 'available' || Boolean(item.need), {
     message: 'Evidence with status "needed" must say what is needed.',
     path: ['need'],
@@ -51,7 +41,6 @@ const verdict = z.enum([
   'corrected', // partly true; the editor replaces it with `correction`
   'refused', // nothing supports it, or it contradicts the evidence
   'pending', // should be supported, but its evidence is still needed
-  'stated', // Tier 2: About the Author, stated like a résumé (AGENTS.md §5)
 ]);
 
 const inventory = defineCollection({
@@ -85,16 +74,10 @@ const inventory = defineCollection({
       chapter: reference('chapters').optional(),
       /** Prologue footnote this claim points the reader to. */
       footnote: z.number().int().positive().optional(),
-      /** Tier 2: the anchor of the claim's line on /author/. Required when verdict is "stated". */
-      author: z.string().regex(/^[a-z0-9-]+$/).optional(),
     })
     .refine((entry) => entry.verdict !== 'corrected' || Boolean(entry.correction), {
       message: 'A corrected claim needs its correction.',
       path: ['correction'],
-    })
-    .refine((entry) => entry.verdict !== 'stated' || Boolean(entry.author), {
-      message: 'A stated claim needs the anchor of its line on /author/.',
-      path: ['author'],
     }),
 });
 

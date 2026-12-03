@@ -104,12 +104,13 @@
     "id": "apeiron",
     "claim": "Apeiron is an energy monitor on real hardware that never shows a reading it didn’t take.",
     "source": "AGENTS.md §5",
-    "verdict": "supported",
+    "verdict": "pending",
     "evidence": [
       "apeiron-repo",
       "apeiron-staleness",
+      "apeiron-esp32-sketch",
       "apeiron-rig-photos",
-      "xanix-certificate"
+      "apeiron-clip"
     ],
     "triggers": [
       "esp32|sensor|energy|apeiron|\\bzero\\b|unavailable"
@@ -170,7 +171,7 @@
     "id": "amalitech",
     "claim": "Stephen was a software engineer intern at AmaliTech, building a FastAPI and JWT backend in a team of five.",
     "source": "AGENTS.md §5",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "resume-current"
     ],
@@ -178,18 +179,18 @@
       "amalitech",
       "\\bjwt\\b"
     ],
-    "reply": "Stated on the author page.",
-    "author": "amalitech"
+    "reply": "Supported. At AmaliTech I built a FastAPI backend with JWT auth, in a team of five."
   },
   {
     "id": "sessionbook",
     "claim": "SessionBook is a booking backend a voice agent can’t double-book.",
     "source": "AGENTS.md §5",
-    "verdict": "supported",
+    "verdict": "pending",
     "evidence": [
       "sessionbook-repo",
       "sessionbook-lock",
-      "sessionbook-unique"
+      "sessionbook-unique",
+      "sessionbook-call"
     ],
     "triggers": [
       "sessionbook|booking|double[- ]?book|voice agent|fastapi|backend"
@@ -202,7 +203,7 @@
     "id": "koranco",
     "claim": "Stephen worked on Koranco Farms with the Ashesi Innovation Lab.",
     "source": "AGENTS.md §5",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "resume-current",
       "koranco-screenshots",
@@ -211,22 +212,20 @@
     "triggers": [
       "koranco|\\bfarms?\\b|innovation lab"
     ],
-    "reply": "Stated on the author page.",
-    "author": "innovation-lab"
+    "reply": "Supported. Koranco Farms, with the Ashesi Innovation Lab. The app’s screenshots wait for the client’s written OK."
   },
   {
     "id": "library-assistant",
     "claim": "Stephen was a student library assistant at Ashesi University, February to May 2026.",
     "source": "Stage 3 brief",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "resume-current"
     ],
     "triggers": [
       "librar"
     ],
-    "reply": "Stated on the author page.",
-    "author": "library"
+    "reply": "Supported. Student library assistant at Ashesi, February to May 2026."
   },
   {
     "id": "deans-list",
@@ -245,15 +244,14 @@
     "id": "ielts",
     "claim": "Stephen scored 8.0 in IELTS.",
     "source": "AGENTS.md §5",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "ielts-certificate"
     ],
     "triggers": [
       "\\bielts\\b"
     ],
-    "reply": "Stated on the author page.",
-    "author": "ielts"
+    "reply": "Supported. IELTS, 8.0 overall."
   },
   {
     "id": "sat",
@@ -267,6 +265,19 @@
       "\\bsat\\b"
     ],
     "reply": "Supported. SAT, 1520."
+  },
+  {
+    "id": "wassce",
+    "claim": "Stephen earned seven A’s and a B in the WASSCE.",
+    "source": "AGENTS.md §5",
+    "verdict": "pending",
+    "evidence": [
+      "wassce-results"
+    ],
+    "triggers": [
+      "wassce"
+    ],
+    "reply": "Supported. WASSCE, seven A’s and a B."
   },
   {
     "id": "commonwealth-gold",
@@ -285,56 +296,52 @@
     "id": "arm-engage",
     "claim": "Stephen is a member of the Ashesi Arm Engage club.",
     "source": "AGENTS.md §5",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "arm-engage"
     ],
     "triggers": [
       "arm engage"
     ],
-    "reply": "Stated on the author page.",
-    "author": "arm-engage"
+    "reply": "Supported. I’m in the Ashesi Arm Engage club."
   },
   {
     "id": "ieee",
     "claim": "Stephen is an IEEE ambassador.",
     "source": "AGENTS.md §5",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "ieee-ambassador"
     ],
     "triggers": [
       "\\bieee\\b"
     ],
-    "reply": "Stated on the author page.",
-    "author": "ieee"
+    "reply": "Supported. I’m an IEEE ambassador."
   },
   {
     "id": "datacamp",
     "claim": "Stephen coordinated DataCamp Donates for 35+ learners.",
     "source": "AGENTS.md §5",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "datacamp-donates"
     ],
     "triggers": [
       "datacamp"
     ],
-    "reply": "Stated on the author page.",
-    "author": "datacamp"
+    "reply": "Supported. I coordinated DataCamp Donates for 35+ learners."
   },
   {
     "id": "ashesi-student",
     "claim": "Stephen is a second-year Computer Science student at Ashesi University.",
     "source": "AGENTS.md §3",
-    "verdict": "stated",
+    "verdict": "pending",
     "evidence": [
       "resume-current"
     ],
     "triggers": [
       "ashesi|student|computer science"
     ],
-    "reply": "Stated on the author page.",
-    "author": "intro"
+    "reply": "Supported. Second-year Computer Science at Ashesi University."
   }
 ]

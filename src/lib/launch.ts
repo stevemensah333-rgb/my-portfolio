@@ -7,13 +7,9 @@
  * page cites is still needed.
  *
  * "Cited by a public page" means referenced by a chapter (its evidence
- * list or a footnote), by an inventory claim (claims surface through
- * footnotes and the Epilogue's editor), or by a part of every page (the
- * Ending's résumé). Evidence nothing cites is not a blocker.
- *
- * Two exceptions (AGENTS.md §5): Tier 2 claims (verdict "stated", About
- * the Author) never block, and neither does their evidence unless a
- * Tier 1 citation also uses it; evidence marked `optional` never blocks.
+ * list or a footnote) or by an inventory claim (claims surface through
+ * footnotes and the Epilogue's editor). Evidence nothing cites is not a
+ * blocker.
  *
  * Pure and dependency-free, so BookLayout (with real collection data)
  * and tests/launch.test.mjs (under plain Node) run the same code.
@@ -23,8 +19,6 @@ export interface LaunchEvidence {
   id: string;
   status: 'available' | 'needed';
   need?: string;
-  /** Worth adding, but nothing rests on it: never a blocker. */
-  optional?: boolean;
 }
 
 export interface LaunchClaim {
@@ -39,12 +33,6 @@ export interface LaunchChapter {
   footnotes: { evidence: string[] }[];
 }
 
-/** A part of the site outside the chapters that shows evidence, e.g. the Ending. */
-export interface LaunchPart {
-  id: string;
-  evidence: string[];
-}
-
 /** Launch mode: Vercel production builds, or `LAUNCH_CHECK=1` (npm run launch-check). */
 export function isLaunchBuild(env: Record<string, string | undefined>): boolean {
   return env.LAUNCH_CHECK === '1' || env.VERCEL_ENV === 'production';
@@ -55,7 +43,6 @@ export function findLaunchBlockers(
   evidence: LaunchEvidence[],
   claims: LaunchClaim[],
   chapters: LaunchChapter[],
-  parts: LaunchPart[] = [],
 ): string[] {
   const blockers: string[] = [];
 
@@ -72,16 +59,12 @@ export function findLaunchBlockers(
     });
   }
   for (const claim of claims) {
-    if (claim.verdict === 'stated') continue; // Tier 2
     for (const id of claim.evidence) cite(id, `claim ${claim.id}`);
-  }
-  for (const part of parts) {
-    for (const id of part.evidence) cite(id, `the ${part.id}`);
   }
 
   for (const item of evidence) {
     const users = citedBy.get(item.id);
-    if (item.status === 'needed' && !item.optional && users) {
+    if (item.status === 'needed' && users) {
       blockers.push(`evidence "${item.id}" is still needed (${item.need ?? 'no note'}); cited by ${[...new Set(users)].join(', ')}`);
     }
   }
