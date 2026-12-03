@@ -113,6 +113,14 @@ Banned: leverage, robust, seamless, elevate, delve, unlock, empower, journey, pa
 6. **Chapters as pages in a setting.** Each chapter's text sits on a visible sheet of paper (edges, soft shadow, faint texture) placed in that chapter's own scene, built from its real evidence: Apeiron on a dark workbench from the rig photo, SessionBook in a terminal-lit setting from the test recording, Syncareer on a daylight desk with its screens. The scene shows at the edges and fades toward the sheet, and never lowers text contrast. Optional: a slight scroll-speed difference between scene and sheet, off under reduced motion. On phones the sheet fills the screen and the scene becomes a thin band at the top. Scene images are compressed and load after the text. Chapter One first, shown to Stephen before the others.
 7. **Chapter marks and the contents overlay.** A small SVG emblem per chapter in the running head (clamp, lock, citation mark). Clicking the book title opens the contents as an overlay: each entry with its emblem, a thumbnail of its scene, its page number and one line. One level only.
 
+Decided (Stephen, 2026-12-03):
+- **Order:** 1 → 2 → 3 → 6 → 7 → 4 → 5. Paper (3) comes right before the sheet (6) so it's built once; the page turn (5) comes last because it curls the item 6 sheet.
+- **SessionBook's scene** is the real `pytest -v` output of the concurrency test (two passed, 0.47 s), typeset exactly as a real run printed it, as a dark terminal-lit backdrop. The recording can replace or join it once it exists.
+- **Light direction:** a scene photo may be flipped horizontally to match the cover's lamp. If its light still disagrees, say so; don't fake it.
+- **The rig photo's wide-screen crop** is shown to Stephen before the rest of item 6 is built.
+- **The book title** stays a link to `/contents/`; with JavaScript it opens the overlay instead.
+- **About the Author** uses the same sheet on the plain desk surface from item 2, with no evidence scene: the book's base setting, not a project.
+
 Consistency for items 6 and 7:
 - **Identical on every chapter:** the sheet (size, position, edges, shadow, texture), the type and its sizes, the running head and page number, the margin and its red rule, the footnote system, the Author's Note box, the palette and the three motion primitives. Nothing about the sheet varies by chapter.
 - **Only the scene image and the emblem vary**, each under one shared treatment. Scenes: one colour grade (darkened, pulled toward ink and paper), one blur, one vignette fading toward the sheet, light from the cover lamp's direction, defined once as tokens or one function so no scene is graded by hand. Emblems: one stroke width, one size, ink with red as the only accent, one position in the running head. Contents thumbnails: one crop ratio, the scenes' treatment.
