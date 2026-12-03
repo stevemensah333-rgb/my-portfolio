@@ -20,7 +20,7 @@ import '../styles/fonts.css';
 import '../styles/book.css';
 import RunningHead from '../components/book/RunningHead.astro';
 import Ending from '../components/book/Ending.astro';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { Setting } from '../lib/scenes';
 import type { Mark } from '../lib/marks';
 import ContentsOverlay from '../components/book/ContentsOverlay.astro';
@@ -71,17 +71,23 @@ const {
 // evidence is still needed (AGENTS.md §5). A no-op outside launch builds.
 await assertLaunchReady();
 
+// On wide screens the scene is the page's root background (book.css), painted with the
+// first frame; this is the same file the phone band uses, so it downloads once.
+const sceneImage = setting && 'image' in setting ? await getImage({ src: setting.image, width: setting.image.width, format: 'webp' }) : undefined;
+const htmlStyle = setting && 'image' in setting && sceneImage ? `--scene-url: url(${sceneImage.src}); --scene-focus: ${setting.focus}` : undefined;
 const path = Astro.url.pathname === '/' ? '/' : `${Astro.url.pathname.replace(/\/+$/, '')}/`;
 const canonicalURL = new URL(path, Astro.site);
 const socialImageURL = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={[{ 'has-scene': Boolean(htmlStyle), 'has-desk': Boolean(setting && 'desk' in setting) }]} style={htmlStyle}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {/* A page loaded under a turning page (Stage 7 item 5) is the next page shown early, not a visit: it sends no analytics. */}
+    <script is:inline>if (window.name === 'page-turn-underlay') { window.webAnalyticsBeforeSend = window.speedInsightsBeforeSend = function () { return null; }; document.documentElement.classList.add('underlay'); }</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={SITE.name} />
