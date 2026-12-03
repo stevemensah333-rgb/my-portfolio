@@ -41,6 +41,13 @@
      query only (the site follows the system setting). */
   --c-desk-weave-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.16 0 0 0 -0.065'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
   --c-desk-weave-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.09 0 0 0 -0.036'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
+  /* The reading pages' paper (Stage 7 item 3): fine specks and a few long
+     fibres, drawn by an SVG noise filter. It only ever moves the paper
+     away from the text colour (paler on light paper, darker on dark), so
+     it can never lower text contrast. Switches by media query, like the
+     desk's weave. */
+  --c-paper-grain-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.24'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.05' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -0.5 0 0 0 0.06'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23s%29'/%3E%3Crect width='240' height='240' filter='url%28%23f%29'/%3E%3C/svg%3E");
+  --c-paper-grain-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0 0 0 -0.24'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.05' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.06'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23s%29'/%3E%3Crect width='240' height='240' filter='url%28%23f%29'/%3E%3C/svg%3E");
   --c-soft-l: #4a4843; /* secondary reading text */
   --c-soft-d: #b9b5ab;
   --c-muted-l: #6b6964; /* running heads, captions (prototype #77756F was 4.11:1; this is 4.89:1) */
@@ -79,6 +86,7 @@
   --desk-glow: var(--c-desk-glow-l);
   --desk-edge: var(--c-desk-edge-l);
   --desk-weave: var(--c-desk-weave-l);
+  --paper-grain: var(--c-paper-grain-l);
   --soft: var(--c-soft-l);
   --muted: var(--c-muted-l);
   --rule: var(--c-rule-l);
@@ -190,6 +198,7 @@
     --desk-glow: var(--c-desk-glow-d);
     --desk-edge: var(--c-desk-edge-d);
     --desk-weave: var(--c-desk-weave-d);
+    --paper-grain: var(--c-paper-grain-d);
     --soft: var(--c-soft-d);
     --muted: var(--c-muted-d);
     --rule: var(--c-rule-d);

@@ -17,7 +17,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* Paper with a faint grain (tokens.css): visible only up close. It
+     scrolls with the text and never moves on its own. */
+  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--step-body);
