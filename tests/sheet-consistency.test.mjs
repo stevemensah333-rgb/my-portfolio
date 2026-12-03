@@ -4,9 +4,13 @@
  * everything the book shares (running head, title, body text, the margin
  * and its red rule, the Author's Note) have the same computed styles on
  * every chapter, at both reference sizes and in both colour schemes, and
- * the chapters share one page structure. Only the scene may differ (and,
- * from item 7, the emblem). About the Author has its own content, so it
- * is checked for the sheet and the shared pieces only.
+ * the chapters share one page structure. Only the emblem may differ
+ * (item 7). About the Author has its own content, so it is checked for
+ * the sheet and the shared pieces only.
+ *
+ * The surface the sheet rests on (the desk: the page's background on wide
+ * screens, the band above the sheet on phones) must be identical on every
+ * chapter and About, so every reading page sits on one surface.
  *
  * Needs a build (npm run build) and Chromium (npx playwright install
  * chromium); skipped without either.
@@ -32,6 +36,13 @@ const SHARED = {
   '.t-title': ['font-family', 'font-size', 'font-style', 'font-weight', 'line-height', 'color'],
   '.spread__text p': ['font-family', 'font-size', 'line-height', 'color'],
   '.spread__margin': ['border-left-width', 'border-left-color', 'padding-left', 'width'],
+};
+/** The surface under the sheet: the root background (wide screens) and the desk band (phones). */
+const BACKGROUND = ['background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'background-attachment'];
+const SURFACE = {
+  html: BACKGROUND,
+  body: ['background-color', 'background-image'],
+  '.setting': ['display', 'height', ...BACKGROUND],
 };
 const CHAPTER_ONLY = {
   '.authors-note': ['border-top-width', 'border-top-color', 'padding-top', 'padding-left', 'font-family', 'font-size'],
@@ -104,7 +115,7 @@ async function read(page, path, pieces) {
           })
           .join(' | ')
       : 'no sheet';
-    return { styles, structure, scene: !!document.querySelector('.setting') };
+    return { styles, structure, onDesk: document.documentElement.classList.contains('has-desk') };
   }, pieces);
 }
 
@@ -118,7 +129,7 @@ for (const viewport of VIEWPORTS) {
       const results = [];
       for (const path of CHAPTERS) results.push({ path, ...(await read(page, path, pieces)) });
       await page.close();
-      for (const r of results) assert.ok(r.scene, `${r.path}: no scene`);
+      for (const r of results) assert.ok(r.onDesk, `${r.path}: not on the desk`);
       const [ref, ...others] = results;
       for (const r of others) {
         assert.deepEqual(r.styles, ref.styles, `${r.path} differs from ${ref.path} in a shared style`);
@@ -131,10 +142,21 @@ for (const viewport of VIEWPORTS) {
       const chapter = await read(page, CHAPTERS[0], SHARED);
       const about = await read(page, ABOUT, SHARED);
       await page.close();
-      assert.ok(about.scene, 'About has no setting');
+      assert.ok(about.onDesk, 'About is not on the desk');
       for (const selector of ['.sheet', '.running-head', '.t-title', '.spread__margin']) {
         assert.deepEqual(about.styles[selector], chapter.styles[selector], `About differs in ${selector}`);
       }
+    });
+
+    test(`every chapter and About rest on one surface (${label})`, { skip }, async () => {
+      const page = await browser.newPage({ viewport, colorScheme, reducedMotion: 'reduce' });
+      const results = [];
+      for (const path of [...CHAPTERS, ABOUT]) results.push({ path, ...(await read(page, path, SURFACE)) });
+      await page.close();
+      const [ref, ...others] = results;
+      for (const r of results) assert.ok(r.onDesk, `${r.path}: not on the desk`);
+      for (const selector of Object.keys(SURFACE)) assert.notEqual(ref.styles[selector], 'missing', `${ref.path}: no ${selector}`);
+      for (const r of others) assert.deepEqual(r.styles, ref.styles, `${r.path} rests on a different surface from ${ref.path}`);
     });
   }
 }

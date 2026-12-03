@@ -174,15 +174,16 @@ button {
   padding: var(--page-block) var(--page-inline);
 }
 
-/* ---- A chapter's sheet in its setting (Stage 7 item 6) -------------
-   The page is a sheet of paper resting in the chapter's scene: the
-   scene is fixed behind it (it doesn't move as you read) and fades to
-   its floor, the ink, beside the sheet. The sheet is the same on every
-   chapter; only the scene image and its crop differ (src/lib/scenes.ts).
-   The lamp is up and to the right, as on the cover, so the sheet's
-   shadow falls down and to the left.
+/* ---- The sheet on the desk (Stage 7 item 6) -------------------------
+   Every reading page (the chapters and About the Author) is a sheet of
+   paper resting on the desk, the cloth surface the cover lies on (item
+   2). The desk is fixed behind the sheet (it doesn't move as you read)
+   and fades to its edge colour beside the sheet. Sheet and desk are the
+   same on every page, so the reading pages sit on one surface. The lamp
+   is up and to the right, as on the cover, so the sheet's shadow falls
+   down and to the left.
 
-   On wide screens the scene is the page's root background (fixed), so it
+   On wide screens the desk is the page's root background (fixed), so it
    is painted with the first frame. (As a separate fixed layer it could
    reach the screen a frame late: a flash of paper on arrival, and at the
    end of a page turn, item 5.) On phones it's the band above the sheet,
@@ -192,39 +193,22 @@ button {
 }
 
 @media (min-width: 56.3125rem) {
-  html.has-scene,
+  /* Beside the sheet the desk fades to its edge colour; above the sheet it shows. */
   html.has-desk {
-    /* Beside the sheet the scene fades to its floor; above the sheet it shows. */
-    --scene-fade-layer: linear-gradient(
-        90deg,
-        transparent calc(50% - var(--sheet-w) / 2 - var(--scene-fade)),
-        var(--fade-to) calc(50% - var(--sheet-w) / 2),
-        var(--fade-to) calc(50% + var(--sheet-w) / 2),
-        transparent calc(50% + var(--sheet-w) / 2 + var(--scene-fade))
-      )
-      0 var(--sheet-gap) / 100% 100% no-repeat fixed;
-  }
-
-  html.has-scene {
-    --fade-to: var(--scene-floor);
     background:
-      var(--scene-fade-layer),
-      var(--scene-url) var(--scene-focus) / cover no-repeat fixed,
-      var(--scene-floor);
-  }
-
-  /* About the Author: no evidence scene; the sheet rests on the cover's
-     plain desk (item 2), with the same fade beside the sheet. */
-  html.has-desk {
-    --fade-to: var(--desk-edge);
-    background:
-      var(--scene-fade-layer),
+      linear-gradient(
+          90deg,
+          transparent calc(50% - var(--sheet-w) / 2 - var(--desk-fade)),
+          var(--desk-edge) calc(50% - var(--sheet-w) / 2),
+          var(--desk-edge) calc(50% + var(--sheet-w) / 2),
+          transparent calc(50% + var(--sheet-w) / 2 + var(--desk-fade))
+        )
+        0 var(--sheet-gap) / 100% 100% no-repeat fixed,
       var(--desk-weave) 0 0 / 180px 180px fixed,
       radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge)) fixed,
       var(--desk);
   }
 
-  html.has-scene body,
   html.has-desk body {
     background: none;
   }
@@ -234,24 +218,9 @@ button {
   }
 }
 
-/* Phones: the scene is a band above the sheet, at the top of the chapter. */
+/* Phones: the desk is a band above the sheet, at the top of the page. */
 .setting {
-  position: relative;
-  height: var(--scene-band);
-  overflow: hidden;
-  background: var(--scene-floor);
-}
-
-.setting__scene {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: var(--scene-band-focus);
-}
-
-.setting--desk {
+  height: var(--desk-band);
   background:
     var(--desk-weave) 0 0 / 180px 180px,
     radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge));
@@ -310,7 +279,7 @@ button {
 }
 
 /* Phones (DESIGN.md's 900 px breakpoint): the sheet fills the screen and
-   the scene is a band above it, at the top of the chapter only. */
+   the desk is a band above it, at the top of the page only. */
 @media (max-width: 56.25rem) {
   .sheet {
     --page-inline: max(5vw, 1rem);

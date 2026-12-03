@@ -1,49 +1,55 @@
 /**
- * Chapters as pages in a setting (Stage 7 item 6). Built pages (dist/,
- * from `npm run build`).
+ * The sheet on the desk (Stage 7 item 6). Built pages (dist/, from
+ * `npm run build`).
  *
- * The markup: every chapter's sheet rests in its scene, About the Author's
- * on the plain desk. tests/sheet-consistency.test.mjs checks, in a
- * browser, that the sheet and the page are the same on every chapter.
+ * The markup: every chapter and About the Author is a sheet of paper on
+ * the desk, the cloth surface the cover lies on, with no scene image.
+ * tests/sheet-consistency.test.mjs checks, in a browser, that the sheet
+ * and the surface are the same on every one of those pages.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-/** Chapters that have a setting. */
-const WITH_SETTING = ['apeiron', 'sessionbook', 'syncareer'];
+/** Every reading page: the chapters and About the Author. */
+const PAGES = {
+  apeiron: 'dist/chapters/apeiron/index.html',
+  sessionbook: 'dist/chapters/sessionbook/index.html',
+  syncareer: 'dist/chapters/syncareer/index.html',
+  author: 'dist/author/index.html',
+};
 
-const path = (slug) => `dist/chapters/${slug}/index.html`;
-const built = WITH_SETTING.every((slug) => existsSync(path(slug))) && existsSync('dist/author/index.html');
+const built = Object.values(PAGES).every((file) => existsSync(file));
 const skip = built ? false : 'pages not built; run npm run build first';
-const html = (slug) => readFileSync(path(slug), 'utf8');
 
-test('a chapter with a setting is a sheet in its scene', { skip }, () => {
-  for (const slug of WITH_SETTING) {
-    const page = html(slug);
-    const setting = page.match(/<div class="setting"[^>]*>([\s\S]*?)<\/div>/);
-    assert.ok(setting, `${slug}: no .setting`);
-    // Decoration only: hidden from assistive technology, no alt text of its own.
-    assert.match(setting[0], /aria-hidden="true"/, `${slug}: the scene isn't aria-hidden`);
-    const img = setting[1].match(/<img[^>]*>/)?.[0] ?? '';
-    assert.match(img, /\salt(=""|(?=[\s>]))/, `${slug}: the scene has alt text`);
-    // It loads after the text: low priority, never preloaded.
-    assert.match(img, /fetchpriority="low"/, `${slug}: the scene isn't low priority`);
-    assert.doesNotMatch(page, /<link[^>]+rel="preload"[^>]+scenes?\//, `${slug}: the scene is preloaded`);
-    // The scene comes before <main>; the running head and the chapter sit on the sheet.
-    assert.ok(page.indexOf('class="setting"') < page.indexOf('<main'), `${slug}: the scene isn't before <main>`);
+test('every reading page is a sheet on the desk', { skip }, () => {
+  for (const [name, file] of Object.entries(PAGES)) {
+    const page = readFileSync(file, 'utf8');
+    assert.match(page, /<html[^>]*class="[^"]*\bhas-desk\b/, `${name}: the page isn't on the desk`);
+    // The phone band: decoration only, hidden from assistive technology, and nothing to load.
+    const band = page.match(/<div class="setting"[^>]*>([\s\S]*?)<\/div>/);
+    assert.ok(band, `${name}: no desk band`);
+    assert.match(band[0], /aria-hidden="true"/, `${name}: the desk band isn't aria-hidden`);
+    assert.equal(band[1].trim(), '', `${name}: the desk band has content`);
+    // The band comes before <main>; the running head and the page sit on the sheet.
+    assert.ok(page.indexOf('class="setting"') < page.indexOf('<main'), `${name}: the desk band isn't before <main>`);
     const sheet = page.indexOf('class="page sheet"');
-    assert.ok(sheet > page.indexOf('<main'), `${slug}: no sheet inside <main>`);
-    assert.ok(page.indexOf('running-head', sheet) > sheet, `${slug}: the running head isn't on the sheet`);
-    assert.ok(page.indexOf('id="chapter-title"', sheet) > sheet, `${slug}: the chapter isn't on the sheet`);
+    assert.ok(sheet > page.indexOf('<main'), `${name}: no sheet inside <main>`);
+    assert.ok(page.indexOf('running-head', sheet) > sheet, `${name}: the running head isn't on the sheet`);
   }
 });
 
-test('About the Author rests on the plain desk: the same sheet, no evidence scene', { skip }, () => {
-  const page = readFileSync('dist/author/index.html', 'utf8');
-  const setting = page.match(/<div class="setting setting--desk"[^>]*>([\s\S]*?)<\/div>/);
-  assert.ok(setting, 'no desk setting');
-  assert.match(setting[0], /aria-hidden="true"/);
-  assert.doesNotMatch(setting[1], /<img/, 'the desk has an image');
-  assert.match(page, /class="page sheet"/);
+test('no page has a scene image', { skip }, () => {
+  for (const [name, file] of Object.entries(PAGES)) {
+    const page = readFileSync(file, 'utf8');
+    assert.doesNotMatch(page, /has-scene|setting__scene|--scene-url/, `${name}: a scene is still drawn`);
+  }
+});
+
+test('the chapters sit on the sheet', { skip }, () => {
+  for (const name of ['apeiron', 'sessionbook', 'syncareer']) {
+    const page = readFileSync(PAGES[name], 'utf8');
+    const sheet = page.indexOf('class="page sheet"');
+    assert.ok(page.indexOf('id="chapter-title"', sheet) > sheet, `${name}: the chapter isn't on the sheet`);
+  }
 });
