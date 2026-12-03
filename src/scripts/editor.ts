@@ -4,7 +4,8 @@
  * built from the inventory (Editor.astro). This file only shows verdicts:
  *
  *   - the sentence, set large; refused and pending sentences are struck
- *     through, corrected ones partly, with the red pen (DESIGN.md motion
+ *     through, corrected ones through the words their rule matched, with
+ *     the red pen (DESIGN.md motion
  *     primitive 2: an irregular stroke drawn over about 600 ms);
  *   - then the stamp lands (primitive 3: about 450 ms with an overshoot);
  *   - then why, and where to check it.
@@ -20,8 +21,6 @@ import { easeInk, penStroke, type Point } from '../lib/pen';
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
 /** The pen's stroke, in ms. */
 const STRIKE_MS = 600;
-/** How much of each line a correction strikes. */
-const PARTIAL = 0.55;
 /** The strike's nib: the same pen as the ink line, pressed harder. */
 const STRIKE_NIB = 3.5;
 
@@ -98,7 +97,7 @@ export function initEditor(root: HTMLElement): void {
 
     redraw = undefined;
     if (canvas) {
-      const draw = strike(line, text, canvas, sentence, result.verdict === 'corrected');
+      const draw = strike(line, text, canvas, sentence, result.strike ?? { start: 0, end: sentence.length });
       draw(motion);
       redraw = () => draw(false);
     }
@@ -118,7 +117,7 @@ export function initEditor(root: HTMLElement): void {
    * function: with `animate`, drawn over STRIKE_MS on the ink's easing;
    * without, at its end state.
    */
-  function strike(line: HTMLElement, text: HTMLElement, canvas: HTMLCanvasElement, sentence: string, partial: boolean) {
+  function strike(line: HTMLElement, text: HTMLElement, canvas: HTMLCanvasElement, sentence: string, span: { start: number; end: number }) {
     let frame = 0;
     return (animate: boolean) => {
       cancelAnimationFrame(frame);
@@ -130,10 +129,18 @@ export function initEditor(root: HTMLElement): void {
       canvas.height = Math.round(box.height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      // One straight line through each row of text; the pen supplies the hand.
-      const rows = Array.from(text.getClientRects()).map((rect): Point[] => {
+      // One straight line through each row of the struck words; the pen
+      // supplies the hand. A Range gives one box per line the span covers.
+      const node = text.firstChild;
+      const range = document.createRange();
+      if (node) {
+        range.setStart(node, Math.min(span.start, sentence.length));
+        range.setEnd(node, Math.min(span.end, sentence.length));
+      }
+      const rects = node ? Array.from(range.getClientRects()).filter((rect) => rect.width > 1) : [];
+      const rows = rects.map((rect): Point[] => {
         const left = rect.left - box.left - 4;
-        const width = (rect.width + 8) * (partial ? PARTIAL : 1);
+        const width = rect.width + 8;
         const y = rect.top - box.top + rect.height * 0.55;
         return [
           [left, y],

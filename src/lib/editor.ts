@@ -68,6 +68,12 @@ export interface Judgement {
   reply: string;
   correction?: string;
   link?: EditorLink;
+  /**
+   * The part of the (trimmed) sentence the pen strikes: for a correction,
+   * the words its rule matched; for a refusal or a pending claim, the
+   * whole sentence. Absent when nothing is struck.
+   */
+  strike?: { start: number; end: number };
 }
 
 export const STAMPS: Record<Verdict, string> = {
@@ -166,11 +172,16 @@ export function compileRules(rules: Rule[]): { rule: Rule; patterns: RegExp[] }[
 /** Judge one sentence. The first matching rule decides; no match is refused. */
 export function judge(sentence: string, compiled: { rule: Rule; patterns: RegExp[] }[]): Judgement {
   const text = sentence.trim();
-  const hit = text ? compiled.find(({ patterns }) => patterns.some((pattern) => pattern.test(text))) : undefined;
+  const whole = { start: 0, end: text.length };
+  let match: RegExpExecArray | null = null;
+  const hit = text
+    ? compiled.find(({ patterns }) => patterns.some((pattern) => (match = pattern.exec(text)) !== null))
+    : undefined;
   if (!hit) {
-    return { claim: null, verdict: 'refused', stamp: STAMPS.refused, reply: NO_MATCH_REPLY };
+    return { claim: null, verdict: 'refused', stamp: STAMPS.refused, reply: NO_MATCH_REPLY, strike: text ? whole : undefined };
   }
   const { rule } = hit;
+  const found = match as RegExpExecArray | null;
   return {
     claim: rule.claim,
     verdict: rule.verdict,
@@ -178,7 +189,29 @@ export function judge(sentence: string, compiled: { rule: Rule; patterns: RegExp
     reply: rule.reply,
     correction: rule.correction,
     link: rule.link,
+    strike: !isStruck(rule.verdict)
+      ? undefined
+      : rule.verdict === 'corrected' && found
+        ? toWords(text, found.index, found.index + found[0].length)
+        : whole,
   };
+}
+
+/** A letter, digit, or a joiner inside a word (don't, ESP32, seed-funded). */
+const WORDISH = /[\p{L}\p{N}'’\-]/u;
+
+/**
+ * Widen a span to whole words and trim its spaces, so the pen strikes
+ * "seed grant", not "eed gran".
+ */
+export function toWords(text: string, start: number, end: number): { start: number; end: number } {
+  let a = Math.max(0, start);
+  let b = Math.min(text.length, end);
+  while (a > 0 && WORDISH.test(text[a - 1]!) && WORDISH.test(text[a]!)) a--;
+  while (b < text.length && WORDISH.test(text[b]!) && WORDISH.test(text[b - 1]!)) b++;
+  while (a < b && /\s/.test(text[a]!)) a++;
+  while (b > a && /\s/.test(text[b - 1]!)) b--;
+  return { start: a, end: b };
 }
 
 /** The chip's text for an example: "Stephen is…" becomes "…is…". */
