@@ -13,10 +13,6 @@
         "demo": "rig"
       },
       {
-        "type": "aside",
-        "text": "Demo timeout is 4 s so you don’t wait. The real system marks a channel unavailable after 15 s."
-      },
-      {
         "type": "evidence",
         "evidence": "apeiron-rig-photos"
       },

@@ -151,11 +151,10 @@
   --claim-underline: 3px; /* under a claim whose footnote is open */
   --claim-underline-offset: 7px;
 
-  /* ---- Footnotes and their Stage 4 slots (from the prototype) --- */
+  /* ---- Footnotes and the clamp rig (from the prototype) --------- */
   --margin-min: 35rem; /* 560 px: the margin's height while notes open in it */
   --placeholder-height: 7.5rem; /* 120 px: "Photo needed: …" */
   --rig-height: 12.5rem; /* 200 px: the clamp rig */
-  --readout-height: 4.25rem; /* 68 px: two mono lines and their padding */
   --spark-height: 6.875rem; /* 110 px: readings over time */
 
   /* ---- Motion: the three primitives (DESIGN.md) ----------------- */

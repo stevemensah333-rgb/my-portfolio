@@ -1,0 +1,327 @@
+---
+/**
+ * The Epilogue's editor (Phase 4 Stage 4): write a sentence about me and
+ * the editor checks it against the evidence inventory.
+ *
+ *   supported  ✓ SUPPORTED, with a link to its footnote
+ *   corrected  [CORRECTED], partly struck through
+ *   refused    [CITATION NEEDED], struck through
+ *   pending    [CITATION NEEDED]: the claim is true but its evidence
+ *              isn't in yet, and the reply says what's missing
+ *
+ * Every rule is built from src/content/inventory.json by
+ * src/lib/editor.ts, at build time; a rule marked supported on needed
+ * evidence fails the build there. The "Or try" sentences are in
+ * src/content/epilogue.json.
+ *
+ * Without JavaScript the form is hidden and the editor's verdicts on the
+ * example sentences are shown, worked at build time by the same code.
+ */
+import { getCollection } from 'astro:content';
+import { buildRules, compileRules, exampleChip, judge } from '../../lib/editor';
+import epilogue from '../../content/epilogue.json';
+import inventoryFile from '../../content/inventory.json';
+
+const [entries, evidence] = await Promise.all([getCollection('inventory'), getCollection('evidence')]);
+
+// The collection comes back sorted by id, not in the file's order, and
+// the file's order is the order rules are checked in (after refusals and
+// corrections). Put it back.
+const position = new Map(inventoryFile.map((claim, index) => [claim.id, index]));
+const claims = entries.toSorted((a, b) => (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity));
+
+const rules = buildRules(
+  claims.map(({ id, data }) => ({
+    id,
+    verdict: data.verdict,
+    triggers: data.triggers,
+    reply: data.reply,
+    correction: data.correction,
+    evidence: data.evidence.map((ref) => ref.id),
+    footnote: data.footnote,
+    chapter: data.chapter?.id,
+  })),
+  evidence.map(({ id, data }) => ({ id, status: data.status, href: data.href, need: data.need })),
+);
+const compiled = compileRules(rules);
+
+const examples = epilogue.examples.map(({ sentence }) => ({ sentence, chip: exampleChip(sentence), result: judge(sentence, compiled) }));
+const [first, ...others] = examples;
+if (!first) throw new Error('src/content/epilogue.json needs at least one example.');
+
+/** JSON inside <script>: escape "<" so a rule can't close the tag. */
+const rulesJson = JSON.stringify(rules).replace(/</g, '\\u003c');
+---
+
+<div class="editor" data-editor>
+  <form class="editor__say" data-editor-form action="#epilogue">
+    <label class="sr-only" for="editor-input">A sentence about Stephen</label>
+    <input
+      class="editor__input"
+      id="editor-input"
+      data-editor-input
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      required
+      placeholder="Stephen is…"
+      value={first.sentence}
+    />
+    <button class="editor__submit" type="submit">Submit to the editor</button>
+  </form>
+
+  <div class="editor__tries">
+    <span class="t-small">Or try:</span>
+    {
+      examples.map(({ sentence, chip }) => (
+        <button class="editor__try" type="button" data-editor-try={sentence} aria-label={`Try: ${sentence}`}>
+          {chip}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="editor__verdict" data-editor-verdict>
+    <div class="editor__static">
+    <p class="editor__example-label t-small">An example. The editor’s verdict on:</p>
+    <div class="editor__line t-line">
+      {first.result.verdict === 'supported' ? first.sentence : <del class="editor__sentence">{first.sentence}</del>}
+    </div>
+    <p class:list={['editor__stamp', 'stamp', `stamp--${first.result.verdict}`]}>{first.result.stamp}</p>
+    <p class="editor__why">
+      {first.result.reply}
+      {
+        first.result.link && (
+          <a class="editor__go t-ui" href={first.result.link.href}>
+            {first.result.link.text} <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </p>
+
+    {
+      others.length > 0 && (
+        <>
+          <p class="editor__example-label t-small">Its verdicts on other sentences:</p>
+          <ul class="editor__examples">
+            {others.map(({ sentence, result }) => (
+              <li>
+                <span class="editor__example-sentence">{sentence}</span>
+                <span class:list={['stamp', 'stamp--small', `stamp--${result.verdict}`]}>{result.stamp}</span>
+                <span class="editor__example-why">{result.reply}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+    </div>
+  </div>
+
+  <p class="sr-only" data-editor-announce aria-live="polite" aria-atomic="true"></p>
+  <script is:inline type="application/json" data-editor-rules set:html={rulesJson} />
+</div>
+
+<script>
+  import { initEditor } from '../../scripts/editor';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-editor]')) initEditor(root);
+</script>
+
+<style>
+  .editor__say {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: var(--space-m) 0 var(--space-s);
+  }
+
+  .editor__input {
+    flex: 1 1 23.75rem;
+    min-width: 0;
+    min-height: 3.5rem;
+    padding: 0.875rem var(--space-s);
+    border: var(--rule-margin) solid var(--ink);
+    border-radius: 0;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-style: italic;
+    font-weight: var(--weight-text);
+    font-size: var(--step-body-lg);
+  }
+
+  .editor__input::placeholder {
+    color: var(--muted);
+  }
+
+  .editor__input:focus-visible,
+  .editor__submit:focus-visible,
+  .editor__try:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+  }
+
+  .editor__submit,
+  .editor__try {
+    min-height: var(--target);
+    padding: 0 1.25rem;
+    border: var(--rule-margin) solid var(--ink);
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-ui);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--step-ui);
+    cursor: pointer;
+  }
+
+  .editor__submit {
+    min-height: 3rem;
+  }
+
+  .editor__tries {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-l);
+  }
+
+  .editor__try {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--rule);
+    font-weight: var(--weight-ui);
+  }
+
+  .editor__try:hover {
+    border-color: var(--ink);
+  }
+
+  .editor__verdict {
+    position: relative;
+    min-height: 13.75rem;
+    margin-top: var(--space-m);
+  }
+
+  /* Elements in the verdict are built by src/scripts/editor.ts, so they
+     carry no scope attribute: styled through :global. */
+  .editor__verdict :global(.editor__line) {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .editor__verdict :global(.editor__line canvas) {
+    position: absolute;
+    top: 0;
+    left: -0.5rem;
+    width: calc(100% + 1rem);
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Without JavaScript, the strike is a plain line-through. */
+  .editor__verdict del.editor__sentence {
+    text-decoration: line-through 3px var(--red);
+  }
+
+  .editor__verdict :global(.stamp) {
+    display: block;
+    width: fit-content;
+    margin: var(--space-s) 0 0.625rem;
+    padding: 0.375rem 0.875rem;
+    border: var(--rule-strong) solid currentColor;
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono-strong);
+    font-size: var(--step-stamp);
+    rotate: var(--stamp-tilt);
+    transform-origin: 30% 50%;
+  }
+
+  .editor__verdict :global(.stamp--supported) {
+    color: var(--ok);
+  }
+
+  .editor__verdict :global(.stamp--corrected) {
+    color: var(--fix);
+  }
+
+  .editor__verdict :global(.stamp.is-landing) {
+    animation: stamp-lands var(--dur-stamp) var(--ease-stamp) backwards;
+  }
+
+  @keyframes stamp-lands {
+    from {
+      scale: 1.8;
+      opacity: 0;
+    }
+  }
+
+
+  .editor__verdict :global(.editor__why) {
+    max-width: var(--measure-wide);
+    margin: 0;
+    color: var(--soft);
+  }
+
+  .editor__verdict :global(.editor__go) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--target);
+    color: var(--red);
+    text-decoration: none;
+  }
+
+  .editor__verdict :global(.editor__go:hover) {
+    text-decoration: underline;
+  }
+
+  /* ---- Without JavaScript: the example verdicts ----------------- */
+  .editor__example-label {
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .editor__examples {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor__examples li {
+    padding: var(--space-s) 0;
+    border-top: var(--rule-hair) solid var(--rule);
+    color: var(--soft);
+  }
+
+  .editor__example-sentence {
+    display: block;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .editor__verdict .stamp--small {
+    margin: var(--space-2xs) 0;
+    padding: 0.125rem 0.5rem;
+    border-width: 2px;
+    font-size: var(--step-mono);
+    rotate: -3deg;
+  }
+
+  .editor__why + .editor__example-label {
+    margin-top: var(--space-2xl);
+  }
+
+  /* ---- With JavaScript ------------------------------------------ */
+  :global(.js) .editor__say,
+  :global(.js) .editor__tries {
+    display: flex;
+  }
+
+  :global(.js) .editor__static {
+    display: none;
+  }
+</style>

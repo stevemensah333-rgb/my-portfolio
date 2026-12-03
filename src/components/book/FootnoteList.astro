@@ -16,13 +16,22 @@
  * from claim to note, and the "Footnotes checked" count. The count and
  * the margin's opening line are hidden without JavaScript, where
  * neither would be true.
+ *
+ * The count floats at the bottom right of the window; below 400 px,
+ * where it would cover the text, it sits inline after the last note,
+ * at the end of the section. A page with a second FootnoteList passes
+ * `count={false}` to it, so only one count shows.
  */
 import MarginNote from './MarginNote.astro';
 import type { Note } from '../../lib/chapters';
 
 interface Props {
   notes: Note[];
+  /** Show the "Footnotes checked" count. One per page. */
+  count?: boolean;
 }
+
+const { count = true } = Astro.props;
 
 const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
 ---
@@ -32,9 +41,13 @@ const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
   <ol class="footnotes__list">
     {notes.map((note) => <MarginNote note={note} />)}
   </ol>
-  <p class="footnotes__count" data-fn-count aria-live="polite" aria-atomic="true" hidden>
-    Footnotes checked: <b data-fn-seen>0</b> of {notes.length}
-  </p>
+  {
+    count && (
+      <p class="footnotes__count" data-fn-count aria-live="polite" aria-atomic="true" hidden>
+        Footnotes checked: <b data-fn-seen>0</b> of {notes.length}
+      </p>
+    )
+  }
 </div>
 
 <script>
@@ -124,6 +137,16 @@ const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
     font-weight: var(--weight-ui);
     font-size: var(--step-mono);
   }
+  /* Below 400 px a floating count would cover the note's text: it sits
+     inline instead, after the last note, at the end of the section. */
+  @media (max-width: 25rem) {
+    .footnotes__count {
+      position: static;
+      width: fit-content;
+      margin-top: var(--space-m);
+    }
+  }
+
 
   .footnotes__count b {
     color: var(--red);

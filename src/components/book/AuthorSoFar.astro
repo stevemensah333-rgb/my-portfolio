@@ -1,0 +1,130 @@
+---
+/**
+ * "The author, so far": on /preview/, after the Prologue. One line per
+ * experience entry that has a `sofar` (src/lib/experience.ts), each
+ * linking to its entry on /author/. The library role has none, so it
+ * stays on /author/ only.
+ *
+ * Experience lines need no footnote (AGENTS.md §5). The Koranco line
+ * gets one, footnote 4, once `koranco-screenshots` is available; until
+ * then it's a plain line and nothing on this page waits for evidence.
+ */
+import { getEntry } from 'astro:content';
+import RunningHead from './RunningHead.astro';
+import Spread from './Spread.astro';
+import Footnote from './Footnote.astro';
+import FootnoteList from './FootnoteList.astro';
+import { experience, KORANCO_CLAIM_WORDS } from '../../lib/experience';
+import type { Note } from '../../lib/chapters';
+
+const KORANCO_NOTE = 4;
+
+const screenshots = await getEntry('evidence', 'koranco-screenshots');
+if (!screenshots) throw new Error('"The author, so far": no koranco-screenshots in the evidence inventory');
+const footnoted = screenshots.data.status === 'available';
+
+const lines = experience.flatMap((line) => (line.sofar ? [{ ...line, sofar: line.sofar }] : []));
+
+const notes: Note[] = footnoted
+  ? [
+      {
+        n: KORANCO_NOTE,
+        label: 'Koranco Farms · About the Author',
+        blocks: [{ type: 'evidence', evidence: { collection: 'evidence', id: 'koranco-screenshots' } }],
+        go: { href: '/author/#innovation-lab', text: 'Read the entry' },
+      },
+    ]
+  : [];
+
+/** Split the Koranco line around the words its footnote hangs from. */
+function around(text: string): [string, string] | undefined {
+  const at = text.indexOf(KORANCO_CLAIM_WORDS);
+  return at < 0 ? undefined : [text.slice(0, at), text.slice(at + KORANCO_CLAIM_WORDS.length)];
+}
+---
+
+<section class="page so-far" id="author-so-far" aria-labelledby="author-so-far-title">
+  <RunningHead section="The author, so far" page={5} />
+  <Spread footnotes={footnoted} marginLabel="Footnotes">
+    <h2 class="t-title" id="author-so-far-title">The author, so far</h2>
+    <ul class="so-far__lines">
+      {
+        lines.map((line) => {
+          const split = footnoted && line.claim === 'koranco' ? around(line.sofar.built) : undefined;
+          return (
+            <li class="so-far__line">
+              <a class="so-far__org" href={`/author/#${line.id}`}>
+                {line.sofar.org}
+              </a>
+              <span class="so-far__when t-small">{line.when}</span>{' '}
+              <span class="so-far__built">
+                {split ? (
+                  <>
+                    {split[0]}
+                    <Footnote n={KORANCO_NOTE}>{KORANCO_CLAIM_WORDS}</Footnote>
+                    {split[1]}
+                  </>
+                ) : (
+                  line.sofar.built
+                )}
+              </span>
+            </li>
+          );
+        })
+      }
+    </ul>
+    <a class="so-far__more t-ui" href="/author/">About the Author <span aria-hidden="true">→</span></a>
+    {footnoted && <FootnoteList slot="margin" notes={notes} count={false} />}
+  </Spread>
+</section>
+
+<style>
+  .so-far {
+    border-top: var(--rule-hair) solid var(--rule);
+  }
+
+  .so-far__lines {
+    max-width: var(--measure);
+    margin: 0 0 var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .so-far__line {
+    padding: var(--space-s) 0;
+    border-bottom: var(--rule-hair) solid var(--rule);
+    color: var(--soft);
+  }
+
+  .so-far__line:first-child {
+    border-top: var(--rule-hair) solid var(--rule);
+  }
+
+  .so-far__org {
+    color: var(--ink);
+    font-weight: var(--weight-text-strong);
+    text-decoration: underline var(--rule-hair) var(--rule);
+    text-underline-offset: 4px;
+  }
+
+  .so-far__org:hover {
+    text-decoration-color: var(--red);
+  }
+
+  .so-far__when {
+    margin: 0 var(--space-3xs) 0 var(--space-2xs);
+  }
+
+  .so-far__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--target);
+    color: var(--red);
+    text-decoration: none;
+  }
+
+  .so-far__more:hover {
+    text-decoration: underline;
+  }
+</style>
