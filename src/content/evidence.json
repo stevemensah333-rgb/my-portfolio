@@ -79,9 +79,9 @@
   {
     "id": "apeiron-rig-photos",
     "type": "image",
-    "label": "The wired rig",
-    "status": "needed",
-    "need": "Photo needed: the real wired rig."
+    "label": "Photo of the wired rig: the ESP32, the ADS1115 converter and the current clamp",
+    "status": "available",
+    "href": "/chapters/apeiron/#fig-1-2"
   },
   {
     "id": "apeiron-clip",
@@ -93,9 +93,9 @@
   {
     "id": "xanix-certificate",
     "type": "certificate",
-    "label": "Xanix hackathon, 2nd place, team of four",
-    "status": "needed",
-    "need": "Certificate needed: Xanix hackathon, 2nd place, team of four."
+    "label": "Xanix Challenge 2026 certificate of placement: second of 16 teams, team Apeiron, GH₵10,000 team award",
+    "status": "available",
+    "href": "/evidence/xanix-certificate.png"
   },
   {
     "id": "sessionbook-repo",
@@ -204,16 +204,16 @@
   {
     "id": "syncareer-grant",
     "type": "certificate",
-    "label": "Ashesi seed grant, GH₵5,000",
-    "status": "needed",
-    "need": "Grant evidence needed: the award letter or announcement."
+    "label": "The confirmation letter for Syncareer’s US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship, 12 May 2026 (my signature covered)",
+    "status": "available",
+    "href": "/evidence/syncareer-grant-letter-redacted.pdf"
   },
   {
     "id": "syncareer-signups",
     "type": "image",
-    "label": "Sign-up count",
-    "status": "needed",
-    "need": "Screenshot needed: the sign-up count (80+)."
+    "label": "Syncareer’s user list, cropped to its count: 89 accounts, one of them mine",
+    "status": "available",
+    "href": "/evidence/syncareer-signup-count.png"
   },
   {
     "id": "resume",
@@ -283,7 +283,7 @@
     "type": "image",
     "label": "Koranco Farms app screenshots",
     "status": "needed",
-    "need": "Screenshots needed: the Koranco Farms app, shown once the client gives written permission."
+    "need": "Screenshots needed: the Koranco Farms app, shown once the client gives written permission, with workers’ names blurred."
   },
   {
     "id": "koranco-permission",

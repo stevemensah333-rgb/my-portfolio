@@ -13,7 +13,8 @@
  *     primitive 2: about 700 ms, cubic-bezier(.6,0,.2,1)); drawn at once
  *     under reduced motion, and not at all below 900 px, where the note
  *     opens under the text;
- *   - counts the notes the reader has opened ("Footnotes checked").
+ *   - counts the notes the reader has opened ("Footnotes checked"),
+ *     across every footnote list on the page, out of every note on it.
  *
  * Geometry, from docs/reference/prototype.html: the line leaves from
  * just under the end of the claim's underline, runs along the line gap
@@ -35,12 +36,21 @@ const NUMERAL_GAP = 6;
 /** Corner radius. */
 const RADIUS = 14;
 
+/** Notes opened anywhere on the page; numbers are unique per page. */
+const seenOnPage = new Set<number>();
+
+/** Every count on the page shows the same tally, out of every note on the page. */
+function updateCounts(): void {
+  const total = document.querySelectorAll('[data-footnotes] [data-note]').length;
+  for (const out of document.querySelectorAll<HTMLElement>('[data-fn-seen]')) out.textContent = String(seenOnPage.size);
+  for (const out of document.querySelectorAll<HTMLElement>('[data-fn-total]')) out.textContent = String(total);
+}
+
 export function initFootnotes(list: HTMLElement): void {
   const page = list.closest<HTMLElement>('.page') ?? document.body;
   const margin = list.closest<HTMLElement>('aside') ?? list;
   const intro = list.querySelector<HTMLElement>('[data-fn-intro]');
   const counter = list.querySelector<HTMLElement>('[data-fn-count]');
-  const seenOutput = list.querySelector<HTMLElement>('[data-fn-seen]');
 
   const notes = new Map<number, HTMLElement>();
   for (const note of list.querySelectorAll<HTMLElement>('[data-note]')) notes.set(Number(note.dataset.note), note);
@@ -62,10 +72,10 @@ export function initFootnotes(list: HTMLElement): void {
   ink.append(path);
   page.append(ink);
 
-  const seen = new Set<number>();
   let active = 0;
 
   if (counter) counter.hidden = false;
+  updateCounts();
 
   function open(n: number, { focus }: { focus: boolean }): void {
     const note = notes.get(n);
@@ -76,8 +86,8 @@ export function initFootnotes(list: HTMLElement): void {
     for (const [m, claim] of claims) claim.classList.toggle('is-open', m === n);
     if (intro) intro.hidden = true;
 
-    seen.add(n);
-    if (seenOutput) seenOutput.textContent = String(seen.size);
+    seenOnPage.add(n);
+    updateCounts();
 
     requestAnimationFrame(() => draw(true));
     if (focus) {

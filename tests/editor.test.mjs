@@ -39,8 +39,8 @@ test('the five named cases', () => {
   assert.equal(verdictOf('Stephen has 10 years of experience').verdict, 'refused');
   // Supported once the Xanix certificate is in; pending (citation needed) until then.
   assert.equal(verdictOf('Stephen placed 2nd at a hackathon').verdict, byEvidence('xanix'));
-  // Supported once the grant evidence is in; pending until then.
-  assert.equal(verdictOf('Stephen won a seed grant').verdict, byEvidence('syncareer-grant'));
+  // It wasn't seed funding: corrected to the grant it was.
+  assert.equal(verdictOf('Stephen won a seed grant').verdict, 'corrected');
 });
 
 test('refusals and corrections are checked before support', () => {
@@ -87,6 +87,25 @@ test('a supported claim links to its footnote, chapter or evidence', () => {
   for (const rule of buildRules(inventory, evidence).filter((r) => r.verdict === 'supported')) {
     assert.ok(rule.link, `${rule.claim} has nowhere to link`);
   }
+});
+
+test('the hackathon verdict links straight to the certificate, not a footnote that says "team of four"', () => {
+  const result = verdictOf('Stephen placed 2nd at a hackathon.');
+  if (result.verdict === 'supported') assert.deepEqual(result.link, { href: evidenceById.get('xanix-certificate').href, text: 'See the evidence' });
+});
+
+test('a seed grant is corrected to the Demand Validation Grant; the real name is supported', () => {
+  const reply = 'Close, but not quite. It was a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship, not seed funding.';
+  for (const sentence of ['Stephen won a seed grant.', 'Syncareer was seed-funded by Ashesi.', 'Stephen got seed funding for Syncareer']) {
+    const result = verdictOf(sentence);
+    assert.equal(result.verdict, 'corrected', sentence);
+    assert.equal(result.claim, 'correct-seed-grant', sentence);
+    assert.equal(result.reply, reply, sentence);
+    assert.equal(result.stamp, '[CORRECTED]');
+  }
+  const real = verdictOf('Stephen won a Demand Validation Grant for Syncareer.');
+  assert.equal(real.claim, 'syncareer-grant');
+  assert.equal(real.verdict, byEvidence('syncareer-grant'));
 });
 
 test('a corrected verdict carries its correction', () => {

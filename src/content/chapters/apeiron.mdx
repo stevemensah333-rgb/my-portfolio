@@ -7,48 +7,44 @@ oneLine: 'An energy monitor whose software never shows a reading it didn’t tak
 page: 7
 claim: apeiron
 evidence: [xanix-certificate, apeiron-repo, apeiron-api, apeiron-store, apeiron-simulator, apeiron-tests, apeiron-hardware-contract, apeiron-real-power, apeiron-va-estimate, apeiron-estimated-label, apeiron-staleness, apeiron-rig-photos]
-authorsNote: 'The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. Appliance recognition is designed in the project notes but not implemented. The figure on this page uses simulated readings.'
+authorsNote: 'The hardware was built by the team; my part was the software. The rig ran for the hackathon demo, not in a home over weeks. Appliance recognition is designed in the project notes but not implemented. The clamp rig in Fig. 1.1 uses simulated readings. Fig. 1.2 is a photo of the real rig.'
 figure:
   - type: demo
     demo: rig
     caption: 'The clamp rig, with simulated readings.'
-  - type: evidence
-    evidence: apeiron-rig-photos
+  - type: image
+    src: ../../assets/apeiron/rig.jpg
+    alt: 'The Apeiron rig on a breadboard: an ESP32 board and an ADS1115 converter joined by jumper leads, with the blue split-core current clamp beside them.'
     caption: 'The real wired rig.'
+    evidence: apeiron-rig-photos
 footnotes:
   - n: 1
-    blocks:
-      - type: evidence
-        evidence: xanix-certificate
-      - type: aside
-        text: 'Team of four · my part: the software'
-  - n: 2
     blocks:
       - { type: evidence, evidence: apeiron-repo }
       - { type: evidence, evidence: apeiron-api }
       - { type: evidence, evidence: apeiron-store }
       - { type: evidence, evidence: apeiron-simulator }
       - { type: evidence, evidence: apeiron-tests }
-  - n: 3
+  - n: 2
     blocks:
       - { type: evidence, evidence: apeiron-hardware-contract }
       - { type: evidence, evidence: apeiron-real-power }
       - { type: evidence, evidence: apeiron-va-estimate }
       - { type: evidence, evidence: apeiron-estimated-label }
-  - n: 4
+  - n: 3
     blocks:
       - { type: evidence, evidence: apeiron-staleness }
-  - n: 5
+  - n: 4
     blocks:
       - { type: evidence, evidence: xanix-certificate }
 ---
 
-The Xanix hackathon ran for seven weeks under one theme: power without certainty. Four of us took one idea to it: clamp a current sensor around a home's live wire and show where the electricity goes. The team wired an SCT-013 clamp through an ADS1115 converter into an ESP32. <Fn n={1}>My part was everything after a reading leaves the board.</Fn>
+The Xanix hackathon ran for seven weeks under one theme: power without certainty. Our team took one idea to it: clamp a current sensor around a home's live wire and show where the electricity goes. The team wired an SCT-013 clamp through an ADS1115 converter into an ESP32. My part was everything after a reading leaves the board.
 
-I wrote the base the hardware reports to: an authenticated local API that takes timestamped readings in, a SQLite store that keeps them, and the dashboard that shows them. <Fn n={2}>A simulator sends readings through the same ingestion contract as the hardware, so the software could be built and tested before every wire was in place.</Fn>
+I wrote the base the hardware reports to: an authenticated local API that takes timestamped readings in, a SQLite store that keeps them, and the dashboard that shows them. <Fn n={1}>A simulator sends readings through the same ingestion contract as the hardware, so the software could be built and tested before every wire was in place.</Fn>
 
-The contract is strict about meaning. Current is current, not watts. The core never assumes 230 V to turn current into watts. <Fn n={3}>Where the appliance pipeline needs watts from current alone, it estimates them with 230 V, and the dashboard labels that number estimated.</Fn>
+The contract is strict about meaning. Current is current, not watts. The core never assumes 230 V to turn current into watts. <Fn n={2}>Where the appliance pipeline needs watts from current alone, it estimates them with 230 V, and the dashboard labels that number estimated.</Fn>
 
-The rule I cared about most was small. When a channel goes quiet for at least 15 seconds (longer for sensors that report slowly), the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. <Fn n={4}>Silence only means we don't know.</Fn> Try it in the figure: drag the clamp off the wire.
+The rule I cared about most was small. When a channel goes quiet for at least 15 seconds (longer for sensors that report slowly), the screen says "unavailable". It doesn't show zero. Zero is a claim that nothing is drawing power. <Fn n={3}>Silence only means we don't know.</Fn> Try it in the figure: drag the clamp off the wire.
 
-<Fn n={5}>We placed second.</Fn>
+<Fn n={4}>We placed second of 16 teams, with a GH₵10,000 team award.</Fn>

@@ -1,7 +1,8 @@
 ---
 /**
  * A chapter's figure, in the margin above the Author's Note. Each piece
- * is numbered "Fig. 1.1", "Fig. 1.2" … and captioned.
+ * is numbered "Fig. 1.1", "Fig. 1.2" … and captioned, with an anchor
+ * to match (#fig-1-2), so evidence elsewhere can link to it.
  *
  *   demo      — the clamp rig (ClampRig)
  *   evidence  — the evidence item; a labelled placeholder while needed,
@@ -33,7 +34,7 @@ const pieces = await Promise.all(
 <div class="chapter-figure">
   {
     pieces.map(({ block, full }, i) => (
-      <figure class:list={['chapter-figure__piece', `chapter-figure__piece--${block.type}`]}>
+      <figure class:list={['chapter-figure__piece', `chapter-figure__piece--${block.type}`]} id={`fig-${number}-${i + 1}`}>
         {block.type === 'demo' && <ClampRig />}
         {block.type === 'evidence' &&
           (() => {
@@ -75,6 +76,7 @@ const pieces = await Promise.all(
 
   .chapter-figure__piece {
     margin: 0 0 var(--space-m);
+    scroll-margin-top: var(--space-xl);
   }
 
   .chapter-figure__caption {

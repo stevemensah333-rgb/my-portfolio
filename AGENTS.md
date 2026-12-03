@@ -21,7 +21,7 @@ Hero line: **"Software engineer moving into embedded systems. I build systems th
 Rules:
 - Stephen is a second-year Computer Science student at Ashesi University. Never call him senior, lead, expert, an ML engineer, an AI researcher, or imply years of professional experience.
 - "Moving into embedded systems" is the honest framing. Never claim he designs hardware.
-- **Apeiron was a team of four. Stephen's part was the software.** Every place Apeiron appears must keep this true; the 3D or canvas rig is "the system my software runs on".
+- **Apeiron was a team project. Stephen's part was the software.** Every place Apeiron appears must keep this true; the 3D or canvas rig is "the system my software runs on". Don't state the team's size: the certificate names the team, not how many were in it.
 - Do not mention the Utilyze internship until Stephen confirms it is signed.
 
 ## 4. Information architecture
@@ -32,7 +32,7 @@ Rules:
 | The author, so far | `/#author-so-far` | Two experience lines, AmaliTech and Ashesi Applied Innovation Lab (naming Koranco Farms), each with dates and what I built, linking to its entry on About the Author. The library role stays on `/author/` only. The Koranco line gets footnote 4 once its screenshots are available |
 | Chapter One | `/chapters/apeiron/` | Apeiron: "Unavailable, not zero." Interactive clamp rig, evidence, Author's Note |
 | Chapter Two | `/chapters/sessionbook/` | SessionBook: booking backend a voice agent can't double-book |
-| Chapter Three | `/chapters/syncareer/` | Syncareer: citation-gated CV assistant, seed grant, honest post-mortem |
+| Chapter Three | `/chapters/syncareer/` | Syncareer: citation-gated CV assistant, a US$500 Demand Validation Grant, honest post-mortem |
 | About the Author | `/author/` | Experience (AmaliTech, Ashesi Applied Innovation Lab, the library), credentials, clubs |
 | Epilogue | `/#epilogue` | "Write the next line." The editor refuses unsupported claims |
 | Ending | every page footer + `/#end` | "The next chapter is not written yet." Email, GitHub, LinkedIn, résumé |
@@ -56,11 +56,11 @@ Every claim needs evidence a stranger can check in one click: a live product, a 
 
 | Claim | Evidence | Status |
 |---|---|---|
-| Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix hackathon 2nd place, team of 4 · Stephen: software | Repo checked (Stage 3). Need: rig photos, 30–60 s clip, ESP32 sketch in repo, certificate; copy vs code on 230 V to resolve |
+| Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix Challenge 2026: second of 16 teams, GH₵10,000 team award (certificate) · rig photo · Stephen: software | Repo checked (Stage 3). Certificate and rig photo in (Stage 4). Need: 30–60 s clip, ESP32 sketch in repo; copy vs code on 230 V to resolve |
 | SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) | Lock and UNIQUE checked (Stage 3). Concurrency test, migrations and phone reprompt merged (`550c8bd`). Need: the test's recording, one recorded call |
-| Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, GH₵5,000 Ashesi seed grant, 80+ sign-ups, no sustained use | Citation gate checked (Stage 3). Need: grant evidence, sign-up count |
+| Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, a US$500 Demand Validation Grant from the Ashesi Center for Entrepreneurship (confirmation letter, signature covered), more than 80 sign-ups (user list cropped to its count: 89 accounts, one mine), no sustained use | Citation gate checked (Stage 3). Grant letter and sign-up count in (Stage 4) |
 | AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Experience only. Completion letter and reference listed as needed (`amalitech-completion`, `amalitech-reference`); they don't block launch, since experience lines need no footnote |
-| Koranco Farms (Ashesi Innovation Lab) | Résumé · named with permission | Screenshots pending the client's written OK; possible Chapter Four after launch |
+| Koranco Farms (Ashesi Innovation Lab) | Résumé · named with permission | Screenshots pending the client's written OK, and shown with workers' names blurred even then; possible Chapter Four after launch |
 | Credentials | Xanix 2nd place, Dean's List, IELTS 8.0, SAT 1520, WASSCE 7 A's and a B, Royal Commonwealth Essay Gold, Ashesi Arm Engage club, IEEE ambassador, DataCamp Donates coordinator (35+ learners) | About the Author only |
 
 ## 6. Technical decisions
