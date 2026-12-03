@@ -5,10 +5,20 @@ export default defineConfig({
   site: 'https://stephen-mensah-portfolio.vercel.app',
   // Chapters are MDX so footnote markers can sit inside the text (AGENTS.md §6).
   integrations: [mdx()],
+  // Old URLs, each to its nearest new page (AGENTS.md §4, docs/PHASE4_PLAN.md
+  // Stage 6). tests/static.test.mjs checks every one lands on a built page,
+  // and on its anchor.
   redirects: {
-    '/about': '/profile/#about',
-    '/contact': '/#contact',
-    '/case-study': '/work/syncareer/',
+    '/work/syncareer': '/chapters/syncareer/',
+    '/case-study': '/chapters/syncareer/',
+    '/work/sessionbook': '/chapters/sessionbook/',
+    '/work/koranco': '/author/#innovation-lab',
+    '/work': '/#prologue',
+    '/lab': '/#epilogue',
+    '/profile': '/author/',
+    '/about': '/author/',
+    '/contact': '/#end',
+    '/preview': '/',
     '/evidence/sat-score-report-full.jpg': '/evidence/sat-score-preview.jpg',
     '/evidence/sat-results.pdf': '/evidence/sat-score-preview.jpg',
   },

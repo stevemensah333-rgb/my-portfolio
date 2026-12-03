@@ -171,9 +171,9 @@
     "id": "amalitech",
     "claim": "Stephen was a software engineer intern at AmaliTech, building a FastAPI and JWT backend in a team of five.",
     "source": "AGENTS.md §5",
-    "verdict": "supported",
+    "verdict": "pending",
     "evidence": [
-      "resume"
+      "resume-current"
     ],
     "triggers": [
       "amalitech",
@@ -205,7 +205,7 @@
     "source": "AGENTS.md §5",
     "verdict": "pending",
     "evidence": [
-      "resume",
+      "resume-current",
       "koranco-screenshots",
       "koranco-permission"
     ],
@@ -218,9 +218,9 @@
     "id": "library-assistant",
     "claim": "Stephen was a student library assistant at Ashesi University, February to May 2026.",
     "source": "Stage 3 brief",
-    "verdict": "supported",
+    "verdict": "pending",
     "evidence": [
-      "resume"
+      "resume-current"
     ],
     "triggers": [
       "librar"
@@ -335,9 +335,9 @@
     "id": "ashesi-student",
     "claim": "Stephen is a second-year Computer Science student at Ashesi University.",
     "source": "AGENTS.md §3",
-    "verdict": "supported",
+    "verdict": "pending",
     "evidence": [
-      "resume"
+      "resume-current"
     ],
     "triggers": [
       "ashesi|student|computer science"

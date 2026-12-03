@@ -4,7 +4,7 @@
  * should, and that the 3D book never traps the reader.
  *
  *   npm run build && npx astro preview       # a production build
- *   node scripts/cover-fallbacks.mjs [url]   # default http://localhost:4321/preview/
+ *   node scripts/cover-fallbacks.mjs [url]   # default http://localhost:4321/
  *
  * Includes a check that the production build ignores the test hooks.
  *
@@ -12,7 +12,7 @@
  */
 import { chromium } from '@playwright/test';
 
-const URL_ = process.argv[2] ?? 'http://localhost:4321/preview/';
+const URL_ = process.argv[2] ?? 'http://localhost:4321/';
 const GPU = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 let failed = 0;
 const check = (name, ok, detail = '') => {

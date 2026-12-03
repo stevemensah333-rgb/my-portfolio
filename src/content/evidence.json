@@ -216,11 +216,11 @@
     "href": "/evidence/syncareer-signup-count.png"
   },
   {
-    "id": "resume",
+    "id": "resume-current",
     "type": "file",
     "label": "Résumé (PDF)",
-    "href": "/Stephen-Mensah-Resume.pdf",
-    "status": "available"
+    "status": "needed",
+    "need": "Résumé needed: the current PDF. The one on the old site was out of date."
   },
   {
     "id": "amalitech-completion",

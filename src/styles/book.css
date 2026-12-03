@@ -1,7 +1,6 @@
 /* ==================================================================
    book.css — base styles for pages built on BookLayout.
    Only tokens from tokens.css; no colour, font or size written here.
-   The old site's global.css is never loaded alongside this file.
    ================================================================== */
 
 *,

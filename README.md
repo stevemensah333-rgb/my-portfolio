@@ -1,21 +1,14 @@
-# Stephen Mensah — Portfolio
+# A Reliable Narrator
 
-My personal portfolio. I'm a software engineer who builds AI-powered applications and backend systems, with a focus on reliability.
+Stephen Mensah's portfolio, written as a book: a prologue, three chapters on three projects, an epilogue and About the Author. Every claim carries a footnote, and every footnote opens evidence you can check.
 
 🌐 Live site: [stephen-mensah-portfolio.vercel.app](https://stephen-mensah-portfolio.vercel.app/)
 
+The rules for changing it are in [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md).
+
 ## Built with
 
-- Astro
-- TypeScript
-- CSS
-- JavaScript
-
-## Highlights
-
-- Syncareer — an AI-powered career platform, and the engineering case study behind its AI feature
-- Project and technical work
-- Experience and selected credentials
+Astro (static output), TypeScript, Three.js for the cover, Canvas 2D for the clamp rig and the editor.
 
 ## Run locally
 
@@ -27,13 +20,17 @@ npm run dev
 ## Checks
 
 ```bash
-npm run check   # astro check — types and templates
-npm test        # the Reliability Lab's scenario logic (node --test)
-npm run build   # static build
+npm run check          # astro check: types and templates
+npm run build          # static build
+npm test               # content rules, the editor, the rig, and the built site (needs a build)
+npm run launch-check   # fails while any claim is pending or any cited evidence is still needed
 ```
 
-`src/scripts/labScenario.mjs` holds the one scenario `/lab/` demonstrates: the
-context a request carries, an unfit reply, the gate that refuses it, a cited
-proposal that passes, and the review a person still has to do. It is pure,
-deterministic and offline — the page renders its result and the tests assert it.
-No model is called.
+## Scripts
+
+```bash
+npm run og                        # redraw the Open Graph cards in public/og/
+npm run screens -- <url> [name]   # full-page screenshots at 1440×900 and 390×844
+```
+
+The evidence inventory lives in `src/content/` (`evidence.json`, `inventory.json`, the chapters' MDX). Pages, footnotes and the Epilogue's editor all read from it.

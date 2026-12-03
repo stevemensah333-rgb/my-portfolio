@@ -27,5 +27,5 @@ export function chapterHref(slug: string): string {
   return `/chapters/${slug}/`;
 }
 
-/** The last chapter turns the page to the Epilogue, on /preview/ until cut-over (Stage 6). */
-export const EPILOGUE_HREF = '/preview/#epilogue';
+/** The last chapter turns the page to the Epilogue, on the home page. */
+export const EPILOGUE_HREF = '/#epilogue';

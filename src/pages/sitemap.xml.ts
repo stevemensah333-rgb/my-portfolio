@@ -1,14 +1,18 @@
 import type { APIRoute } from 'astro';
-import { projects } from '../data/registry';
+import { getCollection } from 'astro:content';
+import { chapterHref } from '../lib/chapters';
 
 export const prerender = true;
 
-const publicRoutes = ['/', '/work/', '/lab/', '/profile/', ...projects.map(p => p.route)];
-
-export const GET: APIRoute = ({ site }) => {
-  const urls = publicRoutes
-    .map((route) => `  <url><loc>${new URL(route, site)}</loc></url>`)
-    .join('\n');
+/**
+ * Every indexable page: the home page, the contents, each chapter and
+ * About the Author. Redirects and the 404 are left out.
+ * tests/static.test.mjs checks this list against the built pages.
+ */
+export const GET: APIRoute = async ({ site }) => {
+  const chapters = (await getCollection('chapters')).sort((a, b) => a.data.number - b.data.number);
+  const routes = ['/', '/contents/', ...chapters.map(({ data }) => chapterHref(data.slug)), '/author/'];
+  const urls = routes.map((route) => `  <url><loc>${new URL(route, site)}</loc></url>`).join('\n');
 
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>

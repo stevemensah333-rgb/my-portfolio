@@ -16,7 +16,7 @@ const SLUGS = ['apeiron', 'sessionbook', 'syncareer'];
 const NEXT = {
   apeiron: '/chapters/sessionbook/',
   sessionbook: '/chapters/syncareer/',
-  syncareer: '/preview/#epilogue',
+  syncareer: '/#epilogue',
 };
 
 const evidence = JSON.parse(readFileSync('src/content/evidence.json', 'utf8'));

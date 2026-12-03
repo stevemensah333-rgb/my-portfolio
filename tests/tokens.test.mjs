@@ -1,23 +1,19 @@
 /**
  * New code takes every colour and font from src/styles/tokens.css
- * (Phase 4 Stage 1). This scans the new site's files — not the old
- * pages, which keep their own styles until Stage 6 — for literal
- * colours and font families.
+ * (Phase 4 Stage 1). This scans the site's pages, layout, components
+ * and page styles for literal colours and font families.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-/** The new site. Add each new directory or file here as it is created. */
+/** Everything that styles a page. */
 const NEW_CODE = [
-  'src/layouts/BookLayout.astro',
-  'src/components/book',
+  'src/layouts',
+  'src/components',
   'src/styles/book.css',
-  'src/pages/dev',
-  'src/pages/preview',
-  'src/pages/chapters',
-  'src/pages/author',
+  'src/pages',
   'src/content/chapters',
   'src/lib/chapters.ts',
   'src/scripts/footnotes.ts',
