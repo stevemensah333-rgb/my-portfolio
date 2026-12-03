@@ -1,0 +1,167 @@
+/**
+ * The Epilogue's editor: the rule engine, with no DOM (Phase 4 Stage 4).
+ *
+ * Every rule is an inventory claim (src/content/inventory.json): its
+ * `triggers` route a sentence to it and its `reply` is what the editor
+ * says. Nothing about any claim is written here. What this module adds:
+ *
+ *   - the order rules are checked in: refusals, then corrections, then
+ *     everything else in the inventory's own order, so "a senior
+ *     engineer who won a hackathon" is refused, not supported;
+ *   - a generic reply for a claim whose evidence is still needed
+ *     (`pending`), built from that evidence's `need`, because the
+ *     claim's own reply is written for when it's supported;
+ *   - a generic refusal when no rule matches;
+ *   - where each verdict links: the claim's footnote, else its chapter,
+ *     else its first available piece of evidence.
+ *
+ * Pure and dependency-free, so the build (Editor.astro), the browser
+ * (src/scripts/editor.ts) and tests/editor.test.mjs run the same code.
+ */
+
+export type Verdict = 'supported' | 'corrected' | 'refused' | 'pending';
+
+export interface EditorEvidence {
+  id: string;
+  status: 'available' | 'needed';
+  href?: string;
+  need?: string;
+}
+
+export interface EditorClaim {
+  id: string;
+  verdict: Verdict;
+  triggers: string[];
+  reply: string;
+  correction?: string;
+  evidence: string[];
+  footnote?: number;
+  /** Chapter slug. */
+  chapter?: string;
+}
+
+export interface EditorLink {
+  href: string;
+  text: string;
+}
+
+/** A rule as it travels to the browser: plain data, patterns as strings. */
+export interface Rule {
+  claim: string;
+  verdict: Verdict;
+  triggers: string[];
+  reply: string;
+  correction?: string;
+  link?: EditorLink;
+}
+
+export interface Judgement {
+  /** The matched claim, or null when nothing matched. */
+  claim: string | null;
+  verdict: Verdict;
+  stamp: string;
+  reply: string;
+  correction?: string;
+  link?: EditorLink;
+}
+
+export const STAMPS: Record<Verdict, string> = {
+  supported: '✓ SUPPORTED',
+  corrected: '[CORRECTED]',
+  refused: '[CITATION NEEDED]',
+  pending: '[CITATION NEEDED]',
+};
+
+/** What a screen reader hears for each stamp. */
+export const STAMP_NAMES: Record<Verdict, string> = {
+  supported: 'Supported',
+  corrected: 'Corrected',
+  refused: 'Citation needed',
+  pending: 'Citation needed',
+};
+
+export const NO_MATCH_REPLY = 'Nothing in the evidence supports this, so it stays out of the book.';
+export const PENDING_REPLY = 'It stays out until its evidence is in.';
+
+const PRIORITY: Record<Verdict, number> = { refused: 0, corrected: 1, supported: 2, pending: 2 };
+
+/**
+ * Turn inventory claims into the editor's rules, in the order they are
+ * checked. Throws if a claim marked supported cites evidence that is
+ * missing or still needed, so such a rule fails the build.
+ */
+export function buildRules(claims: EditorClaim[], evidence: EditorEvidence[]): Rule[] {
+  const byId = new Map(evidence.map((item) => [item.id, item]));
+
+  const rules = claims.map((claim, index): Rule & { index: number } => {
+    const cited = claim.evidence.map((id) => {
+      const item = byId.get(id);
+      if (!item) throw new Error(`Editor rule "${claim.id}" cites unknown evidence "${id}".`);
+      return item;
+    });
+    const needed = cited.filter((item) => item.status === 'needed');
+
+    if (claim.verdict === 'supported' && (cited.length === 0 || needed.length > 0)) {
+      throw new Error(
+        `Editor rule "${claim.id}" is marked supported, but ${
+          cited.length === 0 ? 'cites no evidence' : `cites needed evidence: ${needed.map((item) => item.id).join(', ')}`
+        }.`,
+      );
+    }
+
+    const reply =
+      claim.verdict === 'pending'
+        ? [PENDING_REPLY, ...needed.map((item) => item.need).filter(Boolean)].join(' ')
+        : claim.reply;
+
+    return {
+      index,
+      claim: claim.id,
+      verdict: claim.verdict,
+      triggers: claim.triggers,
+      reply,
+      correction: claim.verdict === 'corrected' ? claim.correction : undefined,
+      link: linkFor(claim, cited),
+    };
+  });
+
+  return rules
+    .sort((a, b) => PRIORITY[a.verdict] - PRIORITY[b.verdict] || a.index - b.index)
+    .map(({ index: _index, ...rule }) => rule);
+}
+
+function linkFor(claim: EditorClaim, cited: EditorEvidence[]): EditorLink | undefined {
+  if (claim.verdict === 'refused') return undefined;
+  if (claim.footnote) return { href: `#fn-${claim.footnote}`, text: `See footnote ${claim.footnote}` };
+  if (claim.chapter) return { href: `/chapters/${claim.chapter}/`, text: 'Read the chapter' };
+  const first = cited.find((item) => item.status === 'available' && item.href);
+  return first?.href ? { href: first.href, text: 'See the evidence' } : undefined;
+}
+
+/** Compile rules once; the browser keeps the result. */
+export function compileRules(rules: Rule[]): { rule: Rule; patterns: RegExp[] }[] {
+  return rules.map((rule) => ({ rule, patterns: rule.triggers.map((source) => new RegExp(source, 'i')) }));
+}
+
+/** Judge one sentence. The first matching rule decides; no match is refused. */
+export function judge(sentence: string, compiled: { rule: Rule; patterns: RegExp[] }[]): Judgement {
+  const text = sentence.trim();
+  const hit = text ? compiled.find(({ patterns }) => patterns.some((pattern) => pattern.test(text))) : undefined;
+  if (!hit) {
+    return { claim: null, verdict: 'refused', stamp: STAMPS.refused, reply: NO_MATCH_REPLY };
+  }
+  const { rule } = hit;
+  return {
+    claim: rule.claim,
+    verdict: rule.verdict,
+    stamp: STAMPS[rule.verdict],
+    reply: rule.reply,
+    correction: rule.correction,
+    link: rule.link,
+  };
+}
+
+/** The chip's text for an example: "Stephen is…" becomes "…is…". */
+export function exampleChip(sentence: string): string {
+  return sentence.replace(/^Stephen\s+/, '…');
+}

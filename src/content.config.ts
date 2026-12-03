@@ -90,8 +90,7 @@ const inventory = defineCollection({
  *   example   — a worked example: rows of text, each optionally struck
  *               through and/or carrying a verdict chip; captioned
  *               "Illustration" when it isn't a real record
- *   demo      — a slot for an interactive piece (Stage 4), shown as a
- *               labelled placeholder until it exists
+ *   demo      — an interactive piece: the clamp rig (ClampRig.astro)
  *   evidence  — an evidence item; while it is "needed" the note shows
  *               the item's `need` as a labelled placeholder
  */
@@ -128,7 +127,7 @@ const noteBlock = z.discriminatedUnion('type', [
 /**
  * A piece of a chapter's figure, in the margin above the Author's Note.
  *
- *   demo      — a slot for an interactive piece (Stage 4)
+ *   demo      — an interactive piece: the clamp rig (ClampRig.astro)
  *   evidence  — an evidence item; a labelled placeholder while "needed"
  *   image     — a real image, served through astro:assets, with the
  *               evidence item it belongs to

@@ -3,7 +3,7 @@
  * A chapter's figure, in the margin above the Author's Note. Each piece
  * is numbered "Fig. 1.1", "Fig. 1.2" … and captioned.
  *
- *   demo      — the Stage 4 piece's slot, at its final size
+ *   demo      — the clamp rig (ClampRig)
  *   evidence  — the evidence item; a labelled placeholder while needed,
  *               at the size the photo or recording will take
  *   image     — a real image through astro:assets, linked to the
@@ -13,7 +13,7 @@ import type { CollectionEntry } from 'astro:content';
 import { getEntries } from 'astro:content';
 import { Picture, getImage } from 'astro:assets';
 import Evidence from './Evidence.astro';
-import RigSlot from './RigSlot.astro';
+import ClampRig from './ClampRig.astro';
 
 interface Props {
   chapter: CollectionEntry<'chapters'>;
@@ -34,7 +34,7 @@ const pieces = await Promise.all(
   {
     pieces.map(({ block, full }, i) => (
       <figure class:list={['chapter-figure__piece', `chapter-figure__piece--${block.type}`]}>
-        {block.type === 'demo' && <RigSlot />}
+        {block.type === 'demo' && <ClampRig />}
         {block.type === 'evidence' &&
           (() => {
             const item = evidence.get(block.evidence.id);

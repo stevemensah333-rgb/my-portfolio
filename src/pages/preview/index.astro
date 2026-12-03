@@ -10,7 +10,7 @@
  * The Prologue's words are the prototype's (docs/reference/
  * prototype.html); the hero line is AGENTS.md §3's. The footnotes'
  * contents are data, in src/content/prologue.json. The Epilogue's
- * editor is Stage 4: its slots are laid out here, labelled.
+ * editor is Editor.astro.
  */
 import { getCollection, getEntry } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
@@ -19,6 +19,7 @@ import Spread from '../../components/book/Spread.astro';
 import CoverStatic from '../../components/book/CoverStatic.astro';
 import Footnote from '../../components/book/Footnote.astro';
 import FootnoteList from '../../components/book/FootnoteList.astro';
+import Editor from '../../components/book/Editor.astro';
 import { chapterHref, chapterName, type Note } from '../../lib/chapters';
 
 // Each Prologue note is labelled with its chapter and links to it.
@@ -64,11 +65,7 @@ const notes: Note[] = await Promise.all(
     <p class="t-body epilogue__why">
       Try to make the narrator say something untrue about me. If it isn’t in the evidence, it doesn’t go in the book.
     </p>
-    <div class="editor-slot" data-slot="editor">
-      <p class="placeholder editor-slot__say">Editor needed (Stage 4): a sentence about me, submitted to the editor</p>
-      <p class="placeholder editor-slot__tries">Examples needed (Stage 4): sentences to try</p>
-      <p class="placeholder editor-slot__verdict">Verdict needed (Stage 4): the sentence, struck or stamped, and why</p>
-    </div>
+    <Editor />
   </section>
 </BookLayout>
 
@@ -80,27 +77,5 @@ const notes: Note[] = await Promise.all(
   .epilogue__why {
     max-width: var(--measure-wide);
     margin: 0;
-  }
-
-  /* Laid out at the prototype's sizes: the form, the example
-     sentences, then the verdict. */
-  .editor-slot .placeholder {
-    min-height: 0;
-    margin: 0;
-  }
-
-  .editor-slot .editor-slot__say {
-    height: 3.5rem;
-    margin-top: var(--space-m);
-  }
-
-  .editor-slot .editor-slot__tries {
-    height: var(--target);
-    margin-top: var(--space-s);
-  }
-
-  .editor-slot .editor-slot__verdict {
-    height: 13.75rem;
-    margin-top: var(--space-xl);
   }
 </style>
