@@ -20,7 +20,8 @@
  * The count floats at the bottom right of the window; below 400 px,
  * where it would cover the text, it sits inline after the last note,
  * at the end of the section. A page with a second FootnoteList passes
- * `count={false}` to it, so only one count shows.
+ * `count={false}` to it, so only one count shows; it counts the notes
+ * of every list on the page (src/scripts/footnotes.ts).
  */
 import MarginNote from './MarginNote.astro';
 import type { Note } from '../../lib/chapters';
@@ -44,7 +45,7 @@ const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
   {
     count && (
       <p class="footnotes__count" data-fn-count aria-live="polite" aria-atomic="true" hidden>
-        Footnotes checked: <b data-fn-seen>0</b> of {notes.length}
+        Footnotes checked: <b data-fn-seen>0</b> of <span data-fn-total>{notes.length}</span>
       </p>
     )
   }
