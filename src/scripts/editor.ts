@@ -15,13 +15,15 @@
  */
 import { compileRules, isStruck, judge, STAMP_NAMES, type Judgement, type Rule } from '../lib/editor';
 import { onSchemeChange, tokenReader } from './colours';
+import { easeInk, penStroke, type Point } from '../lib/pen';
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
 /** The pen's stroke, in ms. */
 const STRIKE_MS = 600;
 /** How much of each line a correction strikes. */
 const PARTIAL = 0.55;
-const POINTS = 40;
+/** The strike's nib: the same pen as the ink line, pressed harder. */
+const STRIKE_NIB = 3.5;
 
 export function initEditor(root: HTMLElement): void {
   const form = root.querySelector<HTMLFormElement>('[data-editor-form]');
@@ -109,9 +111,11 @@ export function initEditor(root: HTMLElement): void {
   }
 
   /**
-   * The red pen through each line of the sentence: a slightly wavering
-   * stroke, seeded from the sentence so the same sentence gets the same
-   * hand. Returns a draw function: with `animate`, drawn over STRIKE_MS;
+   * The red pen through each line of the sentence: the editor's pen
+   * (src/lib/pen.ts, the same stroke as the footnotes' ink line), pressed
+   * harder, seeded from the sentence so the same sentence gets the same
+   * hand. The lines are struck one after another. Returns a draw
+   * function: with `animate`, drawn over STRIKE_MS on the ink's easing;
    * without, at its end state.
    */
   function strike(line: HTMLElement, text: HTMLElement, canvas: HTMLCanvasElement, sentence: string, partial: boolean) {
@@ -126,34 +130,30 @@ export function initEditor(root: HTMLElement): void {
       canvas.height = Math.round(box.height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      const random = seeded(sentence);
-      const rows = Array.from(text.getClientRects()).map((rect, k) => {
+      // One straight line through each row of text; the pen supplies the hand.
+      const rows = Array.from(text.getClientRects()).map((rect): Point[] => {
         const left = rect.left - box.left - 4;
         const width = (rect.width + 8) * (partial ? PARTIAL : 1);
         const y = rect.top - box.top + rect.height * 0.55;
-        return Array.from({ length: POINTS + 1 }, (_, i) => [
-          left + (width * i) / POINTS,
-          y + Math.sin(i * 1.7 + k) * 2.2 + (random() - 0.5) * 1.4,
-        ]);
+        return [
+          [left, y],
+          [left + width, y],
+        ];
       });
-      const total = rows.length * POINTS;
+      const lengths = rows.map(([[a], [b]]) => (b as number) - (a as number));
+      const total = lengths.reduce((sum, l) => sum + l, 0) || 1;
 
       const paint = (progress: number) => {
         ctx.clearRect(0, 0, box.width, box.height);
-        ctx.strokeStyle = tokens.colour('--red');
-        ctx.lineWidth = 3.5;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        ctx.fillStyle = tokens.colour('--red');
         let budget = progress * total;
-        for (const points of rows) {
-          if (budget <= 0) break;
-          const upto = Math.min(POINTS, budget);
-          ctx.beginPath();
-          ctx.moveTo(points[0]![0]!, points[0]![1]!);
-          for (let i = 1; i <= Math.ceil(upto); i++) ctx.lineTo(points[i]![0]!, points[i]![1]!);
-          ctx.stroke();
-          budget -= POINTS;
-        }
+        rows.forEach((row, k) => {
+          if (budget <= 0) return;
+          const share = Math.min(1, budget / lengths[k]!);
+          const d = penStroke(row, { width: STRIKE_NIB, seed: `${sentence}#${k}`, progress: share });
+          if (d) ctx.fill(new Path2D(d));
+          budget -= lengths[k]!;
+        });
       };
 
       if (!animate) {
@@ -163,8 +163,7 @@ export function initEditor(root: HTMLElement): void {
       const start = performance.now();
       const step = (now: number) => {
         const t = Math.min(1, (now - start) / STRIKE_MS);
-        // The ink's easing, cubic-bezier(.6,0,.2,1), approximated.
-        paint(t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+        paint(easeInk(t));
         if (t < 1) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);
@@ -180,16 +179,4 @@ function el(tag: string, className = ''): HTMLElement {
   const node = document.createElement(tag);
   if (className) node.className = className;
   return node;
-}
-
-/** A small deterministic random source (mulberry32), seeded by a string. */
-function seeded(seed: string): () => number {
-  let h = 1779033703;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
-  return () => {
-    h = (h + 0x6d2b79f5) | 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }

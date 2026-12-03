@@ -163,10 +163,12 @@ const notes = [...Astro.props.notes].sort((a, b) => a.n - b.n);
     overflow: visible;
   }
 
+  /* The pen's stroke (src/lib/pen.ts) is a filled outline; its nib is
+     the margin rule's width, read by the script. */
   :global(.page > svg.ink path) {
-    fill: none;
-    stroke: var(--red);
-    stroke-width: var(--rule-margin);
+    --ink-nib: var(--rule-margin);
+    fill: var(--red);
+    stroke: none;
   }
 
   @media (max-width: 56.25rem) {
