@@ -13,7 +13,12 @@
     "screens": "node scripts/screens.mjs",
     "launch-check": "LAUNCH_CHECK=1 astro build",
     "prepare": "node scripts/install-hooks.mjs",
-    "og": "node scripts/make-og-images.mjs"
+    "og": "node scripts/make-og-images.mjs",
+    "scenes": "node scripts/make-scenes.mjs",
+    "cover:still": "node scripts/cover-still.mjs",
+    "cover:shots": "node scripts/cover-shots.mjs",
+    "cover:fallbacks": "node scripts/cover-fallbacks.mjs",
+    "cover:perf": "node scripts/cover-perf.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
