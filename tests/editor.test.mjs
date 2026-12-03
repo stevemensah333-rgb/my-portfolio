@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildRules, compileRules, judge, NO_MATCH_REPLY, PENDING_REPLY, STAMPS } from '../src/lib/editor.ts';
+import { buildRules, compileRules, isStruck, judge, NO_MATCH_REPLY, PENDING_REPLY, STAMPS, STATED_REPLY } from '../src/lib/editor.ts';
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const evidence = read('src/content/evidence.json');
@@ -71,6 +71,31 @@ test('stamps: supported, corrected, and citation needed for refused and pending'
   assert.equal(STAMPS.corrected, '[CORRECTED]');
   assert.equal(STAMPS.refused, '[CITATION NEEDED]');
   assert.equal(STAMPS.pending, '[CITATION NEEDED]');
+  assert.equal(STAMPS.stated, 'STATED');
+});
+
+test('a Tier 2 claim gets the neutral reply, unstruck, linking to its line on /author/', () => {
+  for (const [sentence, claim, anchor] of [
+    ['Stephen interned at AmaliTech.', 'amalitech', 'amalitech'],
+    ['Stephen scored 8.0 in IELTS.', 'ielts', 'ielts'],
+    ['Stephen worked on Koranco Farms.', 'koranco', 'innovation-lab'],
+    ['Stephen is an IEEE ambassador.', 'ieee', 'ieee'],
+  ]) {
+    const result = verdictOf(sentence);
+    assert.equal(result.claim, claim, sentence);
+    assert.equal(result.verdict, 'stated', sentence);
+    assert.equal(result.reply, STATED_REPLY);
+    assert.equal(result.reply, 'Stated on the author page.');
+    assert.deepEqual(result.link, { href: `/author/#${anchor}`, text: 'See the author page' });
+  }
+  assert.equal(isStruck('stated'), false);
+  assert.equal(isStruck('supported'), false);
+  for (const verdict of ['refused', 'pending', 'corrected']) assert.equal(isStruck(verdict), true);
+});
+
+test('a stated claim with no line on /author/ fails the build', () => {
+  const claims = [{ id: 'x', verdict: 'stated', triggers: ['x'], reply: 'r', evidence: [] }];
+  assert.throws(() => buildRules(claims, []), /stated, but has no line on \/author\//);
 });
 
 test('a pending claim never says "Supported": it names the evidence still needed', () => {
