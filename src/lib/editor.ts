@@ -11,15 +11,18 @@
  *   - a generic reply for a claim whose evidence is still needed
  *     (`pending`), built from that evidence's `need`, because the
  *     claim's own reply is written for when it's supported;
+ *   - a neutral reply for a Tier 2 claim (`stated`, About the Author):
+ *     neither supported nor struck, it points to the author page;
  *   - a generic refusal when no rule matches;
- *   - where each verdict links: the claim's footnote, else its chapter,
- *     else its first available piece of evidence.
+ *   - where each verdict links: a stated claim to its line on /author/;
+ *     otherwise the claim's footnote, else its chapter, else its first
+ *     available piece of evidence.
  *
  * Pure and dependency-free, so the build (Editor.astro), the browser
  * (src/scripts/editor.ts) and tests/editor.test.mjs run the same code.
  */
 
-export type Verdict = 'supported' | 'corrected' | 'refused' | 'pending';
+export type Verdict = 'supported' | 'corrected' | 'refused' | 'pending' | 'stated';
 
 export interface EditorEvidence {
   id: string;
@@ -38,6 +41,8 @@ export interface EditorClaim {
   footnote?: number;
   /** Chapter slug. */
   chapter?: string;
+  /** Tier 2: the claim's anchor on /author/. */
+  author?: string;
 }
 
 export interface EditorLink {
@@ -70,6 +75,7 @@ export const STAMPS: Record<Verdict, string> = {
   corrected: '[CORRECTED]',
   refused: '[CITATION NEEDED]',
   pending: '[CITATION NEEDED]',
+  stated: 'STATED',
 };
 
 /** What a screen reader hears for each stamp. */
@@ -78,12 +84,19 @@ export const STAMP_NAMES: Record<Verdict, string> = {
   corrected: 'Corrected',
   refused: 'Citation needed',
   pending: 'Citation needed',
+  stated: 'Stated',
 };
 
 export const NO_MATCH_REPLY = 'Nothing in the evidence supports this, so it stays out of the book.';
 export const PENDING_REPLY = 'It stays out until its evidence is in.';
+export const STATED_REPLY = 'Stated on the author page.';
 
-const PRIORITY: Record<Verdict, number> = { refused: 0, corrected: 1, supported: 2, pending: 2 };
+const PRIORITY: Record<Verdict, number> = { refused: 0, corrected: 1, supported: 2, pending: 2, stated: 2 };
+
+/** Struck through by the editor's pen: everything but supported and stated. */
+export function isStruck(verdict: Verdict): boolean {
+  return verdict !== 'supported' && verdict !== 'stated';
+}
 
 /**
  * Turn inventory claims into the editor's rules, in the order they are
@@ -109,10 +122,16 @@ export function buildRules(claims: EditorClaim[], evidence: EditorEvidence[]): R
       );
     }
 
+    if (claim.verdict === 'stated' && !claim.author) {
+      throw new Error(`Editor rule "${claim.id}" is stated, but has no line on /author/ to point to.`);
+    }
+
     const reply =
       claim.verdict === 'pending'
         ? [PENDING_REPLY, ...needed.map((item) => item.need).filter(Boolean)].join(' ')
-        : claim.reply;
+        : claim.verdict === 'stated'
+          ? STATED_REPLY
+          : claim.reply;
 
     return {
       index,
@@ -132,6 +151,7 @@ export function buildRules(claims: EditorClaim[], evidence: EditorEvidence[]): R
 
 function linkFor(claim: EditorClaim, cited: EditorEvidence[]): EditorLink | undefined {
   if (claim.verdict === 'refused') return undefined;
+  if (claim.verdict === 'stated') return { href: `/author/#${claim.author}`, text: 'See the author page' };
   if (claim.footnote) return { href: `#fn-${claim.footnote}`, text: `See footnote ${claim.footnote}` };
   if (claim.chapter) return { href: `/chapters/${claim.chapter}/`, text: 'Read the chapter' };
   const first = cited.find((item) => item.status === 'available' && item.href);

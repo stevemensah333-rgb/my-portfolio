@@ -31,6 +31,16 @@
   --c-desk-d: #0e0e0d;
   --c-desk-glow-l: #f7f6f2; /* the lit centre of the cover's surface */
   --c-desk-glow-d: #1e1d1b;
+  /* The surface's edges, a little darker than the desk (Stage 7 item 2). */
+  --c-desk-edge-l: #dcd9d1;
+  --c-desk-edge-d: #080807;
+  /* The surface's cloth: a fine linen weave (warp, weft and grain), drawn
+     by an SVG noise filter, nothing downloaded. Dark threads on the light
+     desk, pale ones on the dark desk; a few per cent of opacity either way.
+     Images can't go through light-dark(), so this pair switches by media
+     query only (the site follows the system setting). */
+  --c-desk-weave-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.22 0 0 0 -0.085'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07 0 0 0 0 0.07 0 0 0 0 0.06 0.16 0 0 0 -0.065'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
+  --c-desk-weave-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.07' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.95' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.12 0 0 0 -0.046'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.94 0.09 0 0 0 -0.036'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23w%29'/%3E%3Crect width='180' height='180' filter='url%28%23f%29'/%3E%3Crect width='180' height='180' filter='url%28%23g%29'/%3E%3C/svg%3E");
   --c-soft-l: #4a4843; /* secondary reading text */
   --c-soft-d: #b9b5ab;
   --c-muted-l: #6b6964; /* running heads, captions (prototype #77756F was 4.11:1; this is 4.89:1) */
@@ -67,6 +77,8 @@
   --ok: var(--c-ok-l);
   --desk: var(--c-desk-l);
   --desk-glow: var(--c-desk-glow-l);
+  --desk-edge: var(--c-desk-edge-l);
+  --desk-weave: var(--c-desk-weave-l);
   --soft: var(--c-soft-l);
   --muted: var(--c-muted-l);
   --rule: var(--c-rule-l);
@@ -176,6 +188,8 @@
     --ok: var(--c-ok-d);
     --desk: var(--c-desk-d);
     --desk-glow: var(--c-desk-glow-d);
+    --desk-edge: var(--c-desk-edge-d);
+    --desk-weave: var(--c-desk-weave-d);
     --soft: var(--c-soft-d);
     --muted: var(--c-muted-d);
     --rule: var(--c-rule-d);
@@ -196,6 +210,7 @@
     --ok: light-dark(var(--c-ok-l), var(--c-ok-d));
     --desk: light-dark(var(--c-desk-l), var(--c-desk-d));
     --desk-glow: light-dark(var(--c-desk-glow-l), var(--c-desk-glow-d));
+    --desk-edge: light-dark(var(--c-desk-edge-l), var(--c-desk-edge-d));
     --soft: light-dark(var(--c-soft-l), var(--c-soft-d));
     --muted: light-dark(var(--c-muted-l), var(--c-muted-d));
     --rule: light-dark(var(--c-rule-l), var(--c-rule-d));

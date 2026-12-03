@@ -74,7 +74,11 @@ import closedCover from '../../assets/cover/closed-cover.png';
     height: 100svh;
     min-height: 32rem;
     overflow: hidden;
-    background: radial-gradient(60% 55% at 50% 45%, var(--desk-glow), var(--desk));
+    /* The surface the book rests on (Stage 7 item 2): linen, lit from the
+       cover lamp's side (up and to the right), falling off to the edges. */
+    background:
+      var(--desk-weave) 0 0 / 180px 180px,
+      radial-gradient(70% 65% at 58% 40%, var(--desk-glow), var(--desk) 62%, var(--desk-edge));
   }
 
   .cover--live .cover__stage {

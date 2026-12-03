@@ -5,14 +5,16 @@
  *   a short first-person paragraph · Experience · Credentials · Clubs
  *
  * Every line names the inventory claim it makes; its evidence comes
- * from that claim, so a credential links to its document where one
- * exists and shows a labelled placeholder where it is still needed.
+ * from that claim. This page is Tier 2 (AGENTS.md §5): stated like a
+ * résumé, a line links its evidence where it is available and shows
+ * nothing where it isn't. Each line's id is the anchor the Epilogue's
+ * editor links to (the claim's `author`); it defaults to the claim id.
  *
  * Experience lives in src/lib/experience.ts, shared with the home page's
  * "The author, so far".
  *
- * Koranco Farms can be named (2026-12-03). Its app's screenshots have a
- * slot, a labelled placeholder until the client's written OK (AGENTS.md §4).
+ * Koranco Farms can be named (2026-12-03). Its app's screenshots appear
+ * in a figure-sized slot once the client's written OK is in (AGENTS.md §4).
  */
 import { getEntries, getEntry } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
@@ -36,7 +38,6 @@ const credentials: Line[] = [
   { claim: 'deans-list', title: 'Dean’s List, Ashesi University' },
   { claim: 'ielts', title: 'IELTS, 8.0 overall' },
   { claim: 'sat', title: 'SAT, 1520' },
-  { claim: 'wassce', title: 'WASSCE, seven A’s and a B' },
   { claim: 'commonwealth-gold', title: 'Queen’s Commonwealth Essay Competition 2025, Gold Award' },
 ];
 
@@ -50,13 +51,18 @@ const clubs: Line[] = [
   { claim: 'datacamp', title: 'DataCamp Donates, coordinator', text: '35+ learners.' },
 ];
 
-/** Each line with the evidence its claim cites. */
+/** Each line with its anchor and the available evidence its claim cites. */
 async function withEvidence(lines: Line[]) {
   return Promise.all(
     lines.map(async (line) => {
       const claim = await getEntry('inventory', line.claim);
       if (!claim) throw new Error(`/author/: unknown claim ${line.claim}`);
-      return { ...line, evidence: await getEntries(claim.data.evidence) };
+      const evidence = await getEntries(claim.data.evidence);
+      return {
+        ...line,
+        id: line.id ?? line.claim,
+        evidence: evidence.filter((item) => item.data.status === 'available'),
+      };
     }),
   );
 }
@@ -82,7 +88,7 @@ if (!resume) throw new Error('/author/: no résumé in the evidence inventory');
 >
   <Spread marginLabel="Résumé">
     <h1 class="t-title">About the Author</h1>
-    <p class="author__intro">
+    <p class="author__intro" id="intro">
       I’m a second-year Computer Science student at Ashesi University in Ghana, moving from software into embedded systems. Outside engineering, I read novels.
     </p>
 
@@ -174,14 +180,9 @@ if (!resume) throw new Error('/author/: no résumé in the evidence inventory');
     color: var(--soft);
   }
 
-  /* Where the app's screenshots will go, at their size. */
+  /* The app's screenshots, at figure size. */
   .author__slot {
     margin-top: var(--space-xs);
-  }
-
-  .author__slot :global(.placeholder) {
-    margin: 0;
-    aspect-ratio: 16 / 10;
   }
 
   .author__line :global(.evidence) {
