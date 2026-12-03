@@ -8,6 +8,8 @@
  *   refused    [CITATION NEEDED], struck through
  *   pending    [CITATION NEEDED]: the claim is true but its evidence
  *              isn't in yet, and the reply says what's missing
+ *   stated     STATED, not struck: a Tier 2 claim (About the Author),
+ *              "Stated on the author page", linking to its line there
  *
  * Every rule is built from src/content/inventory.json by
  * src/lib/editor.ts, at build time; a rule marked supported on needed
@@ -18,7 +20,7 @@
  * example sentences are shown, worked at build time by the same code.
  */
 import { getCollection } from 'astro:content';
-import { buildRules, compileRules, exampleChip, judge } from '../../lib/editor';
+import { buildRules, compileRules, exampleChip, isStruck, judge } from '../../lib/editor';
 import epilogue from '../../content/epilogue.json';
 import inventoryFile from '../../content/inventory.json';
 
@@ -40,6 +42,7 @@ const rules = buildRules(
     evidence: data.evidence.map((ref) => ref.id),
     footnote: data.footnote,
     chapter: data.chapter?.id,
+    author: data.author,
   })),
   evidence.map(({ id, data }) => ({ id, status: data.status, href: data.href, need: data.need })),
 );
@@ -85,7 +88,7 @@ const rulesJson = JSON.stringify(rules).replace(/</g, '\\u003c');
     <div class="editor__static">
     <p class="editor__example-label t-small">An example. The editor’s verdict on:</p>
     <div class="editor__line t-line">
-      {first.result.verdict === 'supported' ? first.sentence : <del class="editor__sentence">{first.sentence}</del>}
+      {!isStruck(first.result.verdict) ? first.sentence : <del class="editor__sentence">{first.sentence}</del>}
     </div>
     <p class:list={['editor__stamp', 'stamp', `stamp--${first.result.verdict}`]}>{first.result.stamp}</p>
     <p class="editor__why">
@@ -247,6 +250,11 @@ const rulesJson = JSON.stringify(rules).replace(/</g, '\\u003c');
 
   .editor__verdict :global(.stamp--corrected) {
     color: var(--fix);
+  }
+
+  /* Tier 2: neither supported nor refused, so neither green nor red. */
+  .editor__verdict :global(.stamp--stated) {
+    color: var(--soft);
   }
 
   .editor__verdict :global(.stamp.is-landing) {

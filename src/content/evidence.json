@@ -74,7 +74,8 @@
     "type": "file",
     "label": "The ESP32 sketch",
     "status": "needed",
-    "need": "Sketch needed: the ESP32 and ADS1115 sketch committed to the repository. It is described in pipeline/PROJECT_CONTEXT.md but not in the repo."
+    "need": "Sketch needed: the ESP32 and ADS1115 sketch committed to the repository. It is described in pipeline/PROJECT_CONTEXT.md but not in the repo.",
+    "optional": true
   },
   {
     "id": "apeiron-rig-photos",
@@ -88,7 +89,8 @@
     "type": "video",
     "label": "The rig running",
     "status": "needed",
-    "need": "Recording needed: a 30–60 s clip of the rig."
+    "need": "Recording needed: a 30–60 s clip of the rig.",
+    "optional": true
   },
   {
     "id": "xanix-certificate",
@@ -161,13 +163,6 @@
     "status": "available"
   },
   {
-    "id": "sessionbook-call",
-    "type": "video",
-    "label": "One recorded call",
-    "status": "needed",
-    "need": "Recording needed: one real call, 60–90 s."
-  },
-  {
     "id": "syncareer-live",
     "type": "live",
     "label": "syncareer.me",
@@ -219,8 +214,8 @@
     "id": "resume-current",
     "type": "file",
     "label": "Résumé (PDF)",
-    "status": "needed",
-    "need": "Résumé needed: the current PDF. The one on the old site was out of date."
+    "status": "available",
+    "href": "/evidence/stephen-mensah-resume.pdf"
   },
   {
     "id": "amalitech-completion",
@@ -270,13 +265,6 @@
     "label": "IELTS, overall 8.0",
     "status": "needed",
     "need": "Certificate needed: a redacted IELTS test report form."
-  },
-  {
-    "id": "wassce-results",
-    "type": "certificate",
-    "label": "WASSCE, seven A’s and a B",
-    "status": "needed",
-    "need": "Certificate needed: a redacted WASSCE results slip."
   },
   {
     "id": "koranco-screenshots",

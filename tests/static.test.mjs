@@ -10,7 +10,8 @@
  *   - the sitemap lists exactly the indexable pages; robots.txt hides
  *     nothing that's gone
  *   - the home page's JSON-LD holds only what the inventory supports
- *   - the résumé is a labelled placeholder while `resume-current` is needed
+ *   - the résumé is `resume-current`: a labelled placeholder while needed,
+ *     a link on every page once available
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -209,7 +210,7 @@ test('every running head links to the contents', { skip }, () => {
   }
 });
 
-test('the résumé is a placeholder for resume-current while it is needed', { skip }, () => {
+test('the résumé is resume-current: a placeholder while needed, a link once available', { skip }, () => {
   const evidence = JSON.parse(readFileSync('src/content/evidence.json', 'utf8'));
   const resume = evidence.find((item) => item.id === 'resume-current');
   assert.ok(resume, 'no resume-current evidence item');
@@ -217,6 +218,10 @@ test('the résumé is a placeholder for resume-current while it is needed', { sk
   for (const { file, html } of reading) {
     assert.doesNotMatch(html, /Stephen-Mensah-Resume\.pdf/, `${file}: links the out-of-date résumé`);
     if (resume.status === 'needed') assert.match(html, /data-evidence="resume-current"/, `${file}: no résumé placeholder`);
+    else {
+      assert.ok(html.includes(`href="${resume.href}"`), `${file}: no link to the résumé`);
+      assert.doesNotMatch(html, /Résumé needed/, `${file}: still shows the résumé placeholder`);
+    }
   }
 });
 

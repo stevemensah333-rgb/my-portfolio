@@ -54,6 +54,12 @@ export function policyProblems(claims, items) {
     if (claim.verdict === 'pending' && !cited.some((item) => item?.status === 'needed')) {
       problems.push(`${claim.id}: pending, but none of its evidence is needed; mark it supported or refused`);
     }
+    if (claim.verdict === 'stated' && !claim.author) {
+      problems.push(`${claim.id}: stated without its anchor on /author/`);
+    }
+    if (claim.verdict === 'stated' && (claim.chapter || claim.footnote)) {
+      problems.push(`${claim.id}: stated (Tier 2), but a chapter or footnote rests on it; Tier 1 claims need evidence`);
+    }
     if (claim.verdict === 'corrected' && !claim.correction) {
       problems.push(`${claim.id}: corrected without a correction`);
     }
@@ -78,6 +84,22 @@ test('the policy check catches a supported claim resting on needed evidence', ()
   assert.match(policyProblems(bad, items).join('\n'), /x: supported, but cites needed evidence photo/);
   assert.match(policyProblems([{ id: 'y', verdict: 'supported', evidence: [] }], items).join('\n'), /no evidence/);
   assert.deepEqual(policyProblems([{ id: 'z', verdict: 'supported', evidence: ['repo'] }], items), []);
+});
+
+test('Tier 2 (About the Author) is exactly the claims stated like a résumé (AGENTS.md §5)', () => {
+  const stated = inventory.filter((claim) => claim.verdict === 'stated').map((claim) => claim.id).sort();
+  assert.deepEqual(stated, ['amalitech', 'arm-engage', 'ashesi-student', 'datacamp', 'ieee', 'ielts', 'koranco', 'library-assistant']);
+  assert.match(policyProblems([{ id: 's', verdict: 'stated', evidence: [] }], []).join('\n'), /s: stated without its anchor/);
+  assert.deepEqual(policyProblems([{ id: 's', verdict: 'stated', author: 's', evidence: [] }], []), []);
+});
+
+test('WASSCE and the SessionBook call are gone', () => {
+  const ids = [...inventory, ...evidence].map((entry) => entry.id);
+  for (const id of ['wassce', 'wassce-results', 'sessionbook-call']) assert.ok(!ids.includes(id), `${id} is still in the inventory`);
+});
+
+test('optional evidence is only ever extra: the Apeiron clip and sketch', () => {
+  assert.deepEqual(evidence.filter((item) => item.optional).map((item) => item.id).sort(), ['apeiron-clip', 'apeiron-esp32-sketch']);
 });
 
 test('needed evidence says what is needed', () => {

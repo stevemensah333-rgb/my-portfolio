@@ -6,10 +6,10 @@
  * descriptions; the social cards are in public/og/, drawn by
  * scripts/make-og-images.mjs.
  *
- * The résumé is not a link here. The PDF in the old site was out of date,
- * so the résumé is the evidence item `resume-current` (status `needed`
- * until the new PDF arrives): the Ending and About the Author read it from
- * the inventory and show a labelled placeholder while it is needed.
+ * The résumé is not a link here. It is the evidence item `resume-current`
+ * (public/evidence/stephen-mensah-resume.pdf, added 2026-12-03): the
+ * Ending and About the Author read it from the inventory, and would show
+ * a labelled placeholder if it were ever marked needed again.
  */
 
 export const SITE = {
