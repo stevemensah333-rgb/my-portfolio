@@ -5,7 +5,8 @@
  * disallowed in robots.txt; it becomes src/pages/index.astro at
  * cut-over (Stage 6).
  *
- *   cover (a still until Stage 5) → Prologue → Epilogue → ending
+ *   cover (a still until Stage 5) → Prologue → The author, so far
+ *   → Epilogue → ending
  *
  * The Prologue's words are the prototype's (docs/reference/
  * prototype.html); the hero line is AGENTS.md §3's. The footnotes'
@@ -20,6 +21,7 @@ import CoverStatic from '../../components/book/CoverStatic.astro';
 import Footnote from '../../components/book/Footnote.astro';
 import FootnoteList from '../../components/book/FootnoteList.astro';
 import Editor from '../../components/book/Editor.astro';
+import AuthorSoFar from '../../components/book/AuthorSoFar.astro';
 import { chapterHref, chapterName, type Note } from '../../lib/chapters';
 
 // Each Prologue note is labelled with its chapter and links to it.
@@ -58,6 +60,8 @@ const notes: Note[] = await Promise.all(
       <FootnoteList slot="margin" notes={notes} />
     </Spread>
   </section>
+
+  <AuthorSoFar />
 
   <section class="page epilogue" id="epilogue" aria-labelledby="epilogue-title">
     <RunningHead section="Epilogue" page={31} />

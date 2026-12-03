@@ -8,6 +8,9 @@
  * from that claim, so a credential links to its document where one
  * exists and shows a labelled placeholder where it is still needed.
  *
+ * Experience lives in src/lib/experience.ts, shared with /preview/'s
+ * "The author, so far".
+ *
  * Koranco Farms can be named (2026-12-03). Its app's screenshots have a
  * slot, a labelled placeholder until the client's written OK (AGENTS.md §4).
  */
@@ -15,6 +18,7 @@ import { getEntries, getEntry } from 'astro:content';
 import BookLayout from '../../layouts/BookLayout.astro';
 import Spread from '../../components/book/Spread.astro';
 import Evidence from '../../components/book/Evidence.astro';
+import { experience } from '../../lib/experience';
 
 interface Line {
   /** The inventory claim this line makes. */
@@ -26,30 +30,6 @@ interface Line {
   /** Evidence shown as a figure-sized slot rather than an inline line. */
   slots?: string[];
 }
-
-const experience: Line[] = [
-  {
-    claim: 'amalitech',
-    id: 'amalitech',
-    title: 'Software engineer intern, AmaliTech',
-    when: 'Aug–Sep 2026',
-    text: 'A FastAPI backend with JWT authentication for a mentor-matching MVP, in a team of five.',
-  },
-  {
-    claim: 'koranco',
-    id: 'innovation-lab',
-    title: 'Ashesi Center for Entrepreneurship, Applied Innovation Lab',
-    when: 'Jul–Sep 2026',
-    text: 'Offline-first farm management software for Koranco Farms, with custom authentication and role-based access, in FastAPI and PostgreSQL.',
-    slots: ['koranco-screenshots'],
-  },
-  {
-    claim: 'library-assistant',
-    id: 'library',
-    title: 'Student assistant, Ashesi University library',
-    when: 'Feb–May 2026',
-  },
-];
 
 const credentials: Line[] = [
   { claim: 'xanix', title: 'Xanix hackathon, 2nd place, team of four' },

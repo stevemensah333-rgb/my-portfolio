@@ -223,6 +223,20 @@
     "status": "available"
   },
   {
+    "id": "amalitech-completion",
+    "type": "certificate",
+    "label": "AmaliTech internship completion letter",
+    "status": "needed",
+    "need": "Completion letter needed: AmaliTech software engineer internship, Aug–Sep 2026. Not a launch blocker: experience lines need no footnote."
+  },
+  {
+    "id": "amalitech-reference",
+    "type": "file",
+    "label": "Reference from AmaliTech",
+    "status": "needed",
+    "need": "Reference needed: from AmaliTech, for the software engineer internship. Not a launch blocker: experience lines need no footnote."
+  },
+  {
     "id": "deans-list",
     "type": "certificate",
     "label": "Dean’s List letter, January term 2025/26 (redacted)",

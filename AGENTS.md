@@ -29,14 +29,15 @@ Rules:
 | Part | Route | Content |
 |---|---|---|
 | Cover + Prologue | `/` | WebGL book cover that opens on scroll, then the hero line with footnotes 1–3 and margin notes |
+| The author, so far | `/#author-so-far` | Two experience lines, AmaliTech and Ashesi Applied Innovation Lab (naming Koranco Farms), each with dates and what I built, linking to its entry on About the Author. The library role stays on `/author/` only. The Koranco line gets footnote 4 once its screenshots are available |
 | Chapter One | `/chapters/apeiron/` | Apeiron: "Unavailable, not zero." Interactive clamp rig, evidence, Author's Note |
 | Chapter Two | `/chapters/sessionbook/` | SessionBook: booking backend a voice agent can't double-book |
 | Chapter Three | `/chapters/syncareer/` | Syncareer: citation-gated CV assistant, seed grant, honest post-mortem |
-| About the Author | `/author/` | Experience (AmaliTech, Ashesi Innovation Lab), credentials, clubs |
+| About the Author | `/author/` | Experience (AmaliTech, Ashesi Applied Innovation Lab, the library), credentials, clubs |
 | Epilogue | `/#epilogue` | "Write the next line." The editor refuses unsupported claims |
 | Ending | every page footer + `/#end` | "The next chapter is not written yet." Email, GitHub, LinkedIn, résumé |
 
-Koranco Farms can be named (approved 2026-12-03). It appears under About the Author as experience. Screenshots of the app are pending the client's written permission to show them. A Chapter Four on it is possible after launch.
+Koranco Farms can be named (approved 2026-12-03). It appears as experience under About the Author and in “The author, so far”. Screenshots of the app are pending the client's written permission to show them. A Chapter Four on it is possible after launch.
 
 **URL commitments:** keep `/work/syncareer/`, `/work/sessionbook/`, `/work/koranco/`, `/work/`, `/lab/`, `/profile/`, `/about`, `/contact`, `/case-study` resolving, as redirects to their nearest new page.
 
@@ -58,7 +59,7 @@ Every claim needs evidence a stranger can check in one click: a live product, a 
 | Apeiron: energy monitor on real hardware that never shows a reading it didn't take | `github.com/stevemensah333-rgb/current` (API, SQLite, simulator, hardware contract, tests) · Xanix hackathon 2nd place, team of 4 · Stephen: software | Repo checked (Stage 3). Need: rig photos, 30–60 s clip, ESP32 sketch in repo, certificate; copy vs code on 230 V to resolve |
 | SessionBook: booking backend a voice agent can't double-book | `github.com/stevemensah333-rgb/sessionbook` (row-locked transaction, Alembic) | Lock and UNIQUE checked (Stage 3). Concurrency test, migrations and phone reprompt merged (`550c8bd`). Need: the test's recording, one recorded call |
 | Syncareer: career platform whose AI must cite evidence for every CV bullet | `syncareer.me`, repo, screenshots, GH₵5,000 Ashesi seed grant, 80+ sign-ups, no sustained use | Citation gate checked (Stage 3). Need: grant evidence, sign-up count |
-| AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Experience only |
+| AmaliTech software engineer intern | Résumé: FastAPI + JWT backend, team of 5 | Experience only. Completion letter and reference listed as needed (`amalitech-completion`, `amalitech-reference`); they don't block launch, since experience lines need no footnote |
 | Koranco Farms (Ashesi Innovation Lab) | Résumé · named with permission | Screenshots pending the client's written OK; possible Chapter Four after launch |
 | Credentials | Xanix 2nd place, Dean's List, IELTS 8.0, SAT 1520, WASSCE 7 A's and a B, Royal Commonwealth Essay Gold, Ashesi Arm Engage club, IEEE ambassador, DataCamp Donates coordinator (35+ learners) | About the Author only |
 
